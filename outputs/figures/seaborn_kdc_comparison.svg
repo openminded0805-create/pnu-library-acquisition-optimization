@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="648pt" height="345.6pt" viewBox="0 0 648 345.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-25T16:12:32.553949</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 345.6 
+L 648 345.6 
+L 648 0 
+L 0 0 
+L 0 345.6 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 50.742148 297.519152 
+L 635.04 297.519152 
+L 635.04 39.96 
+L 50.742148 39.96 
+L 50.742148 297.519152 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="text_1">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(64.19937 327.722468) rotate(-15)">000 총류/IT</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="text_2">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(131.749183 330.672388) rotate(-15)">100 철학/심리</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="text_3">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(204.775657 330.592095) rotate(-15)">300 사회/경제</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="text_4">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(279.635463 329.663019) rotate(-15)">400 자연과학</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="text_5">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(350.856075 330.636543) rotate(-15)">500 기술/공학</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="text_6">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(423.893306 330.636543) rotate(-15)">700 언어/어학</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="text_7">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(507.923453 324.745458) rotate(-15)">800 문학</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="text_8">
+      <text style="font-size: 9.5px; font-family: 'Malgun Gothic'; fill: #262626" transform="translate(569.961814 330.592095) rotate(-15)">900 역사/지리</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_1">
+      <path d="M 50.742148 297.519152 
+L 635.04 297.519152 
+" clip-path="url(#pb25a59fa06)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-opacity: 0.7"/>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #262626" x="41.242148" y="301.918078" transform="rotate(-0 41.242148 301.918078)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_2">
+      <path d="M 50.742148 246.007321 
+L 635.04 246.007321 
+" clip-path="url(#pb25a59fa06)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-opacity: 0.7"/>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #262626" x="41.242148" y="250.406247" transform="rotate(-0 41.242148 250.406247)">10</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_3">
+      <path d="M 50.742148 194.495491 
+L 635.04 194.495491 
+" clip-path="url(#pb25a59fa06)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-opacity: 0.7"/>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #262626" x="41.242148" y="198.894417" transform="rotate(-0 41.242148 198.894417)">20</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_4">
+      <path d="M 50.742148 142.983661 
+L 635.04 142.983661 
+" clip-path="url(#pb25a59fa06)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-opacity: 0.7"/>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #262626" x="41.242148" y="147.382587" transform="rotate(-0 41.242148 147.382587)">30</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_5">
+      <path d="M 50.742148 91.47183 
+L 635.04 91.47183 
+" clip-path="url(#pb25a59fa06)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-opacity: 0.7"/>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #262626" x="41.242148" y="95.870756" transform="rotate(-0 41.242148 95.870756)">40</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_6">
+      <path d="M 50.742148 39.96 
+L 635.04 39.96 
+" clip-path="url(#pb25a59fa06)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-opacity: 0.7"/>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #262626" x="41.242148" y="44.358926" transform="rotate(-0 41.242148 44.358926)">50</text>
+     </g>
+    </g>
+    <g id="text_15">
+     <text style="font-weight: 700; font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #003876" x="22.922813" y="168.739576" transform="rotate(-90 22.922813 168.739576)">대출 점유율 (%)</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 58.045872 297.519152 
+L 87.260764 297.519152 
+L 87.260764 270.733 
+L 58.045872 270.733 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 131.083103 297.519152 
+L 160.297996 297.519152 
+L 160.297996 254.249214 
+L 131.083103 254.249214 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 204.120334 297.519152 
+L 233.335227 297.519152 
+L 233.335227 212.524632 
+L 204.120334 212.524632 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 277.157566 297.519152 
+L 306.372458 297.519152 
+L 306.372458 276.399301 
+L 277.157566 276.399301 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 350.194797 297.519152 
+L 379.40969 297.519152 
+L 379.40969 262.491107 
+L 350.194797 262.491107 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 423.232029 297.519152 
+L 452.446921 297.519152 
+L 452.446921 269.187645 
+L 423.232029 269.187645 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 496.26926 297.519152 
+L 525.484153 297.519152 
+L 525.484153 69.836862 
+L 496.26926 69.836862 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 569.306492 297.519152 
+L 598.521384 297.519152 
+L 598.521384 249.61315 
+L 569.306492 249.61315 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 87.260764 297.519152 
+L 116.475657 297.519152 
+L 116.475657 247.037558 
+L 87.260764 247.037558 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 160.297996 297.519152 
+L 189.512888 297.519152 
+L 189.512888 260.945752 
+L 160.297996 260.945752 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 233.335227 297.519152 
+L 262.55012 297.519152 
+L 262.55012 170.800049 
+L 233.335227 170.800049 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 306.372458 297.519152 
+L 335.587351 297.519152 
+L 335.587351 238.795665 
+L 306.372458 238.795665 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 379.40969 297.519152 
+L 408.624583 297.519152 
+L 408.624583 203.767621 
+L 379.40969 203.767621 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 452.446921 297.519152 
+L 481.661814 297.519152 
+L 481.661814 251.673623 
+L 452.446921 251.673623 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 525.484153 297.519152 
+L 554.699045 297.519152 
+L 554.699045 222.826998 
+L 525.484153 222.826998 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 598.521384 297.519152 
+L 627.736277 297.519152 
+L 627.736277 269.187645 
+L 598.521384 269.187645 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 87.260764 297.519152 
+L 87.260764 297.519152 
+L 87.260764 297.519152 
+L 87.260764 297.519152 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #5288df; opacity: 0.92"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 87.260764 297.519152 
+L 87.260764 297.519152 
+L 87.260764 297.519152 
+L 87.260764 297.519152 
+z
+" clip-path="url(#pb25a59fa06)" style="fill: #10743e; opacity: 0.92"/>
+   </g>
+   <g id="line2d_7">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_8">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_10">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_11">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_12">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_13">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_14">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_15">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_16">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_17">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_18">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_19">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_20">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_21">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_22">
+    <path clip-path="url(#pb25a59fa06)" style="fill: none; stroke: #424242; stroke-width: 2.25; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 50.742148 297.519152 
+L 50.742148 39.96 
+" style="fill: none; stroke: #cbd5e1; stroke-width: 1.25; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 50.742148 297.519152 
+L 635.04 297.519152 
+" style="fill: none; stroke: #cbd5e1; stroke-width: 1.25; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #003876" x="342.891074" y="24.96" transform="rotate(-0 342.891074 24.96)">KDC 주제별 대출 수요 비교: 전국 20대 vs 부산대학교 도서관</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_23">
+     <path d="M 428.38375 79.327969 
+L 628.04 79.327969 
+Q 630.04 79.327969 630.04 77.327969 
+L 630.04 46.96 
+Q 630.04 44.96 628.04 44.96 
+L 428.38375 44.96 
+Q 426.38375 44.96 426.38375 46.96 
+L 426.38375 77.327969 
+Q 426.38375 79.327969 428.38375 79.327969 
+z
+" style="fill: #f8fafc; opacity: 0.8; stroke: #cbd5e1; stroke-linejoin: miter"/>
+    </g>
+    <g id="patch_24">
+     <path d="M 430.38375 57.631875 
+L 450.38375 57.631875 
+L 450.38375 50.631875 
+L 430.38375 50.631875 
+z
+" style="fill: #5288df; opacity: 0.92"/>
+    </g>
+    <g id="text_17">
+     <text style="font-size: 10px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #262626" x="458.38375" y="57.631875" transform="rotate(-0 458.38375 57.631875)">전국 20대 인기대출 (도서관정보나루)</text>
+    </g>
+    <g id="patch_25">
+     <path d="M 430.38375 73.326016 
+L 450.38375 73.326016 
+L 450.38375 66.326016 
+L 430.38375 66.326016 
+z
+" style="fill: #10743e; opacity: 0.92"/>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 10px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #262626" x="458.38375" y="73.326016" transform="rotate(-0 458.38375 73.326016)">부산대학교 도서관 대출 (추정 모델)</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb25a59fa06">
+   <rect x="50.742148" y="39.96" width="584.297852" height="257.559152"/>
+  </clipPath>
+ </defs>
+</svg>

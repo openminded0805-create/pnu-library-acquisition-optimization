@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>부산대학교 도서관 장서 대출 데이터 분석 및 수서 최적화 계획</title>
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Anime.js for Motion Graphics -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <!-- MathJax for Manim-style Mathematical Formulas -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    :root {
+      /* 부산대학교 도서관 공식 스타일 단색 팔레트 (PNU Blue & Green) */
+      --pnu-navy: #002b5c;
+      --pnu-blue: #005bac;
+      --pnu-blue-light: #1e78d6;
+      --pnu-blue-soft: #e0f2fe;
+      --pnu-green: #00843d;
+      --pnu-emerald: #10b981;
+      --pnu-green-soft: #d1fae5;
+      --pnu-teal: #0d9488;
+      --bg-main: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-manim: #071324;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --shadow-card: 0 10px 30px -5px rgba(0, 43, 92, 0.08), 0 4px 12px -2px rgba(0, 91, 172, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 상단 네비게이션 바 (부산대학교 도서관 스타일 헤더) */
+    header.top-bar {
+      height: 62px;
+      background: linear-gradient(90deg, var(--pnu-navy) 0%, var(--pnu-blue) 70%, var(--pnu-green) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 2px 12px rgba(0, 43, 92, 0.18);
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pnu-crest {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 400;
+      margin-left: 8px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slide-dots {
+      display: flex;
+      gap: 6px;
+      margin-right: 12px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      border-radius: 6px;
+      background: #34d399;
+    }
+
+    .btn-control {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-control:hover {
+      background: rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    /* 진행률 프로그레스 바 */
+    .progress-track {
+      height: 4px;
+      background: #dbeafe;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pnu-blue) 0%, var(--pnu-emerald) 100%);
+      width: 11.11%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 메인 슬라이드 컨테이너 */
+    main.deck-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 40px;
+    }
+
+    section.slide {
+      position: absolute;
+      width: calc(100% - 80px);
+      max-width: 1360px;
+      height: calc(100% - 48px);
+      max-height: 780px;
+      background: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+      padding: 36px 44px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    section.slide.active {
+      display: flex;
+    }
+
+    /* 슬라이드 공통 헤더 */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    .slide-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--pnu-blue-soft);
+      color: var(--pnu-blue);
+      margin-bottom: 6px;
+    }
+
+    .slide-tag.green {
+      background: var(--pnu-green-soft);
+      color: var(--pnu-green);
+    }
+
+    .slide-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--pnu-navy);
+      letter-spacing: -0.5px;
+    }
+
+    .slide-desc {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .badge-tech {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--pnu-navy);
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* 그리드 레이아웃 */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-40-60 {
+      display: grid;
+      grid-template-columns: 40% 58%;
+      gap: 2%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* 카드 스타일 */
+    .panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel.manim-dark {
+      background: var(--bg-manim);
+      color: #f8fafc;
+      border: 1px solid #1e3a5f;
+      box-shadow: inset 0 0 40px rgba(0, 91, 172, 0.25);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--pnu-navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel.manim-dark .panel-title {
+      color: #38bdf8;
+    }
+
+    /* KPI 카드 */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid #bae6fd;
+      border-left: 5px solid var(--pnu-blue);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .kpi-card.green {
+      background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+      border-color: #a7f3d0;
+      border-left: 5px solid var(--pnu-green);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--pnu-navy);
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .kpi-card.green .kpi-val {
+      color: var(--pnu-green);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* 탭 전환 버튼 (Motion Graphic vs Seaborn SVG) */
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--pnu-blue);
+      color: #ffffff;
+    }
+
+    /* 리스트 스타일 */
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    ul.clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pnu-emerald);
+    }
+
+    /* 폴더 트리 구조 뷰어 */
+    .folder-tree {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      background: #0b192c;
+      color: #e2e8f0;
+      padding: 18px;
+      border-radius: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .tree-item {
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .tree-item:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .tree-folder {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .tree-file {
+      color: #a7f3d0;
+    }
+
+    .tree-comment {
+      color: #94a3b8;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 12px;
+    }
+
+    /* Seaborn SVG 컨테이너 */
+    .seaborn-img-wrap {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .seaborn-img-wrap img {
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+    }
+
+    /* 슬라이드 하단 푸터 */
+    .slide-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* 테이블 스타일 */
+    table.pnu-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.pnu-table th {
+      background: var(--pnu-navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 700;
+    }
+
+    table.pnu-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    table.pnu-table tr:nth-child(even) {
+      background: #f1f5f9;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill.blue { background: #dbeafe; color: var(--pnu-blue); }
+    .pill.green { background: #d1fae5; color: var(--pnu-green); }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="pnu-crest">PNU</div>
+      <div>
+        <span class="brand-title">부산대학교 도서관 장서 대출 분석 및 수서 최적화</span>
+        <span class="brand-subtitle">데이터중간대체과제 연구계획 발표자료 (PNU Library × Data4Library)</span>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <div class="slide-dots" id="slideDots"></div>
+      <button class="btn-control" onclick="replayCurrentSlide()" title="현재 슬라이드 모션그래픽 다시 재생">
+        ↻ 모션 재생
+      </button>
+      <button class="btn-control" onclick="prevSlide()">◀ 이전</button>
+      <span class="slide-counter" id="slideCounter">1 / 9</span>
+      <button class="btn-control" onclick="nextSlide()">다음 ▶</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- 메인 슬라이드 덱 -->
+  <main class="deck-viewport">
+
+    <!-- ==========================================
+         SLIDE 1: 표지 및 프로젝트 개요
+         ========================================== -->
+    <section class="slide active" data-slide="0">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag">Research Proposal &amp; Analysis Plan</span>
+          <h1 class="slide-title">도서관 장서 대출 데이터 분석을 통한 수서(Acquisition) 최적화 연구</h1>
+          <p class="slide-desc">부산대학교 도서관(메인 80%)과 도서관정보나루 전국 20대 인기대출(벤치마크 20%) 비교 분석을 중심으로</p>
+        </div>
+        <span class="badge-tech">Anime.js + Manim + Seaborn</span>
+      </div>
+
+      <div class="grid-40-60">
+        <!-- 좌측: 핵심 연구 개요 -->
+        <div class="panel" style="justify-content: space-between;">
+          <div>
+            <div class="panel-title">🎯 연구 핵심 목표 (Core Objective)</div>
+            <p style="font-size: 14px; line-height: 1.65; color: var(--text-secondary); margin-bottom: 16px;">
+              한정된 도서관 예산과 서가 공간 제약 하에서, <strong>부산대학교 구성원의 실제 대출 수요(Demand)</strong>와 <strong>현재 장서 구성(Supply)</strong> 간의 불균형을 정량적으로 진단하고, <strong>전국 20대 독서 트렌드</strong>와 교차 검증하여 데이터 기반 <strong>최적 수서 포트폴리오</strong>를 도출합니다.
+            </p>
+            <ul class="clean-list">
+              <li><strong>메인 타깃 (80%)</strong>: 부산대학교 도서관 인기대출 및 주제별 장서/예산 통계</li>
+              <li><strong>외부 벤치마크 (20%)</strong>: 국립중앙도서관(도서관정보나루) 전국 20대 인기대출도서</li>
+              <li><strong>최종 도달점</strong>: KDC 주제별 예산 재배분율(%) + 미충족 복본 추천 리스트</li>
+            </ul>
+          </div>
+
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--pnu-blue); margin-bottom: 4px;">💡 핵심 차별화 포인트</div>
+            <div style="font-size: 13px; color: var(--text-secondary);">
+              단순히 "많이 빌려간 책" 집계를 넘어, <strong>[장서 공급 비중 vs 대출 수요 비중 Gap]</strong>과 <strong>[전국 20대 인기 도서 중 부산대 복본 부족 도서]</strong>를 결합한 의사결정 모델 제시
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 모션그래픽 아키텍처 다이어그램 (Anime.js) -->
+        <div class="panel manim-dark">
+          <div class="panel-title">
+            <span>⚡ 데이터 기반 수서 최적화 모션 플로우 (System Architecture)</span>
+            <span style="font-size: 11px; color: #34d399;">● LIVE MOTION</span>
+          </div>
+          <svg id="heroFlowSvg" viewBox="0 0 680 310" style="width: 100%; height: 100%;">
+            <defs>
+              <linearGradient id="pnuGradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#005bac" />
+                <stop offset="100%" stop-color="#1e78d6" />
+              </linearGradient>
+              <linearGradient id="pnuGradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00843d" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+
+            <!-- 연결 경로 -->
+            <path class="flow-line" d="M 190 75 C 260 75, 260 155, 330 155" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+            <path class="flow-line" d="M 190 155 L 330 155" stroke="#10b981" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+            <path class="flow-line" d="M 190 235 C 260 235, 260 155, 330 155" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+            <path class="flow-line" d="M 470 155 L 525 100" stroke="#34d399" stroke-width="3" fill="none" />
+            <path class="flow-line" d="M 470 155 L 525 210" stroke="#38bdf8" stroke-width="3" fill="none" />
+
+            <!-- 데이터 패킷 애니메이션 원 -->
+            <circle class="data-packet" cx="190" cy="75" r="5" fill="#38bdf8" />
+            <circle class="data-packet" cx="190" cy="155" r="5" fill="#34d399" />
+            <circle class="data-packet" cx="190" cy="235" r="5" fill="#38bdf8" />
+
+            <!-- 좌측 입력 노드 3개 -->
+            <g class="flow-node" transform="translate(20, 42)">
+              <rect width="170" height="64" rx="10" fill="url(#pnuGradBlue)" stroke="#60a5fa" stroke-width="1.5" />
+              <text x="85" y="28" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">부산대 인기대출 데이터</text>
+              <text x="85" y="48" fill="#bae6fd" font-size="11" text-anchor="middle">실제 학내 독서 수요 (80%)</text>
+            </g>
+
+            <g class="flow-node" transform="translate(20, 122)">
+              <rect width="170" height="64" rx="10" fill="url(#pnuGradGreen)" stroke="#6ee7b7" stroke-width="1.5" />
+              <text x="85" y="28" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">부산대 장서·수서 통계</text>
+              <text x="85" y="48" fill="#d1fae5" font-size="11" text-anchor="middle">현재 KDC 공급 현황 (RINFO)</text>
+            </g>
+
+            <g class="flow-node" transform="translate(20, 202)">
+              <rect width="170" height="64" rx="10" fill="#0f2942" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="85" y="28" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">전국 20대 인기대출</text>
+              <text x="85" y="48" fill="#94a3b8" font-size="11" text-anchor="middle">도서관정보나루 벤치마크 (20%)</text>
+            </g>
+
+            <!-- 중앙 코어 엔진 -->
+            <g class="flow-node" transform="translate(310, 100)">
+              <rect width="165" height="110" rx="14" fill="#0a192f" stroke="#10b981" stroke-width="2.5" />
+              <text x="82" y="34" fill="#34d399" font-size="13.5" font-weight="800" text-anchor="middle">수서 최적화 엔진</text>
+              <text x="82" y="56" fill="#e2e8f0" font-size="11" text-anchor="middle">1. KDC 수서불균형(Gap)</text>
+              <text x="82" y="74" fill="#e2e8f0" font-size="11" text-anchor="middle">2. IPA 4분면 매트릭스</text>
+              <text x="82" y="92" fill="#e2e8f0" font-size="11" text-anchor="middle">3. 미충족 복본 스코어링</text>
+            </g>
+
+            <!-- 우측 출력 노드 2개 -->
+            <g class="flow-node" transform="translate(520, 62)">
+              <rect width="145" height="72" rx="10" fill="url(#pnuGradGreen)" />
+              <text x="72" y="30" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">주제별 예산 재배분</text>
+              <text x="72" y="50" fill="#d1fae5" font-size="11" text-anchor="middle">과소수서 KDC 집중 확충</text>
+            </g>
+
+            <g class="flow-node" transform="translate(520, 172)">
+              <rect width="145" height="72" rx="10" fill="url(#pnuGradBlue)" />
+              <text x="72" y="30" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">복본·신간 추천 리스트</text>
+              <text x="72" y="50" fill="#bae6fd" font-size="11" text-anchor="middle">예약 적체·기회손실 해소</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 하단 KPI 애니메이션 카운터 -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">분석 중심 비중 (부산대 도서관)</div>
+          <div class="kpi-val"><span class="anim-num" data-target="80">0</span>%</div>
+          <div class="kpi-sub">실제 장서·대출·학사일정 데이터</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">외부 트렌드 벤치마크 (전국 20대)</div>
+          <div class="kpi-val"><span class="anim-num" data-target="20">0</span>%</div>
+          <div class="kpi-sub">도서관정보나루 20대 인기도서</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">표준 주제 분류 체계 (KDC)</div>
+          <div class="kpi-val"><span class="anim-num" data-target="10">0</span>대 분류</div>
+          <div class="kpi-sub">000(총류/IT) ~ 900(역사) 매핑</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">데이터 분석 파이프라인</div>
+          <div class="kpi-val"><span class="anim-num" data-target="5">0</span>단계</div>
+          <div class="kpi-sub">수집 ➔ 전처리 ➔ EDA ➔ 모델링 ➔ 제안</div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>부산대학교 도서관 수서 최적화 데이터분석 계획서</span>
+        <span>키보드 ← / → 또는 상단 버튼으로 슬라이드를 이동하세요</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 2: 연구 배경 및 문제 정의
+         ========================================== -->
+    <section class="slide" data-slide="1">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag">Background &amp; Problem Definition</span>
+          <h1 class="slide-title">1. 왜 ‘장서 대출 데이터 기반 수서 최적화’인가?</h1>
+          <p class="slide-desc">한정된 자료구입비 예산 속에서 발생하는 ‘복본 부족(예약 적체)’과 ‘미대출 장서(Dead Stock)’의 이중 비효율 해결</p>
+        </div>
+        <span class="badge-tech">Anime.js Balance Motion</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- 좌측: 기존 관행적 수서의 문제점 vs 데이터 기반 수서 -->
+        <div class="panel" style="justify-content: space-between;">
+          <div>
+            <div class="panel-title">⚠️ 기존 도서관 수서(도서 구입)의 구조적 한계</div>
+            <ul class="clean-list" style="margin-bottom: 18px;">
+              <li><strong>단순 인기대출 순위 분석의 함정</strong>: “문학책이 많이 빌려졌다”는 현상만 확인하면 기존 베스트셀러만 중복 구매하는 결과 초래</li>
+              <li><strong>인기 주제·도서의 복본 부족 (Under-Supply)</strong>: 전공 필수서, IT/AI 트렌드, 취업/경제 신간의 소장 권수가 부족해 <strong>장기 예약 대기 및 대출 이탈</strong> 발생</li>
+              <li><strong>비인기 주제의 관행적 수서 (Over-Supply)</strong>: 연례적인 할당식 구매로 인해 한 번도 대출되지 않는 <strong>미대출 장서(Dead Stock)</strong> 증가 및 서가 포화</li>
+            </ul>
+          </div>
+
+          <div style="background: linear-gradient(135deg, #002b5c 0%, #005bac 100%); color: #ffffff; padding: 18px 20px; border-radius: 12px;">
+            <div style="font-size: 13px; color: #6ee7b7; font-weight: 700; margin-bottom: 6px;">✓ 본 과제의 핵심 해법 (Acquisition Optimization)</div>
+            <div style="font-size: 14px; line-height: 1.6;">
+              <strong>[수요 데이터(대출 건수·회전율)]</strong>와 <strong>[공급 데이터(KDC별 소장 권수)]</strong>를 결합하여, 수요 대비 공급이 부족한 <strong>과소 수서 영역(Gap &gt; 0)</strong>으로 예산을 재배치!
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 수급 불균형 저울 모션그래픽 -->
+        <div class="panel manim-dark">
+          <div class="panel-title">
+            <span>⚖️ 장서 공급(Supply) vs 대출 수요(Demand) 균형 애니메이션</span>
+            <span style="font-size: 11px; color: #38bdf8;">Anime.js Physics</span>
+          </div>
+          <svg id="balanceScaleSvg" viewBox="0 0 580 340" style="width: 100%; height: 100%;">
+            <!-- 받침대 -->
+            <polygon points="290,140 250,300 330,300" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2" />
+            <rect x="200" y="300" width="180" height="14" rx="6" fill="#005bac" />
+
+            <!-- 회전하는 저울 빔 -->
+            <g id="scaleBeam" transform="translate(290, 140) rotate(-14)">
+              <line x1="-190" y1="0" x2="190" y2="0" stroke="#34d399" stroke-width="6" stroke-linecap="round" />
+              <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#00843d" stroke-width="4" />
+
+              <!-- 좌측 접시: 수요 집중 (IT/경제/전공/베스트셀러) -->
+              <g transform="translate(-170, 0)">
+                <line x1="0" y1="0" x2="-35" y2="70" stroke="#94a3b8" stroke-width="2" />
+                <line x1="0" y1="0" x2="35" y2="70" stroke="#94a3b8" stroke-width="2" />
+                <rect x="-65" y="70" width="130" height="54" rx="8" fill="#00843d" stroke="#6ee7b7" stroke-width="2" />
+                <text x="0" y="94" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">급증하는 대출 수요</text>
+                <text x="0" y="112" fill="#d1fae5" font-size="11" text-anchor="middle">IT·경제·전공 (복본 부족!)</text>
+              </g>
+
+              <!-- 우측 접시: 경직된 장서 공급 -->
+              <g transform="translate(170, 0)">
+                <line x1="0" y1="0" x2="-35" y2="70" stroke="#94a3b8" stroke-width="2" />
+                <line x1="0" y1="0" x2="35" y2="70" stroke="#94a3b8" stroke-width="2" />
+                <rect x="-65" y="70" width="130" height="54" rx="8" fill="#005bac" stroke="#93c5fd" stroke-width="2" />
+                <text x="0" y="94" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">관행적 장서 공급</text>
+                <text x="0" y="112" fill="#bae6fd" font-size="11" text-anchor="middle">과잉 수서·미대출 장서</text>
+              </g>
+            </g>
+
+            <!-- 상단 상태 배지 -->
+            <g transform="translate(165, 22)">
+              <rect width="250" height="38" rx="19" fill="#0f2942" stroke="#34d399" stroke-width="1.5" />
+              <text id="scaleStatusText" x="125" y="24" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle">
+                수서 최적화 알고리즘 가동 ➔ 수급 균형 달성
+              </text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 2 — 연구 배경 및 문제 정의</span>
+        <span>부산대학교 도서관(PNU Library) 테마</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 3: 왜 부산대(80%) + 전국 20대(20%)인가?
+         ========================================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag green">Target Scope &amp; Benchmark Design</span>
+          <h1 class="slide-title">2. 분석 대상 설계: 부산대학교(메인 80%) × 전국 20대(보조 20%)</h1>
+          <p class="slide-desc">단일 의사결정 주체(부산대 도서관)의 명확성과 외부 트렌드 벤치마크(도서관정보나루 전국 20대)의 결합</p>
+        </div>
+        <span class="badge-tech">Set Intersection Motion</span>
+      </div>
+
+      <div class="grid-40-60">
+        <!-- 좌측 설명 -->
+        <div class="panel">
+          <div class="panel-title">🧭 왜 이 조합이 가장 강력한가?</div>
+          <ul class="clean-list">
+            <li><strong>예산·서가 주체의 명확성</strong>: 전국 도서관 전체는 단일 예산이 없지만, <strong>부산대학교 도서관</strong>을 메인 타깃으로 고정하면 구체적인 예산 재배분안 도출 가능</li>
+            <li><strong>내부 데이터의 한계 극복</strong>: 부산대 대출 기록만 보면 <em>“학생들이 원래 안 읽는 분야인지, 도서관에 책이 없어서 못 빌린 것인지”</em> 알 수 없음</li>
+            <li><strong>전국 20대 인기도서(도서관정보나루)의 역할</strong>: 동일 연령대(20대 청년층)의 외부 독서 수요를 정답지(Benchmark)로 삼아 <strong>부산대 도서관의 ‘미충족 잠재수요(기회손실)’</strong>를 정확히 탐지!</li>
+          </ul>
+
+          <div style="margin-top: auto; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px;">
+            <div style="font-size: 12.5px; font-weight: 700; color: var(--pnu-green);">📌 ISBN13 &amp; KDC 교차 매칭 전략</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 4px;">
+              두 집단 데이터를 비교하여 <strong>① 교집합(복본 확충)</strong>, <strong>② 부산대 특화(전공/학술 유지)</strong>, <strong>③ 미충족 수요(신규 수서 타깃)</strong> 3영역으로 분해
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측: 동적 벤다이어그램 모션그래픽 -->
+        <div class="panel manim-dark">
+          <div class="panel-title">
+            <span>🔍 부산대 인기대출 ∩ 전국 20대 인기대출 3대 수서 전략 영역</span>
+            <span style="font-size: 11px; color: #34d399;">Interactive Venn</span>
+          </div>
+          <svg id="vennSvg" viewBox="0 0 660 340" style="width: 100%; height: 100%;">
+            <!-- 왼쪽 원: 부산대학교 도서관 -->
+            <circle id="vennLeft" cx="240" cy="170" r="125" fill="#005bac" fill-opacity="0.55" stroke="#38bdf8" stroke-width="3" />
+            <!-- 오른쪽 원: 전국 20대 (도서관정보나루) -->
+            <circle id="vennRight" cx="420" cy="170" r="125" fill="#00843d" fill-opacity="0.55" stroke="#34d399" stroke-width="3" />
+
+            <!-- 좌측 영역 텍스트 (차집합 A: 부산대 특화) -->
+            <g class="venn-label" opacity="0">
+              <text x="175" y="135" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle">차집합 A: 부산대 특화</text>
+              <text x="175" y="158" fill="#bae6fd" font-size="11.5" text-anchor="middle">• 전공필독서 / 공학·자연과학</text>
+              <text x="175" y="176" fill="#bae6fd" font-size="11.5" text-anchor="middle">• 대학원 학술서 / 취업·수험서</text>
+              <rect x="115" y="195" width="120" height="26" rx="13" fill="#003876" stroke="#38bdf8" />
+              <text x="175" y="212" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">➔ 학술 고정예산 확보</text>
+            </g>
+
+            <!-- 중앙 교집합 텍스트 -->
+            <g class="venn-label" opacity="0">
+              <text x="330" y="125" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle">교집합: 핵심 인기</text>
+              <text x="330" y="148" fill="#fef08a" font-size="11.5" font-weight="700" text-anchor="middle">양쪽 모두 대출 폭발</text>
+              <text x="330" y="168" fill="#e2e8f0" font-size="11" text-anchor="middle">스테디셀러 문학</text>
+              <text x="330" y="184" fill="#e2e8f0" font-size="11" text-anchor="middle">핵심 경제·교양 필독서</text>
+              <rect x="272" y="198" width="116" height="26" rx="13" fill="#10b981" />
+              <text x="330" y="215" fill="#06281e" font-size="11" font-weight="800" text-anchor="middle">➔ 복본 최우선 확충</text>
+            </g>
+
+            <!-- 우측 영역 텍스트 (차집합 B: 미충족 잠재수요) -->
+            <g class="venn-label" opacity="0">
+              <text x="485" y="135" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle">차집합 B: 기회손실 탐지</text>
+              <text x="485" y="158" fill="#d1fae5" font-size="11.5" text-anchor="middle">• 전국 20대 TOP 100 도서 중</text>
+              <text x="485" y="176" fill="#d1fae5" font-size="11.5" text-anchor="middle">• 부산대 미소장/단 1권 소장</text>
+              <rect x="425" y="195" width="120" height="26" rx="13" fill="#064e3b" stroke="#34d399" />
+              <text x="485" y="212" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">➔ 신규 수서 1순위</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 3 — 분석 대상 및 비교 프레임워크 설계</span>
+        <span>부산대(메인 80%) + 도서관정보나루 전국 20대(보조 20%)</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 4: 확보 가능한 4대 핵심 데이터 및 수집 계획
+         ========================================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag">Data Acquisition Pipeline</span>
+          <h1 class="slide-title">3. 실제 확보 가능한 4대 데이터셋 및 수집 경로</h1>
+          <p class="slide-desc">CSV 직접 다운로드를 기본으로 하되, 부산대 도서관 시스템(PYXIS) 및 Open API를 보조 결합</p>
+        </div>
+        <span class="badge-tech">CSV + PYXIS API + RINFO</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 18px; flex: 1;">
+        <!-- 상단 데이터 테이블 -->
+        <div class="panel" style="padding: 16px 20px;">
+          <table class="pnu-table">
+            <thead>
+              <tr>
+                <th style="width: 15%;">데이터 구분</th>
+                <th style="width: 23%;">데이터셋 명칭</th>
+                <th style="width: 22%;">확보 출처</th>
+                <th style="width: 16%;">수집 방식</th>
+                <th style="width: 24%;">주요 변수 및 분석 역할</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="table-row-anim">
+                <td><span class="pill blue">부산대 (수요)</span></td>
+                <td><strong>① 부산대 인기대출도서</strong></td>
+                <td>부산대 도서관 (<code>lib.pusan.ac.kr</code>)</td>
+                <td>웹 표 / PYXIS JSON→CSV</td>
+                <td>서명, 저자, 출판연도, <strong>청구기호(KDC/DDC), 대출횟수</strong></td>
+              </tr>
+              <tr class="table-row-anim">
+                <td><span class="pill green">부산대 (공급)</span></td>
+                <td><strong>② 부산대 장서·수서 통계</strong></td>
+                <td>학술정보통계 (<code>rinfo.kr</code>) &amp; 도서관</td>
+                <td><strong>Excel / CSV 다운로드</strong></td>
+                <td><strong>주제별 소장 권수</strong>, 연간 증가 책수, 자료구입비, 대출권수</td>
+              </tr>
+              <tr class="table-row-anim">
+                <td><span class="pill blue">전국 20대 (비교)</span></td>
+                <td><strong>③ 전국 20대 인기대출도서</strong></td>
+                <td>도서관정보나루 (<code>data4library.kr</code>)</td>
+                <td><strong>CSV 직접 다운로드</strong> / API</td>
+                <td>연령(20대) 필터, 순위, 서명, <strong>ISBN13, KDC, 대출건수</strong></td>
+              </tr>
+              <tr class="table-row-anim">
+                <td><span class="pill green">부산대 (검증)</span></td>
+                <td><strong>④ 부산대 소장/복본 권수</strong></td>
+                <td>부산대 통합검색 (<code>lib.pusan.ac.kr</code>)</td>
+                <td>ISBN 매칭 조회 스크립트</td>
+                <td>전국 20대 인기 도서의 <strong>부산대 실제 복본 수·대출중 여부</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 하단 3단계 전처리 핵심 체크포인트 카드 -->
+        <div class="grid-3">
+          <div class="panel" style="border-top: 4px solid var(--pnu-blue);">
+            <div class="panel-title">🛠️ 전처리 포인트 1: 분류기호 통일</div>
+            <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
+              도서관정보나루는 <strong>KDC(한국십진분류법)</strong>를 사용하며, 부산대 도서관은 동양서 KDC / 서양서 DDC를 병행합니다. 청구기호 앞 3자리를 파싱하여 <strong>10대 대분류(000~900) 및 핵심 중분류</strong>로 1:1 표준 매핑합니다.
+            </p>
+          </div>
+
+          <div class="panel" style="border-top: 4px solid var(--pnu-green);">
+            <div class="panel-title">📐 전처리 포인트 2: 파생변수 설계</div>
+            <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
+              • <code>도서 연령(Book Age)</code> = $2026 - \text{출판연도}$<br>
+              • <code>주제별 대출 점유율(%)</code> = $\frac{\text{주제별 대출합}}{\text{전체 대출합}}$<br>
+              • <code>주제별 장서 점유율(%)</code> = $\frac{\text{주제별 소장권수}}{\text{전체 소장권수}}$
+            </p>
+          </div>
+
+          <div class="panel" style="border-top: 4px solid var(--pnu-teal);">
+            <div class="panel-title">🔗 전처리 포인트 3: ISBN13 교차 결합</div>
+            <p style="font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;">
+              도서관정보나루 20대 인기도서의 <code>ISBN13</code>을 키(Key)로 부산대 소장 장서 DB와 Left Join하여 <strong>미소장 도서 및 복본 1권 이하 예약적체 도서</strong>를 자동 플래그 처리합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 4 — 데이터 확보 경로 및 전처리 설계</span>
+        <span>data/raw/pnu &amp; data/raw/national 분리 관리</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 5: 비교 EDA ① KDC 주제별 대출 수요 비교 (Seaborn + Anime.js)
+         ========================================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag">Comparative EDA 1 — Topic Distribution</span>
+          <h1 class="slide-title">4. [비교 EDA ①] KDC 주제별 대출 수요: 전국 20대 vs 부산대학교</h1>
+          <p class="slide-desc">공공도서관 20대는 문학(800) 편중이 뚜렷한 반면, 부산대 도서관은 사회·경제·취업(300) 및 공학·IT(500/000) 수요가 급증</p>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" onclick="switchChartMode('s5', 'motion', this)">⚡ Anime.js 모션차트</button>
+          <button class="mode-btn" onclick="switchChartMode('s5', 'seaborn', this)">📊 Seaborn SVG 차트</button>
+        </div>
+      </div>
+
+      <div class="grid-40-60">
+        <!-- 좌측 인사이트 -->
+        <div class="panel">
+          <div class="panel-title">📌 핵심 비교 인사이트 (Expected Findings)</div>
+          <ul class="clean-list">
+            <li><strong>문학(800) 쏠림 완화</strong>: 전국 20대 공공도서관 대출은 문학이 <strong>44.2%</strong>로 압도적이나, 부산대 도서관에서는 <strong>14.5%</strong>로 비중이 낮아짐</li>
+            <li><strong>사회과학(300: 경제·경영·취업) 1위</strong>: 부산대에서는 취업·재테크·전공 수요로 인해 300번대가 <strong>24.6%</strong>로 최다 대출 기록</li>
+            <li><strong>기술과학/공학(500) &amp; IT/AI(000) 급증</strong>: 거점국립대 이공계 특성상 500번대(18.2%)와 000번대 컴퓨터/AI(9.8%) 대출이 전국 대비 <strong>2.5배 이상 높음</strong></li>
+          </ul>
+          <div style="margin-top: auto; padding: 12px; background: #f0fdf4; border-left: 4px solid var(--pnu-green); border-radius: 6px; font-size: 13px; color: var(--text-secondary);">
+            <strong>수서 시사점</strong>: 공공도서관 베스트셀러 비율대로 문학서를 과다 구입하면 예산 낭비 발생 ➔ <strong>300·500·004(IT) 중심의 대학 맞춤형 수서 가중치 필수!</strong>
+          </div>
+        </div>
+
+        <!-- 우측 차트 영역 (Anime.js 모션 바 차트 + Seaborn SVG 토글) -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>📊 KDC 주제분류별 대출 점유율(%) 비교</span>
+            <span style="font-size: 12px; color: var(--pnu-blue); font-weight: 600;">■ 전국 20대(블루) vs ■ 부산대(그린)</span>
+          </div>
+
+          <!-- Anime.js 모션그래픽 버전 -->
+          <div id="s5-motion" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+            <!-- 동적 바 차트 행들 -->
+            <div class="kdc-bar-row" data-nat="5.2" data-pnu="9.8" data-label="000 총류/IT"></div>
+            <div class="kdc-bar-row" data-nat="8.4" data-pnu="7.1" data-label="100 철학/심리"></div>
+            <div class="kdc-bar-row" data-nat="16.5" data-pnu="24.6" data-label="300 사회/경제"></div>
+            <div class="kdc-bar-row" data-nat="4.1" data-pnu="11.4" data-label="400 자연과학"></div>
+            <div class="kdc-bar-row" data-nat="6.8" data-pnu="18.2" data-label="500 기술/공학"></div>
+            <div class="kdc-bar-row" data-nat="5.5" data-pnu="8.9" data-label="700 언어/어학"></div>
+            <div class="kdc-bar-row" data-nat="44.2" data-pnu="14.5" data-label="800 문학/소설"></div>
+            <div class="kdc-bar-row" data-nat="9.3" data-pnu="5.5" data-label="900 역사/지리"></div>
+          </div>
+
+          <!-- Seaborn 생성 SVG 이미지 버전 -->
+          <div id="s5-seaborn" class="seaborn-img-wrap">
+            <img src="outputs/figures/seaborn_kdc_comparison.svg" alt="Seaborn KDC Comparison Chart" />
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 5 — 비교 EDA ①: KDC 주제별 독서 수요 구조 비교</span>
+        <span>우측 상단 버튼으로 [Anime.js 모션]과 [Seaborn SVG]를 전환해 볼 수 있습니다</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 6: 비교 EDA ② 도서 수명주기(KDE) & 학사일정 히트맵
+         ========================================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag green">Comparative EDA 2 — Book Lifecycle &amp; Seasonality</span>
+          <h1 class="slide-title">5. [비교 EDA ②] 도서 수명주기(Book Age) 및 학사일정 계절성 분석</h1>
+          <p class="slide-desc">출판 경과 연수에 따른 대출 생명력(신간 vs 스테디셀러)과 개강·시험·방학 주기에 따른 선제적 수서 타이밍 도출</p>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" onclick="switchChartMode('s6', 'motion', this)">⚡ Manim/Anime 모션</button>
+          <button class="mode-btn" onclick="switchChartMode('s6', 'seaborn', this)">📊 Seaborn KDE &amp; Heatmap</button>
+        </div>
+      </div>
+
+      <!-- 모션 모드 -->
+      <div id="s6-motion" class="grid-2">
+        <!-- 좌측: Manim 스타일 KDE 곡선 드로잉 애니메이션 -->
+        <div class="panel manim-dark">
+          <div class="panel-title">
+            <span>📈 도서 수명주기 밀도 함수 $f(\text{Book Age})$</span>
+            <span style="font-size: 11px; color: #38bdf8;">Manim Vector Curve</span>
+          </div>
+          <svg viewBox="0 0 540 270" style="width: 100%; height: 240px;">
+            <!-- 축 -->
+            <line x1="45" y1="225" x2="510" y2="225" stroke="#64748b" stroke-width="2" />
+            <line x1="45" y1="25" x2="45" y2="225" stroke="#64748b" stroke-width="2" />
+            <text x="275" y="258" fill="#cbd5e1" font-size="12" text-anchor="middle">도서 연령 (Book Age = 분석연도 - 출판연도, 단위: 년)</text>
+            <text x="65" y="242" fill="#94a3b8" font-size="11">0년(신간)</text>
+            <text x="175" y="242" fill="#94a3b8" font-size="11">3년</text>
+            <text x="305" y="242" fill="#94a3b8" font-size="11">6년</text>
+            <text x="445" y="242" fill="#94a3b8" font-size="11">10년+</text>
+
+            <!-- 전국 20대 곡선 (신간 급증 후 급감) -->
+            <path id="kdeNatPath" d="M 45 220 Q 95 25, 145 110 T 280 210 L 495 223" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="700" stroke-dashoffset="700" />
+            <!-- 부산대 곡선 (전공·고전 스테디셀러 롱테일) -->
+            <path id="kdePnuPath" d="M 45 220 Q 115 85, 200 105 T 370 145 T 495 210" fill="none" stroke="#10b981" stroke-width="3.5" stroke-dasharray="700" stroke-dashoffset="700" />
+
+            <!-- 피크 표시선 -->
+            <line x1="102" y1="68" x2="102" y2="225" stroke="#38bdf8" stroke-dasharray="4 4" />
+            <text x="108" y="60" fill="#38bdf8" font-size="11.5" font-weight="700">전국 20대 피크 (1.8년: 신간 집중)</text>
+
+            <line x1="250" y1="115" x2="250" y2="225" stroke="#34d399" stroke-dasharray="4 4" />
+            <text x="256" y="108" fill="#34d399" font-size="11.5" font-weight="700">부산대 스테디셀러 구간 (3~7년 지속)</text>
+          </svg>
+          <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.5; margin-top: 6px;">
+            • <strong>교양·IT(신간 민감형)</strong>: 출간 1~2년 내 회전율 극대화 ➔ 빠른 신간 입수 필요<br>
+            • <strong>전공·자연·고전(스테디셀러형)</strong>: 출간 5년 후에도 높은 대출 유지 ➔ 훼손·분실 대비 복본 유지
+          </div>
+        </div>
+
+        <!-- 우측: 학사일정(월별) 히트맵 애니메이션 -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>🗓️ 부산대 학사일정 × KDC 대출 활성도 모션 히트맵</span>
+            <span style="font-size: 11px; color: var(--pnu-green); font-weight: 700;">선제 수서 타이밍</span>
+          </div>
+          <div id="motionHeatmapGrid" style="display: grid; grid-template-columns: 110px repeat(6, 1fr); gap: 6px; align-items: center; margin-top: 6px; flex: 1;">
+            <!-- JS에서 동적으로 셀 생성 및 애니메이션 -->
+          </div>
+          <div style="margin-top: 10px; background: #eff6ff; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: var(--text-secondary);">
+            <strong>💡 선제적 수서 캘린더</strong>: 입수·정리에 약 3~4주가 소요되므로 <strong>개강(3·9월) 전공서는 1·7월에</strong>, <strong>방학(7·1월) 어학·소설·취업서는 5·11월에</strong> 선제 발주!
+          </div>
+        </div>
+      </div>
+
+      <!-- Seaborn 이미지 모드 -->
+      <div id="s6-seaborn" class="grid-2" style="display: none;">
+        <div class="panel" style="align-items: center; justify-content: center;">
+          <img src="outputs/figures/seaborn_lifecycle_kde.svg" alt="Seaborn KDE" style="max-width: 100%; max-height: 360px;" />
+        </div>
+        <div class="panel" style="align-items: center; justify-content: center;">
+          <img src="outputs/figures/seaborn_seasonal_heatmap.svg" alt="Seaborn Heatmap" style="max-width: 100%; max-height: 360px;" />
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 6 — 비교 EDA ②: 도서 연령(Book Age) 분포 및 학사일정 계절성</span>
+        <span>Seaborn <code>kdeplot</code> &amp; <code>heatmap</code> 기반 시각화</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 7: 핵심 모델링 ① Manim 수리모델 & 수서 불균형 지수 (Gap)
+         ========================================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag">Core Optimization Model 1 — Supply-Demand Gap</span>
+          <h1 class="slide-title">6. [수서 최적화 모델 ①] 주제별 수서 불균형 지수 ($\text{Gap}_k$) 산출</h1>
+          <p class="slide-desc">현재 장서 보유 비중(Supply)과 실제 인기대출 수요 비중(Demand)의 차이를 통해 과소/과잉 수서 분야 진단</p>
+        </div>
+        <span class="badge-tech">Manim Mathematical Scene</span>
+      </div>
+
+      <div class="grid-40-60">
+        <!-- 좌측: Manim 다크 수식 패널 -->
+        <div class="panel manim-dark" style="justify-content: space-between;">
+          <div>
+            <div class="panel-title">📐 Manim 수리 모델 정의</div>
+            <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 14px; margin-bottom: 14px; text-align: center;">
+              <div style="font-size: 13px; color: #93c5fd; margin-bottom: 6px;">주제 $k$의 수서 불균형 지수 (Supply-Demand Gap)</div>
+              <div style="font-size: 16px; color: #ffffff;">
+                $$\text{Gap}_k = \underbrace{\left(\frac{L_k}{\sum_{i} L_i}\times 100\right)}_{\text{대출 수요 비중 } D_k(\%)} - \underbrace{\left(\frac{H_k}{\sum_{i} H_i}\times 100\right)}_{\text{장서 공급 비중 } S_k(\%)}$$
+              </div>
+            </div>
+
+            <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 10px; padding: 14px; text-align: center;">
+              <div style="font-size: 13px; color: #6ee7b7; margin-bottom: 6px;">차년도 최적 수서 예산 배분율 ($B^*_k$)</div>
+              <div style="font-size: 15px; color: #ffffff;">
+                $$B^*_k = S_k + \alpha \cdot \text{Gap}_k + \beta \cdot \text{Unmet}_{20s, k}$$
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.6;">
+            • <strong style="color: #34d399;">$\text{Gap}_k &gt; 0$ (과소 수서)</strong>: 장서 비율 대비 대출 수요 과열 ➔ <strong>신규 수서 및 복본 예산 증액 1순위</strong><br>
+            • <strong style="color: #60a5fa;">$\text{Gap}_k &lt; 0$ (과잉 수서)</strong>: 보유 장서 대비 대출 저조 ➔ <strong>수서 비중 감축 또는 북큐레이션 전환</strong>
+          </div>
+        </div>
+
+        <!-- 우측: 수서 불균형 지수 발산형(Diverging) 모션 바 차트 -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>📊 KDC 핵심 중분류별 수서 불균형 지수 ($\text{Gap}_k = D_k - S_k$) 시뮬레이션</span>
+            <span style="font-size: 12px; color: var(--pnu-green); font-weight: 700;">우측(+): 예산 증액 / 좌측(-): 예산 감축</span>
+          </div>
+
+          <div id="gapChartContainer" style="flex: 1; display: flex; flex-direction: column; justify-content: space-around; padding: 8px 0;">
+            <!-- JS에서 동적 생성 및 중앙 기준선 발산 애니메이션 -->
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 7 — 수서 최적화 모델 ①: 수서 불균형 지수(Gap) 수리 모델</span>
+        <span>관련 코드: <code>src/visualization/manim_scenes.py (AcquisitionGapScene)</code></span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 8: 핵심 모델링 ② IPA 4분면 포트폴리오 매트릭스
+         ========================================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag green">Core Optimization Model 2 — IPA Matrix &amp; Multi-Copy Scoring</span>
+          <h1 class="slide-title">7. [수서 최적화 모델 ②] IPA 포트폴리오 매트릭스 및 복본 추천</h1>
+          <p class="slide-desc">장서 공급 비중(X축) × 대출 수요 비중(Y축) 4분면 분류를 통해 ‘2사분면(최우선 확충 타깃)’ 도출</p>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" onclick="switchChartMode('s8', 'motion', this)">⚡ 인터랙티브 IPA 모션</button>
+          <button class="mode-btn" onclick="switchChartMode('s8', 'seaborn', this)">📊 Seaborn Scatterplot</button>
+        </div>
+      </div>
+
+      <div class="grid-40-60">
+        <!-- 좌측: 4분면 수서 의사결정 기준 -->
+        <div class="panel" style="justify-content: space-between;">
+          <div>
+            <div class="panel-title">🧭 IPA 4분면 수서 최적화 가이드라인</div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="padding: 10px 12px; border-radius: 8px; background: #ecfdf5; border-left: 4px solid var(--pnu-green);">
+                <div style="font-size: 13px; font-weight: 800; color: var(--pnu-green);">★ 2사분면: 최우선 수서 확충 (Low Supply, High Demand)</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">
+                  <strong>컴퓨터/AI(004), 경제/재테크(320), 심리학(180)</strong><br>
+                  ➔ 장서 비중은 낮으나 대출이 폭발하는 영역. 차년도 예산 최우선 증액!
+                </div>
+              </div>
+
+              <div style="padding: 10px 12px; border-radius: 8px; background: #eff6ff; border-left: 4px solid var(--pnu-blue);">
+                <div style="font-size: 13px; font-weight: 800; color: var(--pnu-blue);">1사분면: 집중 유지 (High Supply, High Demand)</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">
+                  <strong>공학/전공(500), 한국소설(810)</strong> ➔ 핵심 주력 분야로 신간·복본 현행 유지
+                </div>
+              </div>
+
+              <div style="padding: 10px 12px; border-radius: 8px; background: #f1f5f9; border-left: 4px solid #64748b;">
+                <div style="font-size: 13px; font-weight: 700; color: #334155;">3·4사분면: 선별 수서 및 예산 감축</div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">
+                  <strong>역사(900), 철학일반(100), 종교(200)</strong> ➔ 복본 구매 억제 및 단권 필수본 위주 선별 수서
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: var(--pnu-navy); color: #ffffff; padding: 12px 14px; border-radius: 10px; font-size: 12.5px;">
+            <strong style="color: #34d399;">✓ 복본(Multiple Copies) 자동 추출 규칙</strong><br>
+            <code>(1권당 연간 대출 ≥ 상위 10%) AND (출판연령 ≤ 3년 OR 전국20대 TOP 100)</code> 충족 시 복본 2~3권 즉시 추가 발주 추천
+          </div>
+        </div>
+
+        <!-- 우측: IPA 4분면 모션 매트릭스 -->
+        <div class="panel">
+          <div id="s8-motion" style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+            <div class="panel-title">
+              <span>🎯 IPA 4분면 매트릭스 (버블 크기 = 복본 부족도)</span>
+              <span style="font-size: 11px; color: var(--pnu-green); font-weight: 700;">● 2사분면 타깃 펄스</span>
+            </div>
+            <svg id="ipaSvg" viewBox="0 0 600 330" style="width: 100%; flex: 1; background: #ffffff; border-radius: 10px; border: 1px solid #e2e8f0;">
+              <!-- 2사분면 하이라이트 배경 -->
+              <rect x="50" y="20" width="220" height="145" fill="#ecfdf5" opacity="0.85" />
+              <text x="62" y="42" fill="#00843d" font-size="12" font-weight="800">2사분면: 최우선 수서 확충 타깃</text>
+
+              <!-- 1사분면 배경 -->
+              <rect x="270" y="20" width="290" height="145" fill="#f0f9ff" opacity="0.6" />
+              <text x="548" y="42" fill="#005bac" font-size="12" font-weight="700" text-anchor="end">1사분면: 집중 유지</text>
+
+              <!-- 3사분면 / 4사분면 텍스트 -->
+              <text x="62" y="285" fill="#64748b" font-size="11.5" font-weight="600">3사분면: 선별 수서</text>
+              <text x="548" y="285" fill="#64748b" font-size="11.5" font-weight="600" text-anchor="end">4사분면: 수서 예산 감축</text>
+
+              <!-- 축 및 기준선 -->
+              <line x1="50" y1="295" x2="560" y2="295" stroke="#0f172a" stroke-width="2" />
+              <line x1="50" y1="20" x2="50" y2="295" stroke="#0f172a" stroke-width="2" />
+              <line x1="270" y1="20" x2="270" y2="295" stroke="#005bac" stroke-width="1.5" stroke-dasharray="6 4" />
+              <line x1="50" y1="165" x2="560" y2="165" stroke="#005bac" stroke-width="1.5" stroke-dasharray="6 4" />
+
+              <text x="305" y="320" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">현재 장서 보유 비중 (Supply %) ➔</text>
+              <text x="18" y="160" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 18 160)">대출 수요 비중 (Demand %) ➔</text>
+
+              <!-- 버블 노드 그룹 (JS에서 애니메이션) -->
+              <g id="ipaBubbles">
+                <!-- 2사분면 (그린 강조) -->
+                <g class="ipa-node" data-tx="140" data-ty="95">
+                  <circle r="24" fill="#10b981" fill-opacity="0.3" class="pulse-ring" />
+                  <circle r="15" fill="#00843d" stroke="#ffffff" stroke-width="2" />
+                  <text x="20" y="5" fill="#064e3b" font-size="11.5" font-weight="800">004 컴퓨터/AI</text>
+                </g>
+                <g class="ipa-node" data-tx="245" data-ty="55">
+                  <circle r="26" fill="#10b981" fill-opacity="0.3" class="pulse-ring" />
+                  <circle r="17" fill="#00843d" stroke="#ffffff" stroke-width="2" />
+                  <text x="-45" y="-22" fill="#064e3b" font-size="11.5" font-weight="800">320 경제/재테크</text>
+                </g>
+                <g class="ipa-node" data-tx="160" data-ty="135">
+                  <circle r="20" fill="#10b981" fill-opacity="0.3" class="pulse-ring" />
+                  <circle r="13" fill="#00843d" stroke="#ffffff" stroke-width="2" />
+                  <text x="18" y="5" fill="#064e3b" font-size="11.5" font-weight="800">180 심리학</text>
+                </g>
+
+                <!-- 1사분면 (블루) -->
+                <g class="ipa-node" data-tx="465" data-ty="65">
+                  <circle r="15" fill="#005bac" stroke="#ffffff" stroke-width="2" />
+                  <text x="18" y="5" fill="#002b5c" font-size="11.5" font-weight="700">500 공학/전공</text>
+                </g>
+                <g class="ipa-node" data-tx="430" data-ty="105">
+                  <circle r="14" fill="#005bac" stroke="#ffffff" stroke-width="2" />
+                  <text x="18" y="5" fill="#002b5c" font-size="11.5" font-weight="700">810 한국소설</text>
+                </g>
+
+                <!-- 3, 4사분면 (슬레이트) -->
+                <g class="ipa-node" data-tx="345" data-ty="205">
+                  <circle r="11" fill="#64748b" stroke="#ffffff" stroke-width="2" />
+                  <text x="15" y="4" fill="#475569" font-size="11">400 자연과학</text>
+                </g>
+                <g class="ipa-node" data-tx="315" data-ty="245">
+                  <circle r="10" fill="#94a3b8" stroke="#ffffff" stroke-width="2" />
+                  <text x="14" y="4" fill="#475569" font-size="11">900 역사/지리</text>
+                </g>
+                <g class="ipa-node" data-tx="225" data-ty="255">
+                  <circle r="9" fill="#94a3b8" stroke="#ffffff" stroke-width="2" />
+                  <text x="14" y="4" fill="#475569" font-size="11">100 철학일반</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div id="s8-seaborn" class="seaborn-img-wrap">
+            <img src="outputs/figures/seaborn_ipa_matrix.svg" alt="Seaborn IPA Matrix" />
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 8 — 수서 최적화 모델 ②: IPA 4분면 포트폴리오 매트릭스</span>
+        <span>Seaborn <code>scatterplot</code> &amp; Manim <code>IPAMatrixScene</code> 연동</span>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SLIDE 9: 프로젝트 폴더 구조 및 실행 로드맵
+         ========================================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-header">
+        <div>
+          <span class="slide-tag">Project Structure &amp; Execution Roadmap</span>
+          <h1 class="slide-title">8. 분석 계획에 맞춘 프로젝트 폴더 구조 및 로드맵</h1>
+          <p class="slide-desc">데이터 수집(Raw) ➔ 정제(Processed) ➔ 단계별 주피터 노트북(Notebooks) ➔ 시각화/보고서(Outputs) 체계화</p>
+        </div>
+        <span class="badge-tech">GitHub Repository Ready</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- 좌측: 인터랙티브 폴더 트리 -->
+        <div class="panel" style="padding: 16px;">
+          <div class="panel-title">
+            <span>📂 프로젝트 워크스페이스 구조 (클릭하여 설명 보기)</span>
+            <span style="font-size: 11px; color: var(--pnu-blue);">Clean Architecture</span>
+          </div>
+          <div class="folder-tree">
+            <div class="tree-item" onclick="showFolderInfo('root')"><span class="tree-folder">📁 데이터중간대체과제/</span></div>
+            <div class="tree-item" onclick="showFolderInfo('raw')">&nbsp;&nbsp;├── <span class="tree-folder">📁 data/raw/</span> <span class="tree-comment"># 원본 CSV 보존 (수정 금지)</span></div>
+            <div class="tree-item" onclick="showFolderInfo('raw_pnu')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="tree-folder">📁 pnu/</span> <span class="tree-comment"># 부산대 인기대출 &amp; RINFO 장서통계</span></div>
+            <div class="tree-item" onclick="showFolderInfo('raw_nat')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="tree-folder">📁 national/</span> <span class="tree-comment"># 도서관정보나루 전국 20대 CSV</span></div>
+            <div class="tree-item" onclick="showFolderInfo('processed')">&nbsp;&nbsp;├── <span class="tree-folder">📁 data/processed/</span> <span class="tree-comment"># KDC 매핑 &amp; 수서불균형 마스터 테이블</span></div>
+            <div class="tree-item" onclick="showFolderInfo('notebooks')">&nbsp;&nbsp;├── <span class="tree-folder">📁 notebooks/</span> <span class="tree-comment"># 단계별 분석 Jupyter Notebooks</span></div>
+            <div class="tree-item" onclick="showFolderInfo('nb1')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="tree-file">01_data_collection.ipynb</span></div>
+            <div class="tree-item" onclick="showFolderInfo('nb2')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="tree-file">02_preprocessing_kdc_map.ipynb</span></div>
+            <div class="tree-item" onclick="showFolderInfo('nb3')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="tree-file">03_eda_national_vs_pnu.ipynb</span></div>
+            <div class="tree-item" onclick="showFolderInfo('nb4')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="tree-file">04_acquisition_optimization.ipynb</span></div>
+            <div class="tree-item" onclick="showFolderInfo('src')">&nbsp;&nbsp;├── <span class="tree-folder">📁 src/visualization/</span> <span class="tree-comment"># Seaborn &amp; Manim 모듈</span></div>
+            <div class="tree-item" onclick="showFolderInfo('src')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── <span class="tree-file">seaborn_charts.py</span></div>
+            <div class="tree-item" onclick="showFolderInfo('src')">&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── <span class="tree-file">manim_scenes.py</span></div>
+            <div class="tree-item" onclick="showFolderInfo('outputs')">&nbsp;&nbsp;├── <span class="tree-folder">📁 outputs/</span> <span class="tree-comment"># 보고서 삽입용 차트(figures) &amp; 표(tables)</span></div>
+            <div class="tree-item" onclick="showFolderInfo('docs')">&nbsp;&nbsp;└── <span class="tree-folder">📁 docs/</span> <span class="tree-file">01_데이터분석_계획보고서.md</span></div>
+          </div>
+        </div>
+
+        <!-- 우측: 폴더 상세 설명 + 5단계 로드맵 -->
+        <div class="panel" style="justify-content: space-between;">
+          <div id="folderDetailBox" style="background: linear-gradient(135deg, #002b5c 0%, #005bac 100%); color: #ffffff; padding: 16px 18px; border-radius: 12px; margin-bottom: 14px;">
+            <div style="font-size: 12px; color: #6ee7b7; font-weight: 700;" id="folderDetailTag">📌 폴더 역할 안내 (좌측 트리를 클릭해 보세요)</div>
+            <div style="font-size: 15px; font-weight: 800; margin-top: 4px;" id="folderDetailTitle">체계적인 재현 가능(Reproducible) 데이터 분석 구조</div>
+            <div style="font-size: 13px; color: #e2e8f0; margin-top: 6px; line-height: 1.5;" id="folderDetailDesc">
+              원본 데이터(<code>data/raw</code>)와 정제 데이터(<code>data/processed</code>)를 엄격히 분리하고, 분석 과정을 01~04번 노트북으로 모듈화하여 누구나 동일한 수서 최적화 결과를 재현할 수 있습니다.
+            </div>
+          </div>
+
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="panel-title" style="margin-bottom: 6px;">🚀 5단계 실행 로드맵 (Execution Plan)</div>
+            <div class="roadmap-step" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #ffffff; border-radius: 8px; border-left: 4px solid var(--pnu-blue);">
+              <span class="pill blue">Step 1</span>
+              <span style="font-size: 13px; font-weight: 600;">부산대 도서관(인기대출·RINFO 통계) 및 도서관정보나루(전국 20대) CSV 수집</span>
+            </div>
+            <div class="roadmap-step" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #ffffff; border-radius: 8px; border-left: 4px solid var(--pnu-blue-light);">
+              <span class="pill blue">Step 2</span>
+              <span style="font-size: 13px; font-weight: 600;">청구기호 KDC 표준 매핑, 도서 연령(Book Age) 및 점유율 파생변수 생성</span>
+            </div>
+            <div class="roadmap-step" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #ffffff; border-radius: 8px; border-left: 4px solid var(--pnu-teal);">
+              <span class="pill green">Step 3</span>
+              <span style="font-size: 13px; font-weight: 600;">전국 20대 vs 부산대 주제별·수명주기별·학사일정별 비교 EDA 시각화</span>
+            </div>
+            <div class="roadmap-step" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #ffffff; border-radius: 8px; border-left: 4px solid var(--pnu-green);">
+              <span class="pill green">Step 4</span>
+              <span style="font-size: 13px; font-weight: 600;">수서 불균형 지수($\text{Gap}_k$), IPA 4분면 매트릭스 및 미충족 복본 추출</span>
+            </div>
+            <div class="roadmap-step" style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #ecfdf5; border-radius: 8px; border-left: 4px solid var(--pnu-emerald);">
+              <span class="pill green">Step 5</span>
+              <span style="font-size: 13px; font-weight: 700; color: var(--pnu-navy);">부산대학교 도서관 차년도 KDC 최적 수서 예산 배분안 및 복본 리스트 제안</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <span>Slide 9 — 폴더 구조 및 최종 실행 로드맵</span>
+        <span>감사합니다 | 부산대학교 도서관 장서 대출 데이터 분석 프로젝트</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const slides = document.querySelectorAll('section.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // 상단 인디케이터 점 생성
+    const dotsContainer = document.getElementById('slideDots');
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    }
+
+    // Slide 5: KDC 비교 바 차트 DOM 초기화
+    function initSlide5Bars() {
+      const rows = document.querySelectorAll('.kdc-bar-row');
+      rows.forEach(row => {
+        const label = row.getAttribute('data-label');
+        const nat = parseFloat(row.getAttribute('data-nat'));
+        const pnu = parseFloat(row.getAttribute('data-pnu'));
+        row.innerHTML = `
+          <div style="display: grid; grid-template-columns: 105px 1fr; align-items: center; gap: 10px;">
+            <div style="font-size: 12px; font-weight: 700; color: #1e293b;">${label}</div>
+            <div style="display: flex; flex-direction: column; gap: 3px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="bar-nat" data-val="${nat}" style="height: 11px; width: 0%; background: #3b82f6; border-radius: 3px;"></div>
+                <span style="font-size: 11px; color: #3b82f6; font-weight: 700;">${nat}%</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="bar-pnu" data-val="${pnu}" style="height: 11px; width: 0%; background: #00843d; border-radius: 3px;"></div>
+                <span style="font-size: 11px; color: #00843d; font-weight: 800;">${pnu}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Slide 6: 학사일정 모션 히트맵 초기화
+    function initSlide6Heatmap() {
+      const container = document.getElementById('motionHeatmapGrid');
+      const cols = ['3월(개강)', '4월(중간)', '6월(기말)', '7~8월(방학)', '9월(개강)', '10월(중간)'];
+      const rows = [
+        { name: '500 공학/전공', vals: [88, 95, 92, 38, 89, 96] },
+        { name: '320 경제/취업', vals: [72, 68, 65, 90, 78, 70] },
+        { name: '004 컴퓨터/AI', vals: [80, 78, 75, 92, 84, 80] },
+        { name: '700 어학/자격증', vals: [55, 48, 45, 96, 58, 50] },
+        { name: '810 한국소설', vals: [60, 42, 38, 91, 62, 44] }
+      ];
+
+      let html = `<div></div>`;
+      cols.forEach(c => {
+        html += `<div style="font-size: 11px; font-weight: 700; text-align: center; color: #002b5c;">${c}</div>`;
+      });
+
+      rows.forEach(r => {
+        html += `<div style="font-size: 11.5px; font-weight: 700; color: #1e293b;">${r.name}</div>`;
+        r.vals.forEach(v => {
+          const isHigh = v >= 85;
+          const bg = isHigh ? '#00843d' : (v >= 70 ? '#005bac' : (v >= 55 ? '#60a5fa' : '#e2e8f0'));
+          const fg = v >= 55 ? '#ffffff' : '#475569';
+          html += `<div class="heat-cell" style="background:${bg}; color:${fg}; height: 38px; border-radius: 6px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; transform: scale(0);">${v}</div>`;
+        });
+      });
+      container.innerHTML = html;
+    }
+
+    // Slide 7: 수서 불균형 지수(Gap) 발산형 바 차트 초기화
+    function initSlide7GapChart() {
+      const container = document.getElementById('gapChartContainer');
+      const items = [
+        { topic: '004 컴퓨터/AI', supply: 4.2, demand: 14.2, gap: +10.0, action: '예산 최우선 증액 (+)' },
+        { topic: '320 경제/재테크', supply: 9.5, demand: 18.5, gap: +9.0, action: '복본·신간 확충 (+)' },
+        { topic: '180 심리학/교양', supply: 4.8, demand: 11.4, gap: +6.6, action: '교양 수서 증액 (+)' },
+        { topic: '500 기술/공학', supply: 19.5, demand: 17.8, gap: -1.7, action: '현행 유지 (=)' },
+        { topic: '810 한국소설', supply: 18.0, demand: 15.2, gap: -2.8, action: '베스트셀러 선별 (=)' },
+        { topic: '100 철학일반', supply: 8.5, demand: 3.9, gap: -4.6, action: '수서 비중 감축 (-)' },
+        { topic: '900 역사/지리', supply: 11.2, demand: 4.8, gap: -6.4, action: '수서 비중 감축 (-)' }
+      ];
+
+      container.innerHTML = items.map(it => {
+        const isPos = it.gap > 0;
+        const color = isPos ? '#00843d' : '#64748b';
+        const badgeClass = isPos ? 'green' : 'blue';
+        return `
+          <div style="display: grid; grid-template-columns: 125px 1fr 135px; align-items: center; gap: 12px;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #0f172a;">${it.topic}</div>
+            <div style="position: relative; height: 22px; background: #f1f5f9; border-radius: 6px; overflow: hidden;">
+              <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #0f172a; z-index: 2;"></div>
+              <div class="gap-bar" data-gap="${it.gap}" style="position: absolute; top: 3px; bottom: 3px; left: 50%; width: 0%; background: ${color}; border-radius: 4px;"></div>
+            </div>
+            <div style="text-align: right;">
+              <span class="pill ${badgeClass}" style="font-family: 'JetBrains Mono', monospace;">
+                ${it.gap > 0 ? '+' + it.gap.toFixed(1) : it.gap.toFixed(1)}%p
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    initSlide5Bars();
+    initSlide6Heatmap();
+    initSlide7GapChart();
+
+    // 슬라이드별 Anime.js 모션그래픽 실행 함수
+    function runSlideAnimations(index) {
+      // 입구 페이드인
+      anime({
+        targets: slides[index],
+        opacity: [0.3, 1],
+        translateY: [10, 0],
+        duration: 420,
+        easing: 'easeOutCubic'
+      });
+
+      if (index === 0) {
+        // KPI 숫자 카운트업
+        document.querySelectorAll('.anim-num').forEach(el => {
+          const target = parseInt(el.getAttribute('data-target'), 10);
+          const obj = { val: 0 };
+          anime({
+            targets: obj,
+            val: target,
+            round: 1,
+            duration: 1400,
+            easing: 'easeOutExpo',
+            update: () => { el.textContent = obj.val; }
+          });
+        });
+
+        // 노드 스태거 등장
+        anime({
+          targets: '#heroFlowSvg .flow-node',
+          scale: [0.85, 1],
+          opacity: [0, 1],
+          delay: anime.stagger(120),
+          duration: 700,
+          easing: 'easeOutBack'
+        });
+
+        // 데이터 패킷 흐름
+        anime({
+          targets: '#heroFlowSvg .data-packet',
+          translateX: [0, 140],
+          opacity: [1, 0],
+          delay: anime.stagger(250),
+          duration: 1500,
+          loop: true,
+          easing: 'easeInOutSine'
+        });
+      }
+
+      if (index === 1) {
+        // 수급 저울 균형 애니메이션
+        anime({
+          targets: '#scaleBeam',
+          rotate: [-16, 10, -6, 0],
+          duration: 2400,
+          easing: 'easeInOutElastic(1, .6)'
+        });
+      }
+
+      if (index === 2) {
+        // 벤다이어그램 원 교차 애니메이션
+        anime({
+          targets: '#vennLeft',
+          cx: [160, 240],
+          duration: 1100,
+          easing: 'easeOutQuart'
+        });
+        anime({
+          targets: '#vennRight',
+          cx: [500, 420],
+          duration: 1100,
+          easing: 'easeOutQuart'
+        });
+        anime({
+          targets: '#vennSvg .venn-label',
+          opacity: [0, 1],
+          translateY: [12, 0],
+          delay: anime.stagger(200, { start: 500 }),
+          duration: 700,
+          easing: 'easeOutCubic'
+        });
+      }
+
+      if (index === 3) {
+        anime({
+          targets: '.table-row-anim',
+          translateX: [-20, 0],
+          opacity: [0, 1],
+          delay: anime.stagger(120),
+          duration: 600,
+          easing: 'easeOutCubic'
+        });
+      }
+
+      if (index === 4) {
+        // KDC 바 차트 애니메이션
+        document.querySelectorAll('.bar-nat').forEach(el => {
+          const v = parseFloat(el.getAttribute('data-val'));
+          anime({
+            targets: el,
+            width: ['0%', (v * 1.8) + '%'],
+            duration: 1100,
+            easing: 'easeOutQuart'
+          });
+        });
+        document.querySelectorAll('.bar-pnu').forEach(el => {
+          const v = parseFloat(el.getAttribute('data-val'));
+          anime({
+            targets: el,
+            width: ['0%', (v * 1.8) + '%'],
+            duration: 1300,
+            delay: 150,
+            easing: 'easeOutElastic(1, .8)'
+          });
+        });
+      }
+
+      if (index === 5) {
+        // KDE 곡선 드로잉 & 히트맵 팝업
+        anime({
+          targets: ['#kdeNatPath', '#kdePnuPath'],
+          strokeDashoffset: [700, 0],
+          duration: 1800,
+          delay: anime.stagger(300),
+          easing: 'easeInOutSine'
+        });
+        anime({
+          targets: '.heat-cell',
+          scale: [0, 1],
+          delay: anime.stagger(35),
+          duration: 500,
+          easing: 'easeOutBack'
+        });
+      }
+
+      if (index === 6) {
+        // 수서 불균형 지수 발산 바 애니메이션
+        document.querySelectorAll('.gap-bar').forEach(el => {
+          const gap = parseFloat(el.getAttribute('data-gap'));
+          const widthPct = Math.abs(gap) * 3.8;
+          if (gap >= 0) {
+            el.style.left = '50%';
+            anime({
+              targets: el,
+              width: ['0%', widthPct + '%'],
+              duration: 1200,
+              easing: 'easeOutExpo'
+            });
+          } else {
+            anime({
+              targets: el,
+              left: ['50%', (50 - widthPct) + '%'],
+              width: ['0%', widthPct + '%'],
+              duration: 1200,
+              easing: 'easeOutExpo'
+            });
+          }
+        });
+      }
+
+      if (index === 7) {
+        // IPA 버블 좌표 이동 애니메이션
+        document.querySelectorAll('#ipaBubbles .ipa-node').forEach((node, idx) => {
+          const tx = parseFloat(node.getAttribute('data-tx'));
+          const ty = parseFloat(node.getAttribute('data-ty'));
+          anime({
+            targets: node,
+            translateX: [270, tx],
+            translateY: [165, ty],
+            opacity: [0, 1],
+            delay: idx * 90,
+            duration: 1100,
+            easing: 'easeOutElastic(1, .75)'
+          });
+        });
+        anime({
+          targets: '.pulse-ring',
+          r: [16, 28],
+          opacity: [0.6, 0],
+          duration: 1600,
+          loop: true,
+          easing: 'easeOutSine'
+        });
+      }
+
+      if (index === 8) {
+        anime({
+          targets: '.roadmap-step',
+          translateX: [30, 0],
+          opacity: [0, 1],
+          delay: anime.stagger(120),
+          duration: 600,
+          easing: 'easeOutCubic'
+        });
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentSlide].classList.remove('active');
+      dotsContainer.children[currentSlide].classList.remove('active');
+
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+      dotsContainer.children[currentSlide].classList.add('active');
+
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.getElementById('progressFill').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      runSlideAnimations(currentSlide);
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function replayCurrentSlide() {
+      runSlideAnimations(currentSlide);
+    }
+
+    // 차트 모드 전환 (Anime.js 모션 vs Seaborn SVG)
+    function switchChartMode(slidePrefix, mode, btnEl) {
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      const motionEl = document.getElementById(`${slidePrefix}-motion`);
+      const seabornEl = document.getElementById(`${slidePrefix}-seaborn`);
+
+      if (mode === 'motion') {
+        motionEl.style.display = slidePrefix === 's6' ? 'grid' : 'flex';
+        seabornEl.style.display = 'none';
+        replayCurrentSlide();
+      } else {
+        motionEl.style.display = 'none';
+        seabornEl.style.display = slidePrefix === 's6' ? 'grid' : 'flex';
+      }
+    }
+
+    // Slide 9: 폴더 클릭 시 상세 설명 표시
+    const folderDescriptions = {
+      root: {
+        tag: '📁 프로젝트 루트 (Root Directory)',
+        title: '데이터중간대체과제/',
+        desc: 'README.md, 발표자료(index.html), 패키지 설정 파일 및 전체 분석 파이프라인을 담고 있는 최상위 폴더입니다.'
+      },
+      raw: {
+        tag: '📁 원본 데이터 저장소',
+        title: 'data/raw/ (수정 금지 원칙)',
+        desc: '다운로드한 원본 CSV와 엑셀 파일을 그대로 보관하는 폴더입니다. 원본 훼손을 막기 위해 직접 수정하지 않고 읽기 전용으로만 로드합니다.'
+      },
+      raw_pnu: {
+        tag: '📁 메인 타깃 데이터 (80%)',
+        title: 'data/raw/pnu/ (부산대학교 도서관)',
+        desc: '부산대학교 도서관 홈페이지 인기대출도서 목록(pnu_popular_loans.csv)과 학술정보통계시스템(RINFO) 주제별 장서·수서 통계 원본을 보관합니다.'
+      },
+      raw_nat: {
+        tag: '📁 벤치마크 데이터 (20%)',
+        title: 'data/raw/national/ (도서관정보나루 전국 20대)',
+        desc: '국립중앙도서관이 운영하는 도서관정보나루에서 연령을 20대로 필터링하여 다운로드한 인기대출도서 CSV를 보관합니다.'
+      },
+      processed: {
+        tag: '📁 전처리 완료 데이터',
+        title: 'data/processed/',
+        desc: 'KDC 10대/100대 분류 표준화, 도서 연령(Book Age) 파생변수, 주제별 수서 불균형 지수(Gap) 계산이 완료된 최종 마스터 테이블이 저장됩니다.'
+      },
+      notebooks: {
+        tag: '📁 단계별 실습 노트북',
+        title: 'notebooks/ (01 ~ 04 순차 실행)',
+        desc: '보고서 목차와 1:1로 대응하는 주피터 노트북 폴더입니다. 01(수집) ➔ 02(전처리) ➔ 03(비교 EDA) ➔ 04(수서 최적화 모델링) 순서로 구성됩니다.'
+      },
+      nb1: {
+        tag: '📓 Step 1 노트북',
+        title: 'notebooks/01_data_collection.ipynb',
+        desc: '다운로드한 CSV 파일의 인코딩과 결측 여부를 점검하고, 필요 시 부산대 도서관(PYXIS) 및 도서관정보나루 API를 호출해 데이터를 수집합니다.'
+      },
+      nb2: {
+        tag: '📓 Step 2 노트북',
+        title: 'notebooks/02_preprocessing_kdc_map.ipynb',
+        desc: '전국 데이터와 부산대 데이터의 청구기호를 KDC 기준으로 통일하고, ISBN13 교집합/차집합 태깅 및 Book Age 파생변수를 생성합니다.'
+      },
+      nb3: {
+        tag: '📓 Step 3 노트북',
+        title: 'notebooks/03_eda_national_vs_pnu.ipynb',
+        desc: 'Seaborn을 활용하여 주제별 대출 비중 비교, 도서 수명주기(KDE), 학사일정별 대출 히트맵을 시각화합니다.'
+      },
+      nb4: {
+        tag: '📓 Step 4 노트북',
+        title: 'notebooks/04_acquisition_optimization.ipynb',
+        desc: '수서 불균형 지수(Gap)와 IPA 4분면 매트릭스를 산출하고, 전국 20대 인기 도서 중 부산대 복본이 부족한 도서 추천 리스트를 최종 추출합니다.'
+      },
+      src: {
+        tag: '📁 시각화 및 분석 모듈',
+        title: 'src/visualization/ (Seaborn & Manim)',
+        desc: '부산대 컬러 테마가 적용된 Seaborn SVG/PNG 생성 스크립트(seaborn_charts.py)와 Manim 수리모델 애니메이션 스크립트(manim_scenes.py)가 위치합니다.'
+      },
+      outputs: {
+        tag: '📁 분석 결과물',
+        title: 'outputs/figures/ & outputs/tables/',
+        desc: '최종 보고서와 슬라이드에 즉시 삽입할 수 있는 고해상도 차트(.svg, .png) 및 차년도 수서 예산 재배분표(.csv)가 저장됩니다.'
+      },
+      docs: {
+        tag: '📁 보고서 문서',
+        title: 'docs/01_데이터분석_계획보고서.md',
+        desc: '연구 배경, 데이터 확보 방안, 5단계 분석 계획 및 수서 최적화 프레임워크를 정리한 마크다운 보고서입니다.'
+      }
+    };
+
+    function showFolderInfo(key) {
+      const info = folderDescriptions[key];
+      if (!info) return;
+      document.getElementById('folderDetailTag').textContent = info.tag;
+      document.getElementById('folderDetailTitle').textContent = info.title;
+      document.getElementById('folderDetailDesc').textContent = info.desc;
+      anime({
+        targets: '#folderDetailBox',
+        scale: [0.97, 1],
+        duration: 300,
+        easing: 'easeOutQuad'
+      });
+    }
+
+    // 키보드 좌우 화살표 및 스페이스바 이동 지원
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // 첫 슬라이드 애니메이션 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      runSlideAnimations(0);
+    });
+  </script>
+</body>
+</html>
