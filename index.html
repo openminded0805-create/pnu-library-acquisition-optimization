@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <!-- Anime.js for Motion Graphics -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
-  <!-- MathJax for Manim-style Mathematical Formulas -->
+  <!-- MathJax for Mathematical Formulas -->
   <script>
     window.MathJax = {
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -322,6 +322,70 @@
       color: #38bdf8;
     }
 
+    /* 슬라이드 1: 정렬된 플로우 차트 박스 레이아웃 */
+    .flow-diagram-grid {
+      display: grid;
+      grid-template-columns: 1fr 32px 1.15fr 32px 1fr;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      padding: 8px 4px;
+    }
+
+    .flow-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .flow-box {
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #38bdf8;
+      background: rgba(0, 91, 172, 0.25);
+      text-align: center;
+    }
+
+    .flow-box.green {
+      border-color: #34d399;
+      background: rgba(0, 132, 61, 0.28);
+    }
+
+    .flow-box.core {
+      padding: 20px 16px;
+      border-radius: 14px;
+      border: 2px solid #10b981;
+      background: rgba(10, 25, 47, 0.92);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.2);
+    }
+
+    .flow-box-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .flow-box-sub {
+      font-size: 11.5px;
+      color: #bae6fd;
+      line-height: 1.4;
+    }
+
+    .flow-box.green .flow-box-sub {
+      color: #d1fae5;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
     /* KPI 카드 */
     .kpi-row {
       display: grid;
@@ -559,7 +623,7 @@
   <main class="deck-viewport">
 
     <!-- ==========================================
-         SLIDE 1: 표지 및 프로젝트 개요
+         SLIDE 1: 표지 및 프로젝트 개요 (정적 레이아웃 & 정렬된 플로우 박스)
          ========================================== -->
     <section class="slide active" data-slide="0">
       <div class="slide-header">
@@ -568,7 +632,7 @@
           <h1 class="slide-title">도서관 장서 대출 데이터 분석을 통한 수서(Acquisition) 최적화 연구</h1>
           <p class="slide-desc">부산대학교 도서관(메인 80%)과 도서관정보나루 전국 20대 인기대출(벤치마크 20%) 비교 분석을 중심으로</p>
         </div>
-        <span class="badge-tech">Anime.js + Manim + Seaborn</span>
+        <span class="badge-tech">PNU Library Analysis Plan</span>
       </div>
 
       <div class="grid-40-60">
@@ -594,100 +658,91 @@
           </div>
         </div>
 
-        <!-- 우측: 모션그래픽 아키텍처 다이어그램 (Anime.js) -->
+        <!-- 우측: 데이터 기반 수서 최적화 플로우 (겹침 없이 깔끔하게 정렬된 3단 구조) -->
         <div class="panel manim-dark">
           <div class="panel-title">
-            <span>⚡ 데이터 기반 수서 최적화 모션 플로우 (System Architecture)</span>
-            <span style="font-size: 11px; color: #34d399;">● LIVE MOTION</span>
+            <span>📊 데이터 기반 수서 최적화 시스템 플로우 (System Architecture)</span>
+            <span style="font-size: 11px; color: #34d399;">3-Stage Pipeline</span>
           </div>
-          <svg id="heroFlowSvg" viewBox="0 0 680 310" style="width: 100%; height: 100%;">
-            <defs>
-              <linearGradient id="pnuGradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#005bac" />
-                <stop offset="100%" stop-color="#1e78d6" />
-              </linearGradient>
-              <linearGradient id="pnuGradGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00843d" />
-                <stop offset="100%" stop-color="#10b981" />
-              </linearGradient>
-            </defs>
 
-            <!-- 연결 경로 -->
-            <path class="flow-line" d="M 190 75 C 260 75, 260 155, 330 155" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
-            <path class="flow-line" d="M 190 155 L 330 155" stroke="#10b981" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
-            <path class="flow-line" d="M 190 235 C 260 235, 260 155, 330 155" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
-            <path class="flow-line" d="M 470 155 L 525 100" stroke="#34d399" stroke-width="3" fill="none" />
-            <path class="flow-line" d="M 470 155 L 525 210" stroke="#38bdf8" stroke-width="3" fill="none" />
+          <div class="flow-diagram-grid">
+            <!-- 1열: 입력 데이터 (Input Data) -->
+            <div class="flow-col">
+              <div style="font-size: 11.5px; font-weight: 700; color: #93c5fd; text-align: center; margin-bottom: 2px;">[1. 입력 데이터]</div>
+              <div class="flow-box">
+                <div class="flow-box-title">① 부산대 인기대출 데이터</div>
+                <div class="flow-box-sub">학내 실제 독서 수요 (메인 80%)</div>
+              </div>
+              <div class="flow-box green">
+                <div class="flow-box-title">② 부산대 장서·수서 통계</div>
+                <div class="flow-box-sub">KDC 주제별 현재 공급 (RINFO)</div>
+              </div>
+              <div class="flow-box">
+                <div class="flow-box-title">③ 전국 20대 인기대출</div>
+                <div class="flow-box-sub">도서관정보나루 벤치마크 (20%)</div>
+              </div>
+            </div>
 
-            <!-- 데이터 패킷 애니메이션 원 -->
-            <circle class="data-packet" cx="190" cy="75" r="5" fill="#38bdf8" />
-            <circle class="data-packet" cx="190" cy="155" r="5" fill="#34d399" />
-            <circle class="data-packet" cx="190" cy="235" r="5" fill="#38bdf8" />
+            <!-- 화살표 1 -->
+            <div class="flow-arrow">➔</div>
 
-            <!-- 좌측 입력 노드 3개 -->
-            <g class="flow-node" transform="translate(20, 42)">
-              <rect width="170" height="64" rx="10" fill="url(#pnuGradBlue)" stroke="#60a5fa" stroke-width="1.5" />
-              <text x="85" y="28" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">부산대 인기대출 데이터</text>
-              <text x="85" y="48" fill="#bae6fd" font-size="11" text-anchor="middle">실제 학내 독서 수요 (80%)</text>
-            </g>
+            <!-- 2열: 중앙 분석 엔진 (Core Engine) -->
+            <div class="flow-col">
+              <div style="font-size: 11.5px; font-weight: 700; color: #6ee7b7; text-align: center; margin-bottom: 2px;">[2. 비교·최적화 모델링]</div>
+              <div class="flow-box core">
+                <div class="flow-box-title" style="color: #34d399; font-size: 15px; margin-bottom: 10px;">수서 최적화 분석 엔진</div>
+                <div style="text-align: left; font-size: 12px; color: #e2e8f0; display: flex; flex-direction: column; gap: 8px; line-height: 1.45;">
+                  <div>• <strong>KDC 표준 매핑 및 수명주기(Book Age)</strong> 분석</div>
+                  <div>• <strong>수서 불균형 지수($\text{Gap}_k$)</strong><br>&nbsp;&nbsp;$= \text{대출비중(\%)} - \text{장서비중(\%)}$</div>
+                  <div>• <strong>IPA 4분면 포트폴리오</strong> 매트릭스 분류</div>
+                  <div>• <strong>ISBN 교차 매칭</strong> 미충족 복본 스코어링</div>
+                </div>
+              </div>
+            </div>
 
-            <g class="flow-node" transform="translate(20, 122)">
-              <rect width="170" height="64" rx="10" fill="url(#pnuGradGreen)" stroke="#6ee7b7" stroke-width="1.5" />
-              <text x="85" y="28" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">부산대 장서·수서 통계</text>
-              <text x="85" y="48" fill="#d1fae5" font-size="11" text-anchor="middle">현재 KDC 공급 현황 (RINFO)</text>
-            </g>
+            <!-- 화살표 2 -->
+            <div class="flow-arrow">➔</div>
 
-            <g class="flow-node" transform="translate(20, 202)">
-              <rect width="170" height="64" rx="10" fill="#0f2942" stroke="#38bdf8" stroke-width="1.5" />
-              <text x="85" y="28" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">전국 20대 인기대출</text>
-              <text x="85" y="48" fill="#94a3b8" font-size="11" text-anchor="middle">도서관정보나루 벤치마크 (20%)</text>
-            </g>
-
-            <!-- 중앙 코어 엔진 -->
-            <g class="flow-node" transform="translate(310, 100)">
-              <rect width="165" height="110" rx="14" fill="#0a192f" stroke="#10b981" stroke-width="2.5" />
-              <text x="82" y="34" fill="#34d399" font-size="13.5" font-weight="800" text-anchor="middle">수서 최적화 엔진</text>
-              <text x="82" y="56" fill="#e2e8f0" font-size="11" text-anchor="middle">1. KDC 수서불균형(Gap)</text>
-              <text x="82" y="74" fill="#e2e8f0" font-size="11" text-anchor="middle">2. IPA 4분면 매트릭스</text>
-              <text x="82" y="92" fill="#e2e8f0" font-size="11" text-anchor="middle">3. 미충족 복본 스코어링</text>
-            </g>
-
-            <!-- 우측 출력 노드 2개 -->
-            <g class="flow-node" transform="translate(520, 62)">
-              <rect width="145" height="72" rx="10" fill="url(#pnuGradGreen)" />
-              <text x="72" y="30" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">주제별 예산 재배분</text>
-              <text x="72" y="50" fill="#d1fae5" font-size="11" text-anchor="middle">과소수서 KDC 집중 확충</text>
-            </g>
-
-            <g class="flow-node" transform="translate(520, 172)">
-              <rect width="145" height="72" rx="10" fill="url(#pnuGradBlue)" />
-              <text x="72" y="30" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">복본·신간 추천 리스트</text>
-              <text x="72" y="50" fill="#bae6fd" font-size="11" text-anchor="middle">예약 적체·기회손실 해소</text>
-            </g>
-          </svg>
+            <!-- 3열: 최종 산출물 (Outputs) -->
+            <div class="flow-col">
+              <div style="font-size: 11.5px; font-weight: 700; color: #93c5fd; text-align: center; margin-bottom: 2px;">[3. 의사결정 산출물]</div>
+              <div class="flow-box green" style="padding: 16px 12px;">
+                <div class="flow-box-title">차년도 예산 재배분안</div>
+                <div class="flow-box-sub">과소수서(2사분면) KDC<br>수서 예산 집중 증액</div>
+              </div>
+              <div class="flow-box" style="padding: 16px 12px;">
+                <div class="flow-box-title">복본·신간 추천 리스트</div>
+                <div class="flow-box-sub">예약 적체 도서 복본 확충 &amp;<br>전국 20대 트렌드 미소장분 입수</div>
+              </div>
+              <div class="flow-box green" style="padding: 16px 12px;">
+                <div class="flow-box-title">선제적 수서 캘린더</div>
+                <div class="flow-box-sub">개강·시험·방학 주기 맞춤<br>1~2개월 선행 발주 전략</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 하단 KPI 애니메이션 카운터 -->
+      <!-- 하단 KPI 카드 (정적 표시) -->
       <div class="kpi-row">
         <div class="kpi-card">
           <div class="kpi-label">분석 중심 비중 (부산대 도서관)</div>
-          <div class="kpi-val"><span class="anim-num" data-target="80">0</span>%</div>
+          <div class="kpi-val">80%</div>
           <div class="kpi-sub">실제 장서·대출·학사일정 데이터</div>
         </div>
         <div class="kpi-card green">
           <div class="kpi-label">외부 트렌드 벤치마크 (전국 20대)</div>
-          <div class="kpi-val"><span class="anim-num" data-target="20">0</span>%</div>
+          <div class="kpi-val">20%</div>
           <div class="kpi-sub">도서관정보나루 20대 인기도서</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">표준 주제 분류 체계 (KDC)</div>
-          <div class="kpi-val"><span class="anim-num" data-target="10">0</span>대 분류</div>
+          <div class="kpi-val">10대 분류</div>
           <div class="kpi-sub">000(총류/IT) ~ 900(역사) 매핑</div>
         </div>
         <div class="kpi-card green">
           <div class="kpi-label">데이터 분석 파이프라인</div>
-          <div class="kpi-val"><span class="anim-num" data-target="5">0</span>단계</div>
+          <div class="kpi-val">5단계</div>
           <div class="kpi-sub">수집 ➔ 전처리 ➔ EDA ➔ 모델링 ➔ 제안</div>
         </div>
       </div>
@@ -699,7 +754,7 @@
     </section>
 
     <!-- ==========================================
-         SLIDE 2: 연구 배경 및 문제 정의
+         SLIDE 2: 연구 배경 및 문제 정의 (정적 레이아웃)
          ========================================== -->
     <section class="slide" data-slide="1">
       <div class="slide-header">
@@ -708,7 +763,7 @@
           <h1 class="slide-title">1. 왜 ‘장서 대출 데이터 기반 수서 최적화’인가?</h1>
           <p class="slide-desc">한정된 자료구입비 예산 속에서 발생하는 ‘복본 부족(예약 적체)’과 ‘미대출 장서(Dead Stock)’의 이중 비효율 해결</p>
         </div>
-        <span class="badge-tech">Anime.js Balance Motion</span>
+        <span class="badge-tech">Problem &amp; Solution Structure</span>
       </div>
 
       <div class="grid-2">
@@ -731,49 +786,46 @@
           </div>
         </div>
 
-        <!-- 우측: 수급 불균형 저울 모션그래픽 -->
-        <div class="panel manim-dark">
+        <!-- 우측: 수급 불균형 진단 및 수서 최적화 전환 정적 다이어그램 -->
+        <div class="panel manim-dark" style="justify-content: space-between;">
           <div class="panel-title">
-            <span>⚖️ 장서 공급(Supply) vs 대출 수요(Demand) 균형 애니메이션</span>
-            <span style="font-size: 11px; color: #38bdf8;">Anime.js Physics</span>
+            <span>⚖️ 장서 공급(Supply) vs 대출 수요(Demand) 불균형 해소 구조</span>
+            <span style="font-size: 11px; color: #38bdf8;">Framework Overview</span>
           </div>
-          <svg id="balanceScaleSvg" viewBox="0 0 580 340" style="width: 100%; height: 100%;">
-            <!-- 받침대 -->
-            <polygon points="290,140 250,300 330,300" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2" />
-            <rect x="200" y="300" width="180" height="14" rx="6" fill="#005bac" />
 
-            <!-- 회전하는 저울 빔 -->
-            <g id="scaleBeam" transform="translate(290, 140) rotate(-14)">
-              <line x1="-190" y1="0" x2="190" y2="0" stroke="#34d399" stroke-width="6" stroke-linecap="round" />
-              <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#00843d" stroke-width="4" />
+          <div style="display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: center;">
+            <!-- AS-IS 박스 -->
+            <div style="background: rgba(255,255,255,0.05); border: 1.5px solid #475569; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #93c5fd; margin-bottom: 10px;">[AS-IS] 관행적 예산 배분 시 발생하는 수급 미스매치</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: rgba(0, 91, 172, 0.3); border: 1px solid #38bdf8; border-radius: 8px; padding: 12px;">
+                  <div style="font-size: 13px; font-weight: 700; color: #ffffff;">🔥 수요 과열 (공급 부족)</div>
+                  <div style="font-size: 12px; color: #bae6fd; margin-top: 4px; line-height: 1.45;">
+                    • IT/AI·경제/취업·핵심 전공서<br>
+                    • 대출 회전율 과부하 &amp; 예약 대기 발생
+                  </div>
+                </div>
+                <div style="background: rgba(100, 116, 139, 0.25); border: 1px solid #64748b; border-radius: 8px; padding: 12px;">
+                  <div style="font-size: 13px; font-weight: 700; color: #cbd5e1;">❄️ 공급 과잉 (수요 저조)</div>
+                  <div style="font-size: 12px; color: #94a3b8; margin-top: 4px; line-height: 1.45;">
+                    • 관행적 할당 구매 분야<br>
+                    • 미대출 장서(Dead Stock) 및 서가 잠식
+                  </div>
+                </div>
+              </div>
+            </div>
 
-              <!-- 좌측 접시: 수요 집중 (IT/경제/전공/베스트셀러) -->
-              <g transform="translate(-170, 0)">
-                <line x1="0" y1="0" x2="-35" y2="70" stroke="#94a3b8" stroke-width="2" />
-                <line x1="0" y1="0" x2="35" y2="70" stroke="#94a3b8" stroke-width="2" />
-                <rect x="-65" y="70" width="130" height="54" rx="8" fill="#00843d" stroke="#6ee7b7" stroke-width="2" />
-                <text x="0" y="94" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">급증하는 대출 수요</text>
-                <text x="0" y="112" fill="#d1fae5" font-size="11" text-anchor="middle">IT·경제·전공 (복본 부족!)</text>
-              </g>
+            <div style="text-align: center; font-size: 18px; font-weight: 800; color: #34d399;">▼ 데이터 기반 수서 최적화 (Gap 분석 &amp; IPA 모델링) ▼</div>
 
-              <!-- 우측 접시: 경직된 장서 공급 -->
-              <g transform="translate(170, 0)">
-                <line x1="0" y1="0" x2="-35" y2="70" stroke="#94a3b8" stroke-width="2" />
-                <line x1="0" y1="0" x2="35" y2="70" stroke="#94a3b8" stroke-width="2" />
-                <rect x="-65" y="70" width="130" height="54" rx="8" fill="#005bac" stroke="#93c5fd" stroke-width="2" />
-                <text x="0" y="94" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle">관행적 장서 공급</text>
-                <text x="0" y="112" fill="#bae6fd" font-size="11" text-anchor="middle">과잉 수서·미대출 장서</text>
-              </g>
-            </g>
-
-            <!-- 상단 상태 배지 -->
-            <g transform="translate(165, 22)">
-              <rect width="250" height="38" rx="19" fill="#0f2942" stroke="#34d399" stroke-width="1.5" />
-              <text id="scaleStatusText" x="125" y="24" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle">
-                수서 최적화 알고리즘 가동 ➔ 수급 균형 달성
-              </text>
-            </g>
-          </svg>
+            <!-- TO-BE 박스 -->
+            <div style="background: rgba(0, 132, 61, 0.22); border: 2px solid #10b981; border-radius: 12px; padding: 16px;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #6ee7b7; margin-bottom: 8px;">[TO-BE] 수급 균형 달성 및 예산 효율 극대화</div>
+              <div style="font-size: 13px; color: #ffffff; line-height: 1.6;">
+                1. <strong>KDC 주제별 예산 재배분</strong>: 과잉 수서 분야 예산 감축 ➔ 과소 수서 분야($\text{Gap} &gt; 0$)로 이전<br>
+                2. <strong>타깃 복본 확충</strong>: 회전율 임계치 초과 도서 및 전국 20대 인기 미소장 도서 핀셋 구매
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -784,7 +836,7 @@
     </section>
 
     <!-- ==========================================
-         SLIDE 3: 왜 부산대(80%) + 전국 20대(20%)인가?
+         SLIDE 3: 왜 부산대(80%) + 전국 20대(20%)인가? (확대된 벤다이어그램 원)
          ========================================== -->
     <section class="slide" data-slide="2">
       <div class="slide-header">
@@ -814,44 +866,48 @@
           </div>
         </div>
 
-        <!-- 우측: 동적 벤다이어그램 모션그래픽 -->
+        <!-- 우측: 동적 벤다이어그램 (원 크기를 대폭 키워 모든 텍스트가 원 내부에 쏙 들어가도록 구성) -->
         <div class="panel manim-dark">
           <div class="panel-title">
             <span>🔍 부산대 인기대출 ∩ 전국 20대 인기대출 3대 수서 전략 영역</span>
             <span style="font-size: 11px; color: #34d399;">Interactive Venn</span>
           </div>
-          <svg id="vennSvg" viewBox="0 0 660 340" style="width: 100%; height: 100%;">
-            <!-- 왼쪽 원: 부산대학교 도서관 -->
-            <circle id="vennLeft" cx="240" cy="170" r="125" fill="#005bac" fill-opacity="0.55" stroke="#38bdf8" stroke-width="3" />
-            <!-- 오른쪽 원: 전국 20대 (도서관정보나루) -->
-            <circle id="vennRight" cx="420" cy="170" r="125" fill="#00843d" fill-opacity="0.55" stroke="#34d399" stroke-width="3" />
+          <svg id="vennSvg" viewBox="0 0 780 400" style="width: 100%; height: 100%;">
+            <!-- 왼쪽 큰 타원/원: 부산대학교 도서관 (x: 20 ~ 500) -->
+            <ellipse id="vennLeft" cx="260" cy="200" rx="235" ry="175" fill="#005bac" fill-opacity="0.52" stroke="#38bdf8" stroke-width="3.5" />
+            <!-- 오른쪽 큰 타원/원: 전국 20대 (x: 280 ~ 760, 교집합 폭 220px 확보) -->
+            <ellipse id="vennRight" cx="520" cy="200" rx="235" ry="175" fill="#00843d" fill-opacity="0.52" stroke="#34d399" stroke-width="3.5" />
 
-            <!-- 좌측 영역 텍스트 (차집합 A: 부산대 특화) -->
-            <g class="venn-label" opacity="0">
-              <text x="175" y="135" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle">차집합 A: 부산대 특화</text>
-              <text x="175" y="158" fill="#bae6fd" font-size="11.5" text-anchor="middle">• 전공필독서 / 공학·자연과학</text>
-              <text x="175" y="176" fill="#bae6fd" font-size="11.5" text-anchor="middle">• 대학원 학술서 / 취업·수험서</text>
-              <rect x="115" y="195" width="120" height="26" rx="13" fill="#003876" stroke="#38bdf8" />
-              <text x="175" y="212" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">➔ 학술 고정예산 확보</text>
+            <!-- 상단 원 라벨 -->
+            <text x="155" y="58" fill="#93c5fd" font-size="13" font-weight="800" text-anchor="middle">[부산대학교 도서관 인기대출]</text>
+            <text x="625" y="58" fill="#6ee7b7" font-size="13" font-weight="800" text-anchor="middle">[도서관정보나루 전국 20대]</text>
+
+            <!-- 좌측 영역 텍스트 (차집합 A: 부산대 특화 - 중심 x=155) -->
+            <g class="venn-label">
+              <text x="155" y="145" fill="#ffffff" font-size="15.5" font-weight="800" text-anchor="middle">차집합 A: 부산대 특화</text>
+              <text x="155" y="175" fill="#e0f2fe" font-size="12.5" text-anchor="middle">• 전공필독서 / 공학·자연과학</text>
+              <text x="155" y="198" fill="#e0f2fe" font-size="12.5" text-anchor="middle">• 대학원 학술서 / 취업·수험서</text>
+              <rect x="85" y="222" width="140" height="30" rx="15" fill="#002b5c" stroke="#38bdf8" stroke-width="1.5" />
+              <text x="155" y="241" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">➔ 학술 고정예산 확보</text>
             </g>
 
-            <!-- 중앙 교집합 텍스트 -->
-            <g class="venn-label" opacity="0">
-              <text x="330" y="125" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle">교집합: 핵심 인기</text>
-              <text x="330" y="148" fill="#fef08a" font-size="11.5" font-weight="700" text-anchor="middle">양쪽 모두 대출 폭발</text>
-              <text x="330" y="168" fill="#e2e8f0" font-size="11" text-anchor="middle">스테디셀러 문학</text>
-              <text x="330" y="184" fill="#e2e8f0" font-size="11" text-anchor="middle">핵심 경제·교양 필독서</text>
-              <rect x="272" y="198" width="116" height="26" rx="13" fill="#10b981" />
-              <text x="330" y="215" fill="#06281e" font-size="11" font-weight="800" text-anchor="middle">➔ 복본 최우선 확충</text>
+            <!-- 중앙 교집합 텍스트 (교집합 범위 x: 285~495, 중심 x=390) -->
+            <g class="venn-label">
+              <text x="390" y="135" fill="#ffffff" font-size="15.5" font-weight="800" text-anchor="middle">교집합: 핵심 인기</text>
+              <text x="390" y="162" fill="#fef08a" font-size="12.5" font-weight="700" text-anchor="middle">양쪽 모두 대출 폭발</text>
+              <text x="390" y="185" fill="#f8fafc" font-size="12" text-anchor="middle">• 스테디셀러 한국문학</text>
+              <text x="390" y="205" fill="#f8fafc" font-size="12" text-anchor="middle">• 핵심 경제·교양 필독서</text>
+              <rect x="322" y="222" width="136" height="30" rx="15" fill="#10b981" />
+              <text x="390" y="241" fill="#052e16" font-size="12" font-weight="800" text-anchor="middle">➔ 복본 최우선 확충</text>
             </g>
 
-            <!-- 우측 영역 텍스트 (차집합 B: 미충족 잠재수요) -->
-            <g class="venn-label" opacity="0">
-              <text x="485" y="135" fill="#ffffff" font-size="14" font-weight="800" text-anchor="middle">차집합 B: 기회손실 탐지</text>
-              <text x="485" y="158" fill="#d1fae5" font-size="11.5" text-anchor="middle">• 전국 20대 TOP 100 도서 중</text>
-              <text x="485" y="176" fill="#d1fae5" font-size="11.5" text-anchor="middle">• 부산대 미소장/단 1권 소장</text>
-              <rect x="425" y="195" width="120" height="26" rx="13" fill="#064e3b" stroke="#34d399" />
-              <text x="485" y="212" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">➔ 신규 수서 1순위</text>
+            <!-- 우측 영역 텍스트 (차집합 B: 미충족 잠재수요 - 중심 x=625) -->
+            <g class="venn-label">
+              <text x="625" y="145" fill="#ffffff" font-size="15.5" font-weight="800" text-anchor="middle">차집합 B: 기회손실 탐지</text>
+              <text x="625" y="175" fill="#d1fae5" font-size="12.5" text-anchor="middle">• 전국 20대 TOP 100 도서 중</text>
+              <text x="625" y="198" fill="#d1fae5" font-size="12.5" text-anchor="middle">• 부산대 미소장 / 단 1권 소장</text>
+              <rect x="555" y="222" width="140" height="30" rx="15" fill="#064e3b" stroke="#34d399" stroke-width="1.5" />
+              <text x="625" y="241" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">➔ 신규 수서 1순위</text>
             </g>
           </svg>
         </div>
@@ -864,7 +920,7 @@
     </section>
 
     <!-- ==========================================
-         SLIDE 4: 확보 가능한 4대 핵심 데이터 및 수집 계획
+         SLIDE 4: 확보 가능한 4대 핵심 데이터 및 수집 계획 (정적 레이아웃 & 초록색 텍스트 강조)
          ========================================== -->
     <section class="slide" data-slide="3">
       <div class="slide-header">
@@ -877,7 +933,7 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 18px; flex: 1;">
-        <!-- 상단 데이터 테이블 -->
+        <!-- 상단 데이터 테이블 (움직이는 요소 제거 & 부산대 행 초록색 강조) -->
         <div class="panel" style="padding: 16px 20px;">
           <table class="pnu-table">
             <thead>
@@ -890,33 +946,33 @@
               </tr>
             </thead>
             <tbody>
-              <tr class="table-row-anim">
-                <td><span class="pill blue">부산대 (수요)</span></td>
-                <td><strong>① 부산대 인기대출도서</strong></td>
+              <tr>
+                <td><span class="pill green">부산대 (수요)</span></td>
+                <td><strong style="color: var(--pnu-green);">① 부산대 인기대출도서</strong></td>
                 <td>부산대 도서관 (<code>lib.pusan.ac.kr</code>)</td>
                 <td>웹 표 / PYXIS JSON→CSV</td>
-                <td>서명, 저자, 출판연도, <strong>청구기호(KDC/DDC), 대출횟수</strong></td>
+                <td>서명, 저자, 출판연도, <strong style="color: var(--pnu-green);">청구기호(KDC/DDC), 대출횟수</strong></td>
               </tr>
-              <tr class="table-row-anim">
+              <tr>
                 <td><span class="pill green">부산대 (공급)</span></td>
-                <td><strong>② 부산대 장서·수서 통계</strong></td>
+                <td><strong style="color: var(--pnu-green);">② 부산대 장서·수서 통계</strong></td>
                 <td>학술정보통계 (<code>rinfo.kr</code>) &amp; 도서관</td>
                 <td><strong>Excel / CSV 다운로드</strong></td>
-                <td><strong>주제별 소장 권수</strong>, 연간 증가 책수, 자료구입비, 대출권수</td>
+                <td><strong style="color: var(--pnu-green);">주제별 소장 권수</strong>, 연간 증가 책수, 자료구입비, 대출권수</td>
               </tr>
-              <tr class="table-row-anim">
+              <tr>
                 <td><span class="pill blue">전국 20대 (비교)</span></td>
-                <td><strong>③ 전국 20대 인기대출도서</strong></td>
+                <td><strong style="color: var(--pnu-blue);">③ 전국 20대 인기대출도서</strong></td>
                 <td>도서관정보나루 (<code>data4library.kr</code>)</td>
                 <td><strong>CSV 직접 다운로드</strong> / API</td>
-                <td>연령(20대) 필터, 순위, 서명, <strong>ISBN13, KDC, 대출건수</strong></td>
+                <td>연령(20대) 필터, 순위, 서명, <strong style="color: var(--pnu-blue);">ISBN13, KDC, 대출건수</strong></td>
               </tr>
-              <tr class="table-row-anim">
+              <tr>
                 <td><span class="pill green">부산대 (검증)</span></td>
-                <td><strong>④ 부산대 소장/복본 권수</strong></td>
+                <td><strong style="color: var(--pnu-green);">④ 부산대 소장/복본 권수</strong></td>
                 <td>부산대 통합검색 (<code>lib.pusan.ac.kr</code>)</td>
                 <td>ISBN 매칭 조회 스크립트</td>
-                <td>전국 20대 인기 도서의 <strong>부산대 실제 복본 수·대출중 여부</strong></td>
+                <td>전국 20대 인기 도서의 <strong style="color: var(--pnu-green);">부산대 실제 복본 수·대출중 여부</strong></td>
               </tr>
             </tbody>
           </table>
@@ -956,7 +1012,7 @@
     </section>
 
     <!-- ==========================================
-         SLIDE 5: 비교 EDA ① KDC 주제별 대출 수요 비교 (Seaborn + Anime.js)
+         SLIDE 5: 비교 EDA ① KDC 주제별 대출 수요 비교 (부산대(그린) 초록색 텍스트 적용)
          ========================================== -->
     <section class="slide" data-slide="4">
       <div class="slide-header">
@@ -985,16 +1041,19 @@
           </div>
         </div>
 
-        <!-- 우측 차트 영역 (Anime.js 모션 바 차트 + Seaborn SVG 토글) -->
+        <!-- 우측 차트 영역 (전국 20대(블루)는 파란색, 부산대(그린)는 초록색으로 명확히 분리 표시) -->
         <div class="panel">
           <div class="panel-title">
             <span>📊 KDC 주제분류별 대출 점유율(%) 비교</span>
-            <span style="font-size: 12px; color: var(--pnu-blue); font-weight: 600;">■ 전국 20대(블루) vs ■ 부산대(그린)</span>
+            <span style="font-size: 12.5px; font-weight: 700;">
+              <span style="color: var(--pnu-blue);">■ 전국 20대(블루)</span>
+              <span style="color: var(--text-muted); margin: 0 4px;">vs</span>
+              <span style="color: var(--pnu-green);">■ 부산대(그린)</span>
+            </span>
           </div>
 
           <!-- Anime.js 모션그래픽 버전 -->
           <div id="s5-motion" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px;">
-            <!-- 동적 바 차트 행들 -->
             <div class="kdc-bar-row" data-nat="5.2" data-pnu="9.8" data-label="000 총류/IT"></div>
             <div class="kdc-bar-row" data-nat="8.4" data-pnu="7.1" data-label="100 철학/심리"></div>
             <div class="kdc-bar-row" data-nat="16.5" data-pnu="24.6" data-label="300 사회/경제"></div>
@@ -1240,45 +1299,45 @@
               <text x="305" y="320" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle">현재 장서 보유 비중 (Supply %) ➔</text>
               <text x="18" y="160" fill="#0f172a" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(-90 18 160)">대출 수요 비중 (Demand %) ➔</text>
 
-              <!-- 버블 노드 그룹 (JS에서 애니메이션) -->
+              <!-- 버블 노드 그룹 (정확한 좌표 고정 + 펄스 및 등장 애니메이션) -->
               <g id="ipaBubbles">
                 <!-- 2사분면 (그린 강조) -->
-                <g class="ipa-node" data-tx="140" data-ty="95">
+                <g class="ipa-node" transform="translate(140, 95)">
                   <circle r="24" fill="#10b981" fill-opacity="0.3" class="pulse-ring" />
                   <circle r="15" fill="#00843d" stroke="#ffffff" stroke-width="2" />
                   <text x="20" y="5" fill="#064e3b" font-size="11.5" font-weight="800">004 컴퓨터/AI</text>
                 </g>
-                <g class="ipa-node" data-tx="245" data-ty="55">
+                <g class="ipa-node" transform="translate(235, 62)">
                   <circle r="26" fill="#10b981" fill-opacity="0.3" class="pulse-ring" />
                   <circle r="17" fill="#00843d" stroke="#ffffff" stroke-width="2" />
                   <text x="-45" y="-22" fill="#064e3b" font-size="11.5" font-weight="800">320 경제/재테크</text>
                 </g>
-                <g class="ipa-node" data-tx="160" data-ty="135">
+                <g class="ipa-node" transform="translate(155, 138)">
                   <circle r="20" fill="#10b981" fill-opacity="0.3" class="pulse-ring" />
                   <circle r="13" fill="#00843d" stroke="#ffffff" stroke-width="2" />
                   <text x="18" y="5" fill="#064e3b" font-size="11.5" font-weight="800">180 심리학</text>
                 </g>
 
                 <!-- 1사분면 (블루) -->
-                <g class="ipa-node" data-tx="465" data-ty="65">
+                <g class="ipa-node" transform="translate(455, 68)">
                   <circle r="15" fill="#005bac" stroke="#ffffff" stroke-width="2" />
                   <text x="18" y="5" fill="#002b5c" font-size="11.5" font-weight="700">500 공학/전공</text>
                 </g>
-                <g class="ipa-node" data-tx="430" data-ty="105">
+                <g class="ipa-node" transform="translate(420, 108)">
                   <circle r="14" fill="#005bac" stroke="#ffffff" stroke-width="2" />
                   <text x="18" y="5" fill="#002b5c" font-size="11.5" font-weight="700">810 한국소설</text>
                 </g>
 
                 <!-- 3, 4사분면 (슬레이트) -->
-                <g class="ipa-node" data-tx="345" data-ty="205">
+                <g class="ipa-node" transform="translate(345, 205)">
                   <circle r="11" fill="#64748b" stroke="#ffffff" stroke-width="2" />
                   <text x="15" y="4" fill="#475569" font-size="11">400 자연과학</text>
                 </g>
-                <g class="ipa-node" data-tx="315" data-ty="245">
+                <g class="ipa-node" transform="translate(315, 245)">
                   <circle r="10" fill="#94a3b8" stroke="#ffffff" stroke-width="2" />
                   <text x="14" y="4" fill="#475569" font-size="11">900 역사/지리</text>
                 </g>
-                <g class="ipa-node" data-tx="225" data-ty="255">
+                <g class="ipa-node" transform="translate(215, 255)">
                   <circle r="9" fill="#94a3b8" stroke="#ffffff" stroke-width="2" />
                   <text x="14" y="4" fill="#475569" font-size="11">100 철학일반</text>
                 </g>
@@ -1407,8 +1466,8 @@
             <div style="font-size: 12px; font-weight: 700; color: #1e293b;">${label}</div>
             <div style="display: flex; flex-direction: column; gap: 3px;">
               <div style="display: flex; align-items: center; gap: 6px;">
-                <div class="bar-nat" data-val="${nat}" style="height: 11px; width: 0%; background: #3b82f6; border-radius: 3px;"></div>
-                <span style="font-size: 11px; color: #3b82f6; font-weight: 700;">${nat}%</span>
+                <div class="bar-nat" data-val="${nat}" style="height: 11px; width: 0%; background: #005bac; border-radius: 3px;"></div>
+                <span style="font-size: 11px; color: #005bac; font-weight: 700;">${nat}%</span>
               </div>
               <div style="display: flex; align-items: center; gap: 6px;">
                 <div class="bar-pnu" data-val="${pnu}" style="height: 11px; width: 0%; background: #00843d; border-radius: 3px;"></div>
@@ -1488,100 +1547,39 @@
     initSlide7GapChart();
 
     // 슬라이드별 Anime.js 모션그래픽 실행 함수
+    // (1번째[index 0], 2번째[index 1], 4번째[index 3] 슬라이드는 애니메이션 없이 정적으로 즉시 표시)
     function runSlideAnimations(index) {
-      // 입구 페이드인
-      anime({
-        targets: slides[index],
-        opacity: [0.3, 1],
-        translateY: [10, 0],
-        duration: 420,
-        easing: 'easeOutCubic'
-      });
-
-      if (index === 0) {
-        // KPI 숫자 카운트업
-        document.querySelectorAll('.anim-num').forEach(el => {
-          const target = parseInt(el.getAttribute('data-target'), 10);
-          const obj = { val: 0 };
-          anime({
-            targets: obj,
-            val: target,
-            round: 1,
-            duration: 1400,
-            easing: 'easeOutExpo',
-            update: () => { el.textContent = obj.val; }
-          });
-        });
-
-        // 노드 스태거 등장
-        anime({
-          targets: '#heroFlowSvg .flow-node',
-          scale: [0.85, 1],
-          opacity: [0, 1],
-          delay: anime.stagger(120),
-          duration: 700,
-          easing: 'easeOutBack'
-        });
-
-        // 데이터 패킷 흐름
-        anime({
-          targets: '#heroFlowSvg .data-packet',
-          translateX: [0, 140],
-          opacity: [1, 0],
-          delay: anime.stagger(250),
-          duration: 1500,
-          loop: true,
-          easing: 'easeInOutSine'
-        });
-      }
-
-      if (index === 1) {
-        // 수급 저울 균형 애니메이션
-        anime({
-          targets: '#scaleBeam',
-          rotate: [-16, 10, -6, 0],
-          duration: 2400,
-          easing: 'easeInOutElastic(1, .6)'
-        });
+      if (index === 0 || index === 1 || index === 3) {
+        slides[index].style.opacity = 1;
+        slides[index].style.transform = 'none';
+        return;
       }
 
       if (index === 2) {
-        // 벤다이어그램 원 교차 애니메이션
+        // 3번째 슬라이드: 큰 타원 교차 및 내부 텍스트 페이드인
         anime({
           targets: '#vennLeft',
-          cx: [160, 240],
-          duration: 1100,
+          cx: [220, 260],
+          duration: 900,
           easing: 'easeOutQuart'
         });
         anime({
           targets: '#vennRight',
-          cx: [500, 420],
-          duration: 1100,
+          cx: [560, 520],
+          duration: 900,
           easing: 'easeOutQuart'
         });
         anime({
           targets: '#vennSvg .venn-label',
           opacity: [0, 1],
-          translateY: [12, 0],
-          delay: anime.stagger(200, { start: 500 }),
-          duration: 700,
-          easing: 'easeOutCubic'
-        });
-      }
-
-      if (index === 3) {
-        anime({
-          targets: '.table-row-anim',
-          translateX: [-20, 0],
-          opacity: [0, 1],
-          delay: anime.stagger(120),
+          delay: anime.stagger(150, { start: 300 }),
           duration: 600,
           easing: 'easeOutCubic'
         });
       }
 
       if (index === 4) {
-        // KDC 바 차트 애니메이션
+        // 5번째 슬라이드 (4. 비교 EDA ①): KDC 바 차트 애니메이션
         document.querySelectorAll('.bar-nat').forEach(el => {
           const v = parseFloat(el.getAttribute('data-val'));
           anime({
@@ -1604,7 +1602,7 @@
       }
 
       if (index === 5) {
-        // KDE 곡선 드로잉 & 히트맵 팝업
+        // 6번째 슬라이드: KDE 곡선 드로잉 & 히트맵 팝업
         anime({
           targets: ['#kdeNatPath', '#kdePnuPath'],
           strokeDashoffset: [700, 0],
@@ -1622,7 +1620,7 @@
       }
 
       if (index === 6) {
-        // 수서 불균형 지수 발산 바 애니메이션
+        // 7번째 슬라이드: 수서 불균형 지수 발산 바 애니메이션
         document.querySelectorAll('.gap-bar').forEach(el => {
           const gap = parseFloat(el.getAttribute('data-gap'));
           const widthPct = Math.abs(gap) * 3.8;
@@ -1647,19 +1645,13 @@
       }
 
       if (index === 7) {
-        // IPA 버블 좌표 이동 애니메이션
-        document.querySelectorAll('#ipaBubbles .ipa-node').forEach((node, idx) => {
-          const tx = parseFloat(node.getAttribute('data-tx'));
-          const ty = parseFloat(node.getAttribute('data-ty'));
-          anime({
-            targets: node,
-            translateX: [270, tx],
-            translateY: [165, ty],
-            opacity: [0, 1],
-            delay: idx * 90,
-            duration: 1100,
-            easing: 'easeOutElastic(1, .75)'
-          });
+        // 8번째 슬라이드: IPA 버블 등장 & 2사분면 펄스
+        anime({
+          targets: '#ipaBubbles .ipa-node',
+          opacity: [0, 1],
+          delay: anime.stagger(90),
+          duration: 700,
+          easing: 'easeOutCubic'
         });
         anime({
           targets: '.pulse-ring',
@@ -1674,10 +1666,10 @@
       if (index === 8) {
         anime({
           targets: '.roadmap-step',
-          translateX: [30, 0],
+          translateX: [24, 0],
           opacity: [0, 1],
-          delay: anime.stagger(120),
-          duration: 600,
+          delay: anime.stagger(110),
+          duration: 550,
           easing: 'easeOutCubic'
         });
       }
@@ -1823,7 +1815,7 @@
       }
     });
 
-    // 첫 슬라이드 애니메이션 시작
+    // 첫 슬라이드 초기화
     window.addEventListener('DOMContentLoaded', () => {
       runSlideAnimations(0);
     });
