@@ -1,0 +1,57 @@
+{
+  "lifecycle": {
+    "age_nat_med": 4.0,
+    "age_pnu_med": 5.0,
+    "age_pval": 0.035562914759354344
+  },
+  "unmet_demand": {
+    "total_checked": 300,
+    "owned": 300,
+    "not_owned": 0,
+    "sold_out": 36,
+    "with_holds": 19,
+    "idle_gems": 141
+  },
+  "ml_and_backtesting": {
+    "m1_scores": {
+      "LogisticRegression (Baseline)": {
+        "roc_auc": 0.7187798042805162,
+        "pr_auc": 0.4009492872061423
+      },
+      "RandomForest": {
+        "roc_auc": 0.7605988353259354,
+        "pr_auc": 0.5011819869309272
+      },
+      "GradientBoosting": {
+        "roc_auc": 0.7608255926955501,
+        "pr_auc": 0.5020608075141645
+      }
+    },
+    "m2_scores": {
+      "Ridge (Baseline)": {
+        "rmse": 368.6502254276649,
+        "mae": 236.17973836322076,
+        "r2": 0.6714567873701369,
+        "precision_at_100": 0.98
+      },
+      "RandomForestRegressor": {
+        "rmse": 321.21829122156873,
+        "mae": 210.4155558643048,
+        "r2": 0.7505611894923411,
+        "precision_at_100": 0.96
+      },
+      "GradientBoostingRegressor": {
+        "rmse": 330.4045052827168,
+        "mae": 210.24044529635995,
+        "r2": 0.7360902634953267,
+        "precision_at_100": 0.95
+      }
+    },
+    "best_reg": "RandomForestRegressor",
+    "lift_vs_base": 236.34922357310973,
+    "lift_vs_rule": 2.611313126874444,
+    "base_loans": 55539.89333333333,
+    "rule_loans": 182054.0,
+    "ml_loans": 186808.0
+  }
+}

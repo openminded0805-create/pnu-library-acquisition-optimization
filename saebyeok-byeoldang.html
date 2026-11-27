@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온라인 새벽별당 3D | 부산대학교 도서관 맞춤형 큐레이션 &amp; 힐링 서재</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --pnu-navy: #002b5c;
+      --pnu-blue: #005bac;
+      --pnu-sky: #38bdf8;
+      --pnu-green: #00843d;
+      --pnu-emerald: #10b981;
+      --warm-wood: #d6a972;
+      --warm-lamp: #fde68a;
+      --glass-bg: rgba(9, 17, 32, 0.72);
+      --glass-border: rgba(148, 163, 184, 0.24);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #040914;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* 3D 캔버스 */
+    #canvas-container {
+      position: fixed; inset: 0; z-index: 1;
+    }
+
+    /* ==========================================
+       1. 부산대학교 SSO 로그인 화면 (초기 진입)
+       ========================================== */
+    #login-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 35%, rgba(0, 43, 92, 0.55) 0%, rgba(4, 9, 20, 0.88) 75%);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    #login-overlay.hidden {
+      opacity: 0; visibility: hidden; pointer-events: none;
+    }
+
+    .login-card {
+      width: 420px; max-width: 92vw;
+      background: rgba(10, 20, 38, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 22px;
+      padding: 36px 34px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+      text-align: center;
+    }
+
+    .login-crest {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(0, 91, 172, 0.24);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 14px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; color: #7dd3fc;
+      margin-bottom: 16px;
+    }
+
+    .login-title {
+      font-size: 26px; font-weight: 800; letter-spacing: -0.6px;
+      color: #ffffff; margin-bottom: 6px;
+    }
+    .login-sub {
+      font-size: 13.5px; color: var(--text-sub); line-height: 1.55; margin-bottom: 24px;
+    }
+
+    .form-group {
+      text-align: left; margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 600; color: #93c5fd; margin-bottom: 6px;
+    }
+    .form-input, .form-select {
+      width: 100%; padding: 12px 14px;
+      background: rgba(15, 28, 52, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      color: #ffffff; font-size: 14px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--pnu-emerald);
+    }
+
+    .btn-login {
+      width: 100%; padding: 13px; margin-top: 8px;
+      background: linear-gradient(135deg, var(--pnu-blue) 0%, var(--pnu-green) 100%);
+      border: none; border-radius: 11px;
+      color: #ffffff; font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: transform 0.15s, filter 0.2s;
+      box-shadow: 0 8px 22px rgba(0, 132, 61, 0.28);
+    }
+    .btn-login:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-demo {
+      width: 100%; padding: 9px; margin-top: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px; color: #a7f3d0; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-demo:hover { background: rgba(16, 185, 129, 0.18); }
+
+    .login-notice {
+      margin-top: 16px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5;
+    }
+
+    /* ==========================================
+       2. 산사템플 스타일 미니멀 HUD (상단 & 하단)
+       ========================================== */
+    .hud-layer {
+      position: fixed; inset: 0; z-index: 20; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px 24px;
+      opacity: 0; transition: opacity 0.8s ease;
+    }
+    .hud-layer.visible { opacity: 1; }
+
+    .hud-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 99px;
+      padding: 8px 16px;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--text-main);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #34d399; box-shadow: 0 0 8px #34d399;
+      animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .hud-top-right {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end;
+    }
+
+    .season-select {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 99px;
+      padding: 8px 14px;
+      color: #a7f3d0; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; outline: none;
+    }
+    .season-select option { background: #0a1426; color: #f1f5f9; }
+
+    .hud-btn-sm {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 99px;
+      padding: 8px 14px;
+      color: var(--text-main); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .hud-btn-sm:hover { background: rgba(0, 91, 172, 0.55); border-color: var(--pnu-sky); }
+    .hud-btn-sm.active { background: rgba(0, 132, 61, 0.55); border-color: #34d399; color: #ffffff; }
+
+    /* 중앙 힌트 및 토스트 알림 */
+    .center-guide {
+      align-self: center;
+      background: rgba(6, 13, 26, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 99px;
+      padding: 7px 18px;
+      font-size: 12.5px; color: #cbd5e1;
+      transition: opacity 0.4s;
+    }
+
+    #toast-msg {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 80;
+      background: rgba(0, 132, 61, 0.92);
+      border: 1px solid #6ee7b7;
+      color: #ffffff; padding: 10px 20px; border-radius: 99px;
+      font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: all 0.3s ease;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    }
+    #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 시험기간 스터디 뽀모도로 위젯 */
+    #pomodoro-widget {
+      position: fixed; top: 84px; right: 24px; z-index: 30;
+      width: 248px;
+      background: rgba(8, 17, 34, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 16px; padding: 16px;
+      display: none; flex-direction: column; gap: 10px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    }
+    #pomodoro-widget.show { display: flex; }
+    .pomo-time {
+      font-size: 32px; font-weight: 800; text-align: center;
+      font-variant-numeric: tabular-nums; color: var(--warm-lamp);
+      letter-spacing: 1px;
+    }
+
+    /* 하단 산사템플 스타일 액션 도크 */
+    .hud-bottom {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .dock-bar {
+      pointer-events: auto;
+      background: rgba(9, 17, 32, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 8px 12px;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+      flex-wrap: wrap; justify-content: center;
+    }
+
+    .dock-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 9px 14px; border-radius: 13px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .dock-btn:hover {
+      background: rgba(0, 91, 172, 0.45);
+      border-color: var(--pnu-sky);
+      transform: translateY(-2px);
+    }
+    .dock-btn.primary {
+      background: linear-gradient(135deg, rgba(0, 91, 172, 0.7), rgba(0, 132, 61, 0.75));
+      border-color: #34d399;
+    }
+
+    /* 3D 공간 위 말풍선/라벨 (CSS 2D projection) */
+    #world-labels {
+      position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden;
+    }
+    .world-tag {
+      position: absolute; transform: translate(-50%, -100%);
+      background: rgba(7, 15, 30, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 99px;
+      padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: #e2e8f0;
+      white-space: nowrap; backdrop-filter: blur(4px);
+    }
+    .world-tag.zone {
+      background: rgba(0, 43, 92, 0.82); border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd; font-weight: 700; padding: 5px 12px;
+    }
+    .world-tag.green {
+      background: rgba(0, 132, 61, 0.82); border-color: rgba(110, 231, 183, 0.55);
+      color: #d1fae5;
+    }
+    .world-tag.emote {
+      background: rgba(253, 230, 138, 0.95); color: #0f172a; border-color: #f59e0b;
+      font-weight: 800; animation: floatUp 2.2s ease forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -80%); }
+      15% { opacity: 1; transform: translate(-50%, -120%); }
+      85% { opacity: 1; transform: translate(-50%, -150%); }
+      100% { opacity: 0; transform: translate(-50%, -180%); }
+    }
+
+    /* ==========================================
+       3. 모달 (도서 미리보기·리뷰 / 검색 / 명예의 전당)
+       ========================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(3, 8, 18, 0.72);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 780px; max-width: 96vw; max-height: 86vh;
+      background: #0c172b;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+    }
+
+    .modal-header {
+      padding: 18px 24px;
+      background: linear-gradient(90deg, rgba(0, 43, 92, 0.85), rgba(0, 132, 61, 0.45));
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 18px; font-weight: 800; color: #ffffff; }
+    .btn-close {
+      background: rgba(255,255,255,0.12); border: none; color: #ffffff;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
+    }
+    .btn-close:hover { background: rgba(255,255,255,0.25); }
+
+    .modal-body {
+      padding: 22px 24px; overflow-y: auto; flex: 1;
+    }
+
+    .book-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;
+    }
+    .book-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px; padding: 15px;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .book-card:hover {
+      border-color: #34d399; background: rgba(16, 185, 129, 0.09); transform: translateY(-2px);
+    }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge.green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .badge.blue { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+    .badge.amber { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); }
+
+    /* 책 펼치기(미리보기) 리더 UI */
+    .reader-spread {
+      background: #fdf8ee; color: #1e293b;
+      border-radius: 12px; padding: 22px 26px;
+      margin: 14px 0;
+      box-shadow: inset 0 0 24px rgba(139, 92, 42, 0.14);
+      border-left: 8px solid #8b5a2b;
+      min-height: 155px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .reader-text {
+      font-size: 14px; line-height: 1.75; color: #1e293b; white-space: pre-line;
+    }
+    .reader-nav {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 14px;
+      padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 12px; color: #64748b;
+    }
+    .btn-page {
+      background: #002b5c; color: #fff; border: none; padding: 5px 12px;
+      border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-page:hover { background: #00843d; }
+
+    .review-item {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px;
+    }
+
+    .tab-row {
+      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text-sub); padding: 7px 14px; border-radius: 99px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--pnu-green); color: #ffffff; border-color: #34d399; }
+
+    .reward-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(52,211,153,0.28);
+      border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL 캔버스 -->
+  <div id="canvas-container"></div>
+  <!-- 3D 위 투영 라벨 -->
+  <div id="world-labels"></div>
+  <!-- 토스트 메시지 -->
+  <div id="toast-msg"></div>
+
+  <!-- ==========================================
+       1. 부산대학교 SSO 학번·비밀번호 로그인 화면
+       ========================================== -->
+  <div id="login-overlay">
+    <div class="login-card">
+      <div class="login-crest">🌌 PUSAN NATIONAL UNIVERSITY LIBRARY</div>
+      <h1 class="login-title">온라인 새벽별당 3D</h1>
+      <p class="login-sub">
+        밤하늘 아래 조용히 거닐며 만나는<br>
+        <strong>부산대 맞춤형 북큐레이션 · 밤샘 스터디 라운지</strong>
+      </p>
+
+      <form id="pnu-login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="student-id">부산대학교 학번 / 교번 (PNU ID)</label>
+          <input id="student-id" class="form-input" type="text" placeholder="예: 202312345" required />
+        </div>
+        <div class="form-group">
+          <label for="student-pw">통합 비밀번호</label>
+          <input id="student-pw" class="form-input" type="password" placeholder="비밀번호를 입력하세요" required />
+        </div>
+        <div class="form-group">
+          <label for="student-dept">소속 단과대학 (맞춤형 큐레이션 연동용)</label>
+          <select id="student-dept" class="form-select">
+            <option value="공과대학">공과대학 (IT·공학 × 20대 트렌드 추천)</option>
+            <option value="사회과학대학">사회과학대학 (경제·사회 × 20대 트렌드 추천)</option>
+            <option value="인문대학">인문대학 (문학·철학 × 숨은 양서 추천)</option>
+            <option value="의생명과학대학">의생명과학대학 (의학·교양 × 휴식 문학 추천)</option>
+            <option value="자연과학대학">자연과학대학 (자연·교양 스테디셀러 추천)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-login">새벽별당 입장하기 (SSO 로그인)</button>
+      </form>
+
+      <button class="btn-demo" onclick="fillDemoLogin()">✨ 체험용 학번 자동 입력 (202312345)</button>
+      <p class="login-notice">
+        ※ 본 웹페이지는 부산대학교 도서관 데이터분석 프로젝트 <strong>프로토타입 시연용</strong>이며,<br>
+        입력하신 학번과 비밀번호는 외부 서버로 전송·저장되지 않습니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       2. 산사템플 스타일 미니멀 HUD
+       ========================================== -->
+  <div class="hud-layer" id="hud-layer">
+    <!-- 상단 바 -->
+    <div class="hud-top">
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-start;">
+        <div class="glass-pill">
+          <span class="status-dot"></span>
+          <strong>온라인 새벽별당 · 24h</strong>
+          <span style="color:#94a3b8;">|</span>
+          <span id="online-count" style="color:#7dd3fc;">5명 조용히 머무는 중</span>
+        </div>
+        <div class="glass-pill" style="font-size:12px; padding:6px 14px;">
+          <span id="user-badge">👤 로그인 대기중</span>
+          <span style="color:#64748b;">·</span>
+          <span style="color:#6ee7b7; font-weight:800;">★ <span id="user-points">180</span> P</span>
+          <span style="color:#64748b;">·</span>
+          <span id="user-loans-mini" style="color:#bae6fd;">대출 2권 / 연체 0일</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
+          <option value="semester">📅 학사모드: 학기 중 (전공·트렌드)</option>
+          <option value="exam">🔥 학사모드: 시험기간 (스터디윗미 ON)</option>
+          <option value="vacation">🌴 학사모드: 방학 (취업·교양·문학 피크)</option>
+        </select>
+        <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 심야 백색소음 OFF</button>
+        <button class="hud-btn-sm" onclick="resetCamera()">🎥 시점 초기화</button>
+      </div>
+    </div>
+
+    <!-- 시험기간 뽀모도로 위젯 -->
+    <div id="pomodoro-widget">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12.5px; font-weight:800; color:#fde68a;">🔥 새벽별당 집중 타이머</span>
+        <button onclick="togglePomodoroWidget(false)" style="background:none; border:none; color:#94a3b8; cursor:pointer;">✕</button>
+      </div>
+      <div class="pomo-time" id="pomo-display">25:00</div>
+      <div style="font-size:11.5px; color:#cbd5e1; text-align:center;">완료 체크 시 행동 포인트 <strong>+20P</strong> 적립 (어뷰징 방지)</div>
+      <div style="display:flex; gap:6px;">
+        <button id="pomo-start-btn" class="btn-login" style="margin:0; padding:8px; font-size:12.5px;" onclick="togglePomodoro()">집중 시작</button>
+        <button class="btn-demo" style="margin:0; padding:8px; width:auto; white-space:nowrap;" onclick="completeDemoPomo()">시연 완료(+20P)</button>
+      </div>
+    </div>
+
+    <!-- 하단 산사템플 스타일 도크 -->
+    <div class="hud-bottom">
+      <div class="center-guide" id="center-guide">
+        💡 <strong>바닥 클릭</strong> 또는 <strong>WASD / 방향키</strong>로 이동 · <strong>빛나는 서가</strong>를 클릭해 책 펼치기 · <strong>빈 책상</strong> 클릭해 착석 (마우스 드래그: 시점 회전)
+      </div>
+      <div class="dock-bar">
+        <button class="dock-btn primary" onclick="openCurationModal('all')">📚 맞춤 북큐레이션</button>
+        <button class="dock-btn" id="btn-sit-toggle" onclick="toggleSitNearestSeat()">🪑 자리에 앉기</button>
+        <button class="dock-btn" onclick="togglePomodoroWidget()">⏱️ 스터디 타이머</button>
+        <button class="dock-btn" onclick="sendQuietGreeting()">✨ 고요한 인사</button>
+        <button class="dock-btn" onclick="openSearchModal()">🔍 도서관 검색·예약</button>
+        <button class="dock-btn" onclick="openHallOfFameModal()">🏆 명예의 전당·보상</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       3. 모달 A: 맞춤형 북큐레이션 & 책 앞부분 미리보기·리뷰
+       ========================================== -->
+  <div class="modal-backdrop" id="curation-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="curation-modal-title">📚 온라인 새벽별당 맞춤형 북큐레이션</h2>
+        <button class="btn-close" onclick="closeModal('curation-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="curation-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       4. 모달 B: 기존 도서관 통합 검색 & 내 대출현황
+       ========================================== -->
+  <div class="modal-backdrop" id="search-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🔍 부산대학교 도서관 통합검색 &amp; 내 대출현황 (PYXIS 연동)</h2>
+        <button class="btn-close" onclick="closeModal('search-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:rgba(0,91,172,0.2); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:14px; margin-bottom:16px;">
+          <div style="font-size:13px; font-weight:700; color:#7dd3fc; margin-bottom:6px;">📋 내 자동 연동 대출·예약 현황</div>
+          <div id="my-loan-status-list" style="font-size:13px; color:#e2e8f0; line-height:1.7;"></div>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="lib-search-input" class="form-input" type="text" placeholder="서명, 저자, KDC 주제로 검색 (예: 소년이 온다, 싯다르타, 투자, 장서관리)" oninput="renderSearchResults()" />
+        </div>
+        <div id="lib-search-results" class="book-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       5. 모달 C: 명예의 전당 & 공정한 포인트 보상 교환소
+       ========================================== -->
+  <div class="modal-backdrop" id="hof-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🏆 새벽별당 명예의 전당 &amp; 리워드 교환소</h2>
+        <button class="btn-close" onclick="closeModal('hof-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;">
+          <div>
+            <h3 style="font-size:15px; color:#fde68a; margin-bottom:12px;">✨ 이달의 명예의 전당 (행동 기반 포인트)</h3>
+            <div class="review-item" style="border-color:#f59e0b;"><strong>🥇 1위 · 밤새는 금정산</strong> (공과대학) <span style="float:right; color:#fde68a; font-weight:800;">840 P</span><div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">뽀모도로 24회 · 무연체 반납 8권 · 베스트 서평 5건</div></div>
+            <div class="review-item"><strong>🥈 2위 · 고요한 새벽별</strong> (인문대학) <span style="float:right; color:#bae6fd; font-weight:800;">715 P</span><div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">숨은 양서 발굴 6권 · 공감 서평 9건</div></div>
+            <div class="review-item"><strong>🥉 3위 · 책넘기는 이끼</strong> (사회과학대학) <span style="float:right; color:#6ee7b7; font-weight:800;">620 P</span><div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">뽀모도로 18회 · 무연체 반납 6권</div></div>
+            <div class="review-item" style="background:rgba(0,132,61,0.2); border-color:#34d399;">
+              <strong>⭐ 나 (<span id="hof-my-id">202312345</span>)</strong> <span style="float:right; color:#6ee7b7; font-weight:800;"><span id="hof-my-pts">180</span> P</span>
+              <div style="font-size:11.5px; color:#d1fae5; margin-top:3px;">리뷰 작성(+15P) · 스터디 타이머(+20P) · 큐레이션 대출(+30P)</div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:15px; color:#6ee7b7; margin-bottom:12px;">🎁 공정한 도서관 리워드 교환소</h3>
+            <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">※ 예약 새치기(불공정 민원) 대신 도서관 행정에 부합하는 실질 혜택을 제공합니다.</p>
+
+            <div class="reward-card">
+              <div>
+                <div style="font-size:13.5px; font-weight:700; color:#fff;">🛡️ 연체료·대출정지 1일 감면 쿠폰</div>
+                <div style="font-size:11.5px; color:#94a3b8;">반납 연체 시 1일 면제 (월 최대 2회)</div>
+              </div>
+              <button class="btn-page" onclick="redeemReward('연체 1일 감면 쿠폰', 100)">100 P</button>
+            </div>
+
+            <div class="reward-card">
+              <div>
+                <div style="font-size:13.5px; font-weight:700; color:#fff;">📚 대출 권수 추가권 (+2권 / 1개월)</div>
+                <div style="font-size:11.5px; color:#94a3b8;">기본 15권 ➔ 최대 17권 대출 가능</div>
+              </div>
+              <button class="btn-page" onclick="redeemReward('대출 권수 +2권 추가권', 150)">150 P</button>
+            </div>
+
+            <div class="reward-card">
+              <div>
+                <div style="font-size:13.5px; font-weight:700; color:#fff;">🗳️ 희망도서 패스트트랙 투표 2배권</div>
+                <div style="font-size:11.5px; color:#94a3b8;">다음 달 신규 수서 투표 가중치 2배 반영</div>
+              </div>
+              <button class="btn-page" onclick="redeemReward('희망도서 투표 2배권', 80)">80 P</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 실제 부산대 도서관 × 도서관정보나루 실측 데이터 기반 장서 카탈로그
+    // =========================================================================
+    const REAL_BOOKS = [
+      {
+        id: 'b1',
+        zone: 'hidden',
+        tag: '숨은 양서 141권 · 물결서가 2.0',
+        title: '소년이 온다',
+        author: '한강',
+        kdc: '800 문학',
+        deptMatch: ['인문대학', '사회과학대학', '공과대학', '자연과학대학', '의생명과학대학'],
+        branch: '중앙도서관 3층 인문사회자료관',
+        copies: 4, available: 4, holds: 0, natRank: 1,
+        previewPages: [
+          "【책소개 및 목차 (출판사 공개 API 연동)】\n\n전국 20대 인기대출 1위(5,221회)에 빛나는 한강 작가의 장편소설.\n부산대학교 도서관에 4권 소장되어 있으나 현재 서가에 전량 대기 중인 '숨은 양서' 추천 도서입니다.\n\n[목차]\n1장. 어린 새 / 2장. 검은 숨 / 3장. 일곱 개의 뺨 / 4장. 쇠와 피 / 5장. 밤의 눈동자 / 6장. 꽃 핀 쪽으로",
+          "【10% 합법 미리보기 발췌 (e-Book 연동)】\n\n비가 올 것 같아. 너는 중얼거린다.\n창밖의 어스름한 공기를 바라보며, 도서관의 조용한 새벽빛 아래서 우리는 기억과 존엄의 문장들을 천천히 따라 읽는다.\n\n(※ 본 미리보기는 부산대 전자책도서관 ebook.pusan.ac.kr 및 출판사 공개 발췌본과 합법적으로 연동됩니다.)"
+        ],
+        reviews: [
+          { user: '고요한 새벽별 (인문대)', rating: 5, text: '중앙도서관에 바로 빌릴 수 있는 책이 4권이나 있는 줄 몰랐어요! 밤에 읽으니 여운이 깊습니다.' }
+        ]
+      },
+      {
+        id: 'b2',
+        zone: 'hidden',
+        tag: '숨은 양서 · 판본 분산 주의',
+        title: '모순',
+        author: '양귀자',
+        kdc: '800 문학',
+        deptMatch: ['인문대학', '사회과학대학', '의생명과학대학'],
+        branch: '중앙도서관 (여유 판본 5권 즉시 대출 가능!)',
+        copies: 5, available: 5, holds: 0, natRank: 2,
+        previewPages: [
+          "【실제 데이터 인사이트 알림】\n\n양귀자 『모순』은 구판(13권)에 예약이 12명 몰려 있지만, 이 신판(ISBN 9788998441012)은 중앙도서관 서가에 5권이 즉시 대출 가능한 상태로 대기 중입니다!\n\n전국 20대 인기대출 2위 (4,916회).",
+          "【미리보기 발췌】\n\n인생은 탐구하면서 살아가는 것이 아니라, 살아가면서 탐구하는 것이다.\n실수는 되풀이된다. 그것이 인생이다.\n\n— 새벽별당 3D에서 바로 예약하면 대기 없이 오늘 수령할 수 있습니다."
+        ],
+        reviews: [
+          { user: '책넘기는 이끼 (사회대)', rating: 5, text: '예약 12명인 줄 알고 포기할 뻔했는데 여기서 바로 빌릴 수 있는 판본을 찾았어요!' }
+        ]
+      },
+      {
+        id: 'b3',
+        zone: 'hidden',
+        tag: '숨은 양서 · 20대 급상승',
+        title: '급류',
+        author: '정대건',
+        kdc: '800 문학',
+        deptMatch: ['인문대학', '공과대학', '자연과학대학'],
+        branch: '중앙도서관 3층',
+        copies: 6, available: 1, holds: 0, natRank: 6,
+        previewPages: [
+          "【책소개 (전국 20대 6위 · 3,853회 대출)】\n\n열일곱 살 도담과 해솔, 거센 물살처럼 휘몰아치는 청춘과 성장의 기록.\n방학 시즌 20대 대출이 급증하는 대표 한국문학 스테디셀러입니다.",
+          "【미리보기 발췌】\n\n흐르는 물에 몸을 맡기듯, 시험기간의 불안을 잠시 내려놓고 책장을 넘겨보세요.\n부산대 도서관 e-Book으로도 동시 열람이 지원됩니다."
+        ],
+        reviews: [
+          { user: '잔잔한 금정산 (자연대)', rating: 5, text: '기말고사 끝나고 새벽별당에서 단숨에 다 읽었습니다.' }
+        ]
+      },
+      {
+        id: 'b4',
+        zone: 'bridge',
+        tag: '트렌드 × 전공 브릿지 (부산대 1위)',
+        title: '디지털시대의 장서관리',
+        author: '윤혜영',
+        kdc: '000 총류/IT',
+        deptMatch: ['사회과학대학', '공과대학', '인문대학'],
+        branch: '중앙도서관 3층 인문사회자료관',
+        copies: 4, available: 0, holds: 2, natRank: null,
+        previewPages: [
+          "【부산대학교 도서관 최근 30일 대출 1위】\n\n부산대 학내 대출 가동률 100%(4권 전량 대출중, 예약 2명).\n데이터 기반 수서 정책과 디지털 장서 평가 방법론을 다루는 핵심 전공·교양서입니다.",
+          "【스마트 복본 패스트트랙 대상】\n\n예측 모델 A1(복본 과부하 확률 0.89)에 의해 복본 추가 구매 후보로 자동 상정된 도서입니다. 예약 신청 시 복본 입수 알림을 가장 먼저 받으실 수 있습니다."
+        ],
+        reviews: [
+          { user: '데이터사서 (사회대)', rating: 5, text: '도서관 수서 최적화 과제할 때 교과서처럼 참고했습니다!' }
+        ]
+      },
+      {
+        id: 'b5',
+        zone: 'bridge',
+        tag: '트렌드 × 전공 브릿지 (새벽벌 인기)',
+        title: '투자에 대한 생각',
+        author: '하워드 막스',
+        kdc: '300 사회과학',
+        deptMatch: ['사회과학대학', '공과대학'],
+        branch: '새벽벌도서관 2층',
+        copies: 3, available: 0, holds: 5, natRank: 88,
+        previewPages: [
+          "【부산대 300 사회과학 과소수서(+10.64%p) 핵심 도서】\n\n새벽벌도서관 3권 전량 대출중, 현재 예약 대기자 5명.\n겨울방학(1월) 20대 사회과학 대출 피크를 이끄는 대표 경제·투자 고전입니다.",
+          "【미리보기 발췌】\n\n1차적 사고는 단순하고 피상적이며 누구나 할 수 있다.\n2차적 사고는 깊고 복잡하며 회선적이다. 시장의 합의와 다르게 생각하는 법을 배워야 한다."
+        ],
+        reviews: [
+          { user: '새벽경제학도 (사회대)', rating: 5, text: '방학 동안 꼭 읽고 싶어서 패스트트랙 복본 신청 눌렀습니다.' }
+        ]
+      },
+      {
+        id: 'b6',
+        zone: 'bridge',
+        tag: '트렌드 × 전공 브릿지 (중앙 인기)',
+        title: '엔트로피',
+        author: '제레미 리프킨',
+        kdc: '300 사회과학',
+        deptMatch: ['공과대학', '자연과학대학', '사회과학대학'],
+        branch: '중앙도서관 3층',
+        copies: 10, available: 3, holds: 1, natRank: 112,
+        previewPages: [
+          "【부산대학교 도서관 최근 30일 공동 1위】\n\n부산대 10권 소장 중 7권 대출중 (가동률 70%).\n자연과학·공학·사회과학을 아우르는 부산대생 대표 필독 스테디셀러입니다.",
+          "【미리보기 발췌】\n\n열역학 제2법칙은 물리적 세계의 법칙일 뿐만 아니라 현대 문명과 경제 시스템을 이해하는 열쇠다."
+        ],
+        reviews: [
+          { user: '밤새는 공대생 (공과대)', rating: 4, text: '교양 리포트 때문에 빌렸다가 생각보다 훨씬 재밌게 읽었어요.' }
+        ]
+      },
+      {
+        id: 'b7',
+        zone: 'fasttrack',
+        tag: '🔥 예약 9명 · 복본 +3권 추천',
+        title: '싯다르타',
+        author: '헤르만 헤세',
+        kdc: '800 문학',
+        deptMatch: ['인문대학', '자연과학대학', '의생명과학대학'],
+        branch: '중앙도서관 3층',
+        copies: 4, available: 0, holds: 9, natRank: 66,
+        previewPages: [
+          "【스마트 복본 패스트트랙 1순위 · 정가 6,000원】\n\n현재 중앙도서관 4권 전량 대출중, 예약 9명!\n단 18,000원의 예산으로 복본 3권을 증설하면 대기 기간을 즉시 절반 이하로 줄일 수 있는 대표 도서입니다.",
+          "【미리보기 발췌】\n\n지혜는 전달될 수 없다. 지혜로운 자가 전달하려고 시도하는 지혜는 언제나 어리석게 들린다.\n강물의 소리에 귀를 기울이며, 오늘 밤 새벽별당에서 잠시 숨을 고르세요."
+        ],
+        reviews: [
+          { user: '철학하는 밤 (인문대)', rating: 5, text: '시험기간에 마음 가라앉히기 최고의 책. 복본 빨리 늘어났으면!' }
+        ]
+      },
+      {
+        id: 'b8',
+        zone: 'fasttrack',
+        tag: '🔥 예약 8명 · 의생명 인기',
+        title: '프로젝트 헤일메리',
+        author: '앤디 위어',
+        kdc: '800 문학',
+        deptMatch: ['공과대학', '자연과학대학', '의생명과학대학'],
+        branch: '의생명과학도서관 / 중앙도서관',
+        copies: 7, available: 0, holds: 8, natRank: 42,
+        previewPages: [
+          "【이공계·의생명 학생 압도적 1위 SF】\n\n소장 7권 전량 대출중, 예약 8명!\n의생명과학도서관의 ‘전공(53%) + 휴식 문학(30%)’ 소비 패턴을 상징하는 대표 도서입니다.",
+          "【미리보기 발췌】\n\n“2 더하기 2는?” 컴퓨터가 물었다.\n기억을 잃은 채 우주선에서 깨어난 과학교사 그레이스의 지구를 구하기 위한 유쾌하고 치밀한 과학적 사투."
+        ],
+        reviews: [
+          { user: '아미캠퍼스 올빼미 (의생명)', rating: 5, text: '시험 끝나고 밤새 읽었습니다. 공대/자연대생 강추!' }
+        ]
+      }
+    ];
+
+    // 사용자 상태
+    const state = {
+      loggedIn: false,
+      studentId: '202312345',
+      dept: '공과대학',
+      points: 180,
+      loans: [
+        { title: '엔트로피', due: '2026-12-08', branch: '중앙도서관' },
+        { title: '모순 (신판)', due: '2026-12-10', branch: '중앙도서관' }
+      ],
+      reservations: [],
+      season: 'semester',
+      isSitting: false,
+      seatedDeskIndex: -1,
+      soundOn: false,
+      currentBook: null,
+      currentPreviewPage: 0,
+      pomoRunning: false,
+      pomoSeconds: 25 * 60,
+      pomoInterval: null
+    };
+
+    // =========================================================================
+    // 2. Web Audio API 합성 사운드 (심야 백색소음 + 책장 넘김 ASMR + 풍경 차임)
+    // =========================================================================
+    let audioCtx = null;
+    let ambientGain = null;
+    let ambientSource = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleAmbientSound() {
+      initAudio();
+      const btn = document.getElementById('btn-sound');
+      if (!state.soundOn) {
+        // 부드러운 브라운/핑크 노이즈(심야 도서관 빗소리/백색소음) 생성
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.025 * white)) / 1.025;
+          lastOut = data[i];
+          data[i] *= 2.2;
+        }
+        ambientSource = audioCtx.createBufferSource();
+        ambientSource.buffer = buffer;
+        ambientSource.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 460;
+
+        ambientGain = audioCtx.createGain();
+        ambientGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        ambientGain.gain.exponentialRampToValueAtTime(0.16, audioCtx.currentTime + 1.0);
+
+        ambientSource.connect(filter);
+        filter.connect(ambientGain);
+        ambientGain.connect(audioCtx.destination);
+        ambientSource.start();
+
+        state.soundOn = true;
+        btn.classList.add('active');
+        btn.textContent = '🔊 심야 백색소음 ON';
+        showToast('🌧️ 새벽별당 심야 백색소음이 켜졌습니다.');
+      } else {
+        if (ambientGain) {
+          ambientGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+          setTimeout(() => { if (ambientSource) ambientSource.stop(); }, 520);
+        }
+        state.soundOn = false;
+        btn.classList.remove('active');
+        btn.textContent = '🔇 심야 백색소음 OFF';
+      }
+    }
+
+    function playPageTurnSound() {
+      try {
+        initAudio();
+        const dur = 0.22;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const t = i / data.length;
+          const env = Math.sin(t * Math.PI) * Math.pow(1 - t, 0.7);
+          data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, audioCtx.currentTime);
+        bp.frequency.exponentialRampToValueAtTime(3200, audioCtx.currentTime + dur);
+        bp.Q.value = 1.4;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.35;
+        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    function playChimeSound() {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+        g.gain.setValueAtTime(0.09, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.72);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. Three.js 3D 오픈-루프 밤하늘 새벽별당 건축 및 인터랙션 엔진
+    // =========================================================================
+    let scene, camera, renderer, clock;
+    let player, playerTarget = null, playerSpeed = 5.4;
+    let floorMesh, clickRing;
+    const clickableObjects = [];
+    const studyDesks = [];
+    const npcAvatars = [];
+    const worldLabels = [];
+    const deskLampLights = [];
+    let starPoints, fireflyPoints;
+
+    // 카메라 오빗 상태
+    let camYaw = 0.0;
+    let camPitch = 0.52;
+    let camDist = 16.5;
+    let isDragging = false, prevMouse = { x: 0, y: 0 }, dragMoved = 0;
+    const keys = {};
+
+    function init3DScene() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050c1a);
+      scene.fog = new THREE.FogExp2(0x050c1a, 0.018);
+
+      camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 180);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      clock = new THREE.Clock();
+
+      // 조명: 달빛(차가운 밤하늘 블루) + 새벽별당 실내 따뜻한 우드 앰비언트
+      const hemi = new THREE.HemisphereLight(0x60a5fa, 0x3b2a1a, 0.55);
+      scene.add(hemi);
+
+      const moonLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+      moonLight.position.set(-14, 24, -12);
+      moonLight.castShadow = true;
+      moonLight.shadow.mapSize.width = 1024;
+      moonLight.shadow.mapSize.height = 1024;
+      scene.add(moonLight);
+
+      // 밤하늘 별자리 & 초승달 (천장이 어둡게 뚫려있는 감성)
+      createNightSky();
+      // 새벽별당 우드 마루 & 유리·우드 기둥 건축
+      createSaebyeokArchitecture();
+      // 3개 맞춤형 북큐레이션 서가
+      createBookshelves();
+      // 새벽별당 24h 개인 칸막이 열람석 8좌석 + 따뜻한 스탠드 조명 + 말없는 공존 NPC 4명
+      createStudyDesksAndNPCs();
+      // 안내 데스크 & 명예의 전당 보드
+      createDeskAndHallBoard();
+      // 내 아바타 (귀여운 로우폴리 부산대생 캐릭터)
+      player = createAvatar(0x005bac, 0x10b981, true);
+      player.position.set(0, 0, 6.2);
+      scene.add(player);
+
+      // 바닥 클릭 물결 링
+      const ringGeo = new THREE.RingGeometry(0.28, 0.42, 32);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0 });
+      clickRing = new THREE.Mesh(ringGeo, ringMat);
+      clickRing.rotation.x = -Math.PI / 2;
+      clickRing.position.y = 0.04;
+      scene.add(clickRing);
+
+      bind3DEvents();
+      animate();
+    }
+
+    function createNightSky() {
+      // 별빛 파티클 900개
+      const starGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(900 * 3);
+      for (let i = 0; i < 900; i++) {
+        const r = 38 + Math.random() * 45;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.48;
+        pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pos[i * 3 + 1] = 10 + r * Math.cos(phi);
+        pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.42, transparent: true, opacity: 0.88 });
+      starPoints = new THREE.Points(starGeo, starMat);
+      scene.add(starPoints);
+
+      // 초승달 글로우
+      const moon = new THREE.Mesh(
+        new THREE.SphereGeometry(2.4, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
+      );
+      moon.position.set(-18, 28, -28);
+      scene.add(moon);
+
+      // 실내에 천천히 떠다니는 별빛 먼지(반딧불이)
+      const ffGeo = new THREE.BufferGeometry();
+      const ffPos = new Float32Array(70 * 3);
+      for (let i = 0; i < 70; i++) {
+        ffPos[i * 3] = (Math.random() - 0.5) * 24;
+        ffPos[i * 3 + 1] = 1.2 + Math.random() * 7.5;
+        ffPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+      }
+      ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+      const ffMat = new THREE.PointsMaterial({ color: 0x6ee7b7, size: 0.16, transparent: true, opacity: 0.65 });
+      fireflyPoints = new THREE.Points(ffGeo, ffMat);
+      scene.add(fireflyPoints);
+    }
+
+    function createSaebyeokArchitecture() {
+      // 따뜻한 우드 마루 바닥 (새벽별당 모던 우드톤)
+      const floorGeo = new THREE.PlaneGeometry(26, 20);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.78, metalness: 0.05 });
+      floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.receiveShadow = true;
+      scene.add(floorMesh);
+
+      // 중앙 러그 (부산대 딥블루·그린 톤 카펫 구역)
+      const rug = new THREE.Mesh(
+        new THREE.PlaneGeometry(10.5, 6.5),
+        new THREE.MeshStandardMaterial({ color: 0x102a46, roughness: 0.92 })
+      );
+      rug.rotation.x = -Math.PI / 2;
+      rug.position.set(2.5, 0.015, 0.2);
+      rug.receiveShadow = true;
+      scene.add(rug);
+
+      // 외곽 낮은 모던 벽체 (천장은 완전히 밤하늘로 열려있음!)
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+      const woodTrimMat = new THREE.MeshStandardMaterial({ color: 0x8b6239, roughness: 0.65 });
+
+      // 뒤쪽 벽 + 좌측 벽 (오픈 별당 느낌)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 4.4, 0.4), wallMat);
+      backWall.position.set(0, 2.2, -10);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.4, 20), wallMat);
+      leftWall.position.set(-13, 2.2, 0);
+      scene.add(leftWall);
+
+      // 우드 기둥 6개 & 오픈 천장 루버 프레임 (새벽별당 건축 프레임, 하늘이 그대로 보임)
+      const pillarPositions = [[-12.4, -9.4], [0, -9.4], [12.4, -9.4], [-12.4, 9.4], [12.4, 9.4]];
+      pillarPositions.forEach(([x, z]) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.2, 0.55), woodTrimMat);
+        p.position.set(x, 3.1, z);
+        p.castShadow = true;
+        scene.add(p);
+      });
+
+      // 상단 우드 테두리 빔 (열린 하늘 프레임)
+      const beamBack = new THREE.Mesh(new THREE.BoxGeometry(25.4, 0.35, 0.45), woodTrimMat);
+      beamBack.position.set(0, 6.1, -9.4);
+      scene.add(beamBack);
+
+      const beamLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 19.2), woodTrimMat);
+      beamLeft.position.set(-12.4, 6.1, 0);
+      scene.add(beamLeft);
+
+      const beamRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 19.2), woodTrimMat);
+      beamRight.position.set(12.4, 6.1, 0);
+      scene.add(beamRight);
+
+      // 새벽별당 시그니처 간판 (뒤쪽 벽 중앙 상단)
+      const signMat = new THREE.MeshStandardMaterial({ color: 0x003876, emissive: 0x002b5c, emissiveIntensity: 0.6 });
+      const signBox = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.0, 0.25), signMat);
+      signBox.position.set(0, 4.9, -9.7);
+      scene.add(signBox);
+      registerWorldLabel(new THREE.Vector3(0, 5.7, -9.7), '🌌 부산대학교 새벽별당 · 24H NIGHT LIBRARY', 'zone');
+    }
+
+    function createBookshelves() {
+      const shelfConfigs = [
+        { x: -9.5, z: -5.5, rotY: 0.25, zone: 'hidden', title: '🟢 물결서가 2.0 (숨은 양서 141권)', color: 0x10b981 },
+        { x: -9.5, z: 0.2,  rotY: 0.12, zone: 'bridge', title: '🔵 20대 트렌드 × 전공 브릿지', color: 0x38bdf8 },
+        { x: -9.5, z: 5.6,  rotY: -0.15, zone: 'fasttrack', title: '🟡 예약폭주 · 복본 패스트트랙', color: 0xfbbf24 }
+      ];
+
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c5330, roughness: 0.7 });
+      const bookColors = [0x005bac, 0x00843d, 0x1e40af, 0x0f766e, 0xd97706, 0x334155, 0x0284c7];
+
+      shelfConfigs.forEach(cfg => {
+        const grp = new THREE.Group();
+        grp.position.set(cfg.x, 0, cfg.z);
+        grp.rotation.y = cfg.rotY;
+
+        // 책장 본체
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, 3.8), woodMat);
+        body.position.y = 1.6;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        body.userData = { type: 'shelf', zone: cfg.zone, label: cfg.title };
+        grp.add(body);
+        clickableObjects.push(body);
+
+        // 3단 책 배열 + 은은하게 빛나는 큐레이션 도서
+        for (let row = 0; row < 3; row++) {
+          const y = 0.65 + row * 0.9;
+          for (let b = 0; b < 9; b++) {
+            const isHero = (row === 1 && (b === 3 || b === 4 || b === 5));
+            const bMat = new THREE.MeshStandardMaterial({
+              color: isHero ? cfg.color : bookColors[(row * 7 + b) % bookColors.length],
+              emissive: isHero ? cfg.color : 0x000000,
+              emissiveIntensity: isHero ? 0.55 : 0
+            });
+            const book = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.56 + (b % 3) * 0.06, 0.26), bMat);
+            book.position.set(0.42, y, -1.45 + b * 0.36);
+            book.userData = { type: 'shelf', zone: cfg.zone, label: cfg.title };
+            grp.add(book);
+            clickableObjects.push(book);
+          }
+        }
+
+        // 서가 상단 따뜻한 간접조명
+        const pLight = new THREE.PointLight(cfg.color, 0.9, 6.5);
+        pLight.position.set(1.2, 3.1, 0);
+        grp.add(pLight);
+
+        scene.add(grp);
+        registerWorldLabel(new THREE.Vector3(cfg.x + 0.6, 3.65, cfg.z), cfg.title, cfg.zone === 'hidden' ? 'green' : 'zone');
+      });
+    }
+
+    function createStudyDesksAndNPCs() {
+      const deskWood = new THREE.MeshStandardMaterial({ color: 0xa67c52, roughness: 0.65 });
+      const dividerMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.7 });
+      const laptopMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x38bdf8, emissiveIntensity: 0.25 });
+
+      const npcNames = ['고요한 새벽별', '밤새는 공대생', '책넘기는 이끼', '잔잔한 금정산'];
+      const npcColors = [0x0ea5e9, 0x10b981, 0x6366f1, 0x14b8a6];
+
+      // 2행 × 4열 = 8개 새벽별당 개인 열람석 (앞쪽 4석 중 일부는 빈 자리, 4석은 NPC 공존)
+      let deskIdx = 0;
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 4; col++) {
+          const x = -1.2 + col * 2.55;
+          const z = -2.2 + row * 4.4;
+          const isOccupiedByNpc = (row === 0 && col < 3) || (row === 1 && col === 3);
+
+          const deskGroup = new THREE.Group();
+          deskGroup.position.set(x, 0, z);
+
+          // 책상 상판 + 다리
+          const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.25), deskWood);
+          top.position.y = 0.95; top.castShadow = true; top.receiveShadow = true;
+          deskGroup.add(top);
+
+          // 새벽별당 시그니처 낮은 칸막이 파티션
+          const div = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.52, 0.08), dividerMat);
+          div.position.set(0, 1.26, -0.58);
+          deskGroup.add(div);
+
+          // 스탠드 램프 (노란 따뜻한 빛)
+          const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.45), chairMat);
+          lampStem.position.set(-0.75, 1.22, -0.38);
+          deskGroup.add(lampStem);
+
+          const lampHead = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, 0.07, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xfbbf24, emissiveIntensity: isOccupiedByNpc ? 1.2 : 0.45 })
+          );
+          lampHead.position.set(-0.75, 1.45, -0.32);
+          deskGroup.add(lampHead);
+
+          const lampLight = new THREE.PointLight(0xfde68a, isOccupiedByNpc ? 0.95 : 0.3, 4.5);
+          lampLight.position.set(-0.5, 1.55, -0.1);
+          deskGroup.add(lampLight);
+          deskLampLights.push({ light: lampLight, head: lampHead, occupied: isOccupiedByNpc });
+
+          // 의자 (클릭 시 착석 가능)
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.7), chairMat);
+          seat.position.set(0, 0.55, 0.75);
+          seat.userData = { type: 'seat', deskIndex: deskIdx, occupied: isOccupiedByNpc };
+          deskGroup.add(seat);
+          if (!isOccupiedByNpc) clickableObjects.push(seat);
+
+          // 노트북 (NPC 자리에는 켜진 노트북 배치)
+          if (isOccupiedByNpc) {
+            const nb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.36, 0.04), laptopMat);
+            nb.position.set(0.1, 1.18, -0.15);
+            nb.rotation.x = -0.2;
+            deskGroup.add(nb);
+          }
+
+          scene.add(deskGroup);
+          studyDesks.push({ index: deskIdx, pos: new THREE.Vector3(x, 0, z + 0.75), lookAt: new THREE.Vector3(x, 1.1, z - 0.5), occupied: isOccupiedByNpc, lampRef: deskLampLights[deskIdx] });
+
+          if (isOccupiedByNpc) {
+            const npcIdx = npcAvatars.length;
+            const npc = createAvatar(npcColors[npcIdx], 0xe2e8f0, false);
+            npc.position.set(x, 0.18, z + 0.72);
+            npc.rotation.y = Math.PI;
+            scene.add(npc);
+            npcAvatars.push({ mesh: npc, name: npcNames[npcIdx], basePos: npc.position.clone() });
+            registerWorldLabel(new THREE.Vector3(x, 2.25, z + 0.72), `📖 ${npcNames[npcIdx]}`, '');
+          } else if (deskIdx === 3) {
+            registerWorldLabel(new THREE.Vector3(x, 1.95, z + 0.5), '🪑 빈 열람석 (클릭해 앉기)', 'green');
+          }
+          deskIdx++;
+        }
+      }
+    }
+
+    function createDeskAndHallBoard() {
+      // 우측 상단: 안내 데스크 (통합 검색·예약)
+      const desk = new THREE.Mesh(
+        new THREE.BoxGeometry(3.4, 1.2, 1.3),
+        new THREE.MeshStandardMaterial({ color: 0x003876, roughness: 0.55 })
+      );
+      desk.position.set(8.8, 0.6, -7.2);
+      desk.userData = { type: 'searchDesk' };
+      scene.add(desk);
+      clickableObjects.push(desk);
+      registerWorldLabel(new THREE.Vector3(8.8, 2.1, -7.2), '🔍 통합 검색·대출 데스크', 'zone');
+
+      // 뒤쪽 벽 우측: 명예의 전당 전광판
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(4.2, 2.4, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x064e3b, emissive: 0x00843d, emissiveIntensity: 0.45 })
+      );
+      board.position.set(3.5, 2.5, -9.65);
+      board.userData = { type: 'hofBoard' };
+      scene.add(board);
+      clickableObjects.push(board);
+      registerWorldLabel(new THREE.Vector3(3.5, 4.05, -9.65), '🏆 명예의 전당 &amp; 리워드 교환소', 'green');
+    }
+
+    function createAvatar(bodyColor, accentColor, isPlayer) {
+      const grp = new THREE.Group();
+      // 몸통 (귀여운 산사 동자승 / 대학생 후드티 느낌)
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.42, 0.92, 16),
+        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.6 })
+      );
+      body.position.y = 0.62;
+      body.castShadow = true;
+      grp.add(body);
+
+      // 머리
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0xfde7d6, roughness: 0.55 })
+      );
+      head.position.y = 1.32;
+      head.castShadow = true;
+      grp.add(head);
+
+      // 포인트 목도리 / 헤드셋 링
+      const scarf = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28, 0.07, 10, 20),
+        new THREE.MeshStandardMaterial({ color: accentColor, emissive: isPlayer ? accentColor : 0x000000, emissiveIntensity: isPlayer ? 0.35 : 0 })
+      );
+      scarf.rotation.x = Math.PI / 2;
+      scarf.position.y = 1.05;
+      grp.add(scarf);
+
+      return grp;
+    }
+
+    function registerWorldLabel(worldPos, text, cls) {
+      const el = document.createElement('div');
+      el.className = 'world-tag ' + (cls || '');
+      el.innerHTML = text;
+      document.getElementById('world-labels').appendChild(el);
+      worldLabels.push({ pos: worldPos, el });
+    }
+
+    function spawnTempEmote(worldPos, text) {
+      const el = document.createElement('div');
+      el.className = 'world-tag emote';
+      el.textContent = text;
+      document.getElementById('world-labels').appendChild(el);
+      const item = { pos: worldPos.clone().add(new THREE.Vector3(0, 2.2, 0)), el };
+      worldLabels.push(item);
+      setTimeout(() => {
+        el.remove();
+        const i = worldLabels.indexOf(item);
+        if (i >= 0) worldLabels.splice(i, 1);
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 4. 마우스/키보드 3D 조작 (클릭 이동 + 서가/좌석 클릭 + 드래그 회전)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+
+    function bind3DEvents() {
+      const dom = renderer.domElement;
+
+      dom.addEventListener('pointerdown', (e) => {
+        if (!state.loggedIn) return;
+        isDragging = true; dragMoved = 0;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || !state.loggedIn) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
+        camYaw -= dx * 0.006;
+        camPitch = Math.max(0.18, Math.min(1.15, camPitch + dy * 0.005));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!state.loggedIn || dragMoved > 8) return;
+        handle3DClick(e.clientX, e.clientY);
+      });
+
+      dom.addEventListener('wheel', (e) => {
+        if (!state.loggedIn) return;
+        camDist = Math.max(6.5, Math.min(25, camDist + e.deltaY * 0.01));
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!state.loggedIn || document.querySelector('.modal-backdrop.open')) return;
+        keys[e.key.toLowerCase()] = true;
+      });
+      window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function handle3DClick(clientX, clientY) {
+      mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouseNDC, camera);
+
+      // 1) 상호작용 오브젝트(서가, 빈 좌석, 데스크, 명예의 전당) 체크
+      const hits = raycaster.intersectObjects(clickableObjects, false);
+      if (hits.length > 0) {
+        const ud = hits[0].object.userData;
+        if (ud.type === 'shelf') {
+          playPageTurnSound();
+          openCurationModal(ud.zone);
+          return;
+        } else if (ud.type === 'seat') {
+          sitAtDesk(ud.deskIndex);
+          return;
+        } else if (ud.type === 'searchDesk') {
+          openSearchModal();
+          return;
+        } else if (ud.type === 'hofBoard') {
+          openHallOfFameModal();
+          return;
+        }
+      }
+
+      // 2) 바닥 클릭 ➔ 산사템플 스타일 천천히 걸어 이동
+      const floorHit = raycaster.intersectObject(floorMesh);
+      if (floorHit.length > 0) {
+        if (state.isSitting) standUp();
+        const pt = floorHit[0].point;
+        playerTarget = new THREE.Vector3(
+          Math.max(-11.5, Math.min(11.5, pt.x)),
+          0,
+          Math.max(-8.5, Math.min(8.8, pt.z))
+        );
+        clickRing.position.set(playerTarget.x, 0.04, playerTarget.z);
+        clickRing.material.opacity = 0.9;
+        clickRing.scale.set(0.5, 0.5, 1);
+      }
+    }
+
+    function sitAtDesk(deskIndex) {
+      const desk = studyDesks[deskIndex];
+      if (!desk || desk.occupied) return;
+      state.isSitting = true;
+      state.seatedDeskIndex = deskIndex;
+      playerTarget = null;
+      player.position.set(desk.pos.x, 0.16, desk.pos.z);
+      player.rotation.y = Math.PI;
+      desk.lampRef.light.intensity = 1.4;
+      desk.lampRef.head.material.emissiveIntensity = 1.4;
+      document.getElementById('btn-sit-toggle').textContent = '🚶 자리에서 일어나기';
+      playChimeSound();
+      showToast('🪑 새벽별당 열람석에 앉았습니다. 조용히 책을 펼쳐보세요.');
+      camDist = 8.2;
+      camPitch = 0.34;
+    }
+
+    function standUp() {
+      if (!state.isSitting) return;
+      const desk = studyDesks[state.seatedDeskIndex];
+      if (desk) {
+        desk.lampRef.light.intensity = 0.3;
+        desk.lampRef.head.material.emissiveIntensity = 0.45;
+      }
+      state.isSitting = false;
+      state.seatedDeskIndex = -1;
+      player.position.y = 0;
+      player.position.z += 0.9;
+      document.getElementById('btn-sit-toggle').textContent = '🪑 자리에 앉기';
+      camDist = 15.5;
+      camPitch = 0.5;
+    }
+
+    function toggleSitNearestSeat() {
+      if (state.isSitting) { standUp(); return; }
+      const free = studyDesks.find(d => !d.occupied);
+      if (free) sitAtDesk(free.index);
+    }
+
+    function resetCamera() {
+      camYaw = 0; camPitch = 0.52; camDist = 16.5;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // 별자리 및 반딧불이 부드러운 움직임
+      if (starPoints) starPoints.rotation.y = t * 0.008;
+      if (fireflyPoints) {
+        fireflyPoints.position.y = Math.sin(t * 0.8) * 0.35;
+        fireflyPoints.rotation.y = -t * 0.02;
+      }
+
+      // NPC 은은한 호흡 모션
+      npcAvatars.forEach((n, idx) => {
+        n.mesh.position.y = n.basePos.y + Math.sin(t * 1.6 + idx) * 0.03;
+      });
+
+      // 클릭 물결 링 페이드아웃
+      if (clickRing.material.opacity > 0) {
+        clickRing.material.opacity = Math.max(0, clickRing.material.opacity - dt * 1.5);
+        clickRing.scale.x += dt * 1.8;
+        clickRing.scale.y += dt * 1.8;
+      }
+
+      // 로그인 전에는 3D 배경 천천히 오빗 회전
+      if (!state.loggedIn) {
+        camYaw += dt * 0.12;
+        camera.position.set(Math.sin(camYaw) * 18, 9.5, Math.cos(camYaw) * 18);
+        camera.lookAt(0, 1.5, -1);
+      } else {
+        // 키보드 이동
+        let moveX = 0, moveZ = 0;
+        if (keys['w'] || keys['arrowup']) moveZ -= 1;
+        if (keys['s'] || keys['arrowdown']) moveZ += 1;
+        if (keys['a'] || keys['arrowleft']) moveX -= 1;
+        if (keys['d'] || keys['arrowright']) moveX += 1;
+
+        if ((moveX !== 0 || moveZ !== 0) && !state.isSitting) {
+          playerTarget = null;
+          const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
+          const dx = (moveX * cosY + moveZ * sinY) * playerSpeed * dt;
+          const dz = (-moveX * sinY + moveZ * cosY) * playerSpeed * dt;
+          player.position.x = Math.max(-11.5, Math.min(11.5, player.position.x + dx));
+          player.position.z = Math.max(-8.5, Math.min(8.8, player.position.z + dz));
+          player.rotation.y = Math.atan2(dx, dz);
+          player.position.y = Math.abs(Math.sin(t * 9)) * 0.12;
+        } else if (playerTarget && !state.isSitting) {
+          const diff = new THREE.Vector3().subVectors(playerTarget, player.position);
+          diff.y = 0;
+          const dist = diff.length();
+          if (dist < 0.15) {
+            playerTarget = null;
+            player.position.y = 0;
+          } else {
+            diff.normalize();
+            player.position.addScaledVector(diff, playerSpeed * dt);
+            player.rotation.y = Math.atan2(diff.x, diff.z);
+            player.position.y = Math.abs(Math.sin(t * 9)) * 0.12;
+          }
+        } else if (!state.isSitting) {
+          player.position.y = 0;
+        }
+
+        // 플레이어 추적 부드러운 카메라
+        const targetLook = new THREE.Vector3(player.position.x, player.position.y + 1.35, player.position.z);
+        const desiredCam = new THREE.Vector3(
+          targetLook.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+          targetLook.y + Math.sin(camPitch) * camDist,
+          targetLook.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+        );
+        camera.position.lerp(desiredCam, 0.1);
+        camera.lookAt(targetLook);
+
+        // 3D 라벨 2D 화면 투영 업데이트
+        updateWorldLabels();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function updateWorldLabels() {
+      worldLabels.forEach(item => {
+        const v = item.pos.clone().project(camera);
+        if (v.z > 1) {
+          item.el.style.display = 'none';
+        } else {
+          item.el.style.display = 'block';
+          const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+          item.el.style.left = x + 'px';
+          item.el.style.top = y + 'px';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. 로그인, 큐레이션, 미리보기(책장 ASMR), 리뷰, 검색, 명예의 전당 로직
+    // =========================================================================
+    function fillDemoLogin() {
+      document.getElementById('student-id').value = '202312345';
+      document.getElementById('student-pw').value = 'pnu2026demo';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      state.studentId = document.getElementById('student-id').value.trim() || '202312345';
+      state.dept = document.getElementById('student-dept').value;
+      state.loggedIn = true;
+
+      document.getElementById('user-badge').textContent = `👤 ${state.studentId} (${state.dept})`;
+      document.getElementById('hof-my-id').textContent = `${state.studentId} · ${state.dept}`;
+      document.getElementById('login-overlay').classList.add('hidden');
+      document.getElementById('hud-layer').classList.add('visible');
+
+      playChimeSound();
+      showToast(`🌌 ${state.studentId}님, 온라인 새벽별당에 오신 것을 환영합니다!`);
+    }
+
+    function addPoints(delta, reason) {
+      state.points += delta;
+      document.getElementById('user-points').textContent = state.points;
+      document.getElementById('hof-my-pts').textContent = state.points;
+      playChimeSound();
+      showToast(`${reason} (+${delta}P 적립! 현재 ${state.points}P)`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function changeSeasonMode(mode) {
+      state.season = mode;
+      if (mode === 'exam') {
+        togglePomodoroWidget(true);
+        deskLampLights.forEach(d => { d.light.intensity = 1.35; });
+        showToast('🔥 시험기간 스터디룸 모드 활성화! 뽀모도로 타이머가 열렸습니다.');
+      } else if (mode === 'vacation') {
+        togglePomodoroWidget(false);
+        showToast('🌴 방학 시즌 모드! 취업·경제(300)·문학(800) 큐레이션 비중이 높아집니다.');
+      } else {
+        togglePomodoroWidget(false);
+        showToast('📅 학기 중 모드! 소속 단과대 전공 + 20대 트렌드 추천으로 전환되었습니다.');
+      }
+    }
+
+    function sendQuietGreeting() {
+      playChimeSound();
+      spawnTempEmote(player.position, '✨ 오늘도 고요히 화이팅');
+      setTimeout(() => {
+        if (npcAvatars.length > 0) {
+          const rnd = npcAvatars[Math.floor(Math.random() * npcAvatars.length)];
+          spawnTempEmote(rnd.mesh.position, '🌙 힘내세요!');
+        }
+      }, 650);
+    }
+
+    // 뽀모도로 타이머
+    function togglePomodoroWidget(force) {
+      const w = document.getElementById('pomodoro-widget');
+      if (typeof force === 'boolean') w.classList.toggle('show', force);
+      else w.classList.toggle('show');
+    }
+
+    function togglePomodoro() {
+      const btn = document.getElementById('pomo-start-btn');
+      if (!state.pomoRunning) {
+        state.pomoRunning = true;
+        btn.textContent = '일시정지';
+        state.pomoInterval = setInterval(() => {
+          state.pomoSeconds--;
+          const m = String(Math.floor(state.pomoSeconds / 60)).padStart(2, '0');
+          const s = String(state.pomoSeconds % 60).padStart(2, '0');
+          document.getElementById('pomo-display').textContent = `${m}:${s}`;
+          if (state.pomoSeconds <= 0) completeDemoPomo();
+        }, 1000);
+      } else {
+        state.pomoRunning = false;
+        clearInterval(state.pomoInterval);
+        btn.textContent = '집중 재개';
+      }
+    }
+
+    function completeDemoPomo() {
+      clearInterval(state.pomoInterval);
+      state.pomoRunning = false;
+      state.pomoSeconds = 25 * 60;
+      document.getElementById('pomo-display').textContent = '25:00';
+      document.getElementById('pomo-start-btn').textContent = '집중 시작';
+      addPoints(20, '⏱️ 뽀모도로 집중 세션 완료');
+    }
+
+    // 모달 제어
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openCurationModal(zoneFilter) {
+      const modal = document.getElementById('curation-modal');
+      modal.classList.add('open');
+      renderCurationList(zoneFilter || 'all');
+    }
+
+    function renderCurationList(filter) {
+      const seasonText = state.season === 'exam' ? '🔥 시험기간 추천' : (state.season === 'vacation' ? '🌴 방학 피크 추천' : '📅 학기 중 추천');
+      document.getElementById('curation-modal-title').textContent = `📚 ${state.dept} 맞춤형 북큐레이션 (${seasonText})`;
+
+      const filtered = filter === 'all' ? REAL_BOOKS : REAL_BOOKS.filter(b => b.zone === filter);
+      const body = document.getElementById('curation-modal-body');
+
+      body.innerHTML = `
+        <div class="tab-row">
+          <button class="tab-btn ${filter==='all'?'active':''}" onclick="renderCurationList('all')">전체 추천 (${REAL_BOOKS.length})</button>
+          <button class="tab-btn ${filter==='hidden'?'active':''}" onclick="renderCurationList('hidden')">🟢 물결서가 2.0 (숨은 양서)</button>
+          <button class="tab-btn ${filter==='bridge'?'active':''}" onclick="renderCurationList('bridge')">🔵 20대 × 전공 브릿지</button>
+          <button class="tab-btn ${filter==='fasttrack'?'active':''}" onclick="renderCurationList('fasttrack')">🟡 복본 패스트트랙</button>
+        </div>
+        <div class="book-grid">
+          ${filtered.map(b => `
+            <div class="book-card" onclick="openBookReader('${b.id}')">
+              <div>
+                <span class="badge ${b.zone==='hidden'?'green':(b.zone==='bridge'?'blue':'amber')}">${b.tag}</span>
+                <div style="font-size:16px; font-weight:800; color:#fff; margin-top:8px;">${b.title}</div>
+                <div style="font-size:12.5px; color:#94a3b8; margin-top:2px;">${b.author} · ${b.kdc}</div>
+              </div>
+              <div style="font-size:12px; color:#cbd5e1; border-top:1px solid rgba(255,255,255,0.08); padding-top:8px;">
+                📍 ${b.branch}<br>
+                <span style="color:${b.available>0?'#6ee7b7':'#fde68a'}; font-weight:700;">
+                  ${b.available > 0 ? `✓ 즉시 대출 가능 (${b.available}/${b.copies}권)` : `⏳ 전량 대출중 (예약 ${b.holds}명)`}
+                </span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openBookReader(bookId) {
+      const book = REAL_BOOKS.find(b => b.id === bookId);
+      if (!book) return;
+      state.currentBook = book;
+      state.currentPreviewPage = 0;
+      playPageTurnSound();
+      renderBookReader();
+    }
+
+    function renderBookReader() {
+      const b = state.currentBook;
+      const body = document.getElementById('curation-modal-body');
+      const totalPages = b.previewPages.length;
+      const pIdx = state.currentPreviewPage;
+
+      body.innerHTML = `
+        <button class="tab-btn" style="margin-bottom:12px;" onclick="renderCurationList('all')">◀ 서가 목록으로 돌아가기</button>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="badge ${b.zone==='hidden'?'green':(b.zone==='bridge'?'blue':'amber')}">${b.tag}</span>
+            <h3 style="font-size:21px; font-weight:800; color:#fff; margin-top:6px;">${b.title} <span style="font-size:14px; font-weight:500; color:#94a3b8;">| ${b.author}</span></h3>
+            <div style="font-size:12.5px; color:#bae6fd; margin-top:4px;">📍 ${b.branch} · 소장 ${b.copies}권 중 대출가능 ${b.available}권 (예약 ${b.holds}명)</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-page" style="background:#00843d; padding:9px 14px;" onclick="reserveBook('${b.id}')">
+              ${b.available > 0 ? '📌 원클릭 대출 예약 (+30P)' : '⚡ 복본 패스트트랙 신청 (+15P)'}
+            </button>
+          </div>
+        </div>
+
+        <!-- 앞부분 미리보기 책장 UI -->
+        <div class="reader-spread">
+          <div class="reader-text">${b.previewPages[pIdx]}</div>
+          <div class="reader-nav">
+            <span>🔊 페이지를 넘기면 책장 넘김 ASMR이 재생됩니다 (저작권 안전 출판사/e-Book 미리보기)</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="btn-page" onclick="turnPreviewPage(-1)">◀ 이전 쪽</button>
+              <strong>${pIdx + 1} / ${totalPages}</strong>
+              <button class="btn-page" onclick="turnPreviewPage(1)">다음 쪽 ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 부산대 학내 한줄 리뷰 -->
+        <div style="margin-top:16px;">
+          <div style="font-size:14px; font-weight:700; color:#7dd3fc; margin-bottom:8px;">💬 부산대 학내 한줄 리뷰 (${b.reviews.length})</div>
+          <div id="book-reviews-list">
+            ${b.reviews.map(r => `
+              <div class="review-item">
+                <strong style="color:#a7f3d0;">${r.user}</strong> <span style="color:#fde68a;">${'★'.repeat(r.rating)}</span>
+                <div style="margin-top:4px; color:#e2e8f0;">${r.text}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <input id="new-review-input" class="form-input" type="text" placeholder="이 책에 대한 한줄 감상을 남겨보세요 (작성 시 +15P 적립)" />
+            <button class="btn-page" style="white-space:nowrap; padding:0 16px;" onclick="submitReview('${b.id}')">리뷰 등록</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function turnPreviewPage(dir) {
+      const total = state.currentBook.previewPages.length;
+      state.currentPreviewPage = (state.currentPreviewPage + dir + total) % total;
+      playPageTurnSound();
+      renderBookReader();
+    }
+
+    function submitReview(bookId) {
+      const inp = document.getElementById('new-review-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const b = REAL_BOOKS.find(x => x.id === bookId);
+      b.reviews.unshift({ user: `${state.studentId} (${state.dept})`, rating: 5, text: txt });
+      addPoints(15, '✍️ 학내 도서 리뷰 작성');
+      renderBookReader();
+    }
+
+    function reserveBook(bookId) {
+      const b = REAL_BOOKS.find(x => x.id === bookId);
+      if (!b) return;
+      state.reservations.push({ title: b.title, branch: b.branch, status: b.available > 0 ? '수령 대기 예약 완료' : '스마트 복본 패스트트랙 상정' });
+      document.getElementById('user-loans-mini').textContent = `대출 ${state.loans.length}권 / 예약 ${state.reservations.length}권`;
+      addPoints(b.available > 0 ? 30 : 15, `📚 『${b.title}』 신청 완료`);
+    }
+
+    // 통합 검색 모달
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.add('open');
+      const loanHtml = state.loans.map(l => `• [대출중] <strong>${l.title}</strong> (${l.branch}, 반납예정 ${l.due})`).join('<br>')
+        + (state.reservations.length ? '<br>' + state.reservations.map(r => `• <span style="color:#6ee7b7;">[${r.status}]</span> <strong>${r.title}</strong> (${r.branch})`).join('<br>') : '');
+      document.getElementById('my-loan-status-list').innerHTML = loanHtml;
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      const q = (document.getElementById('lib-search-input').value || '').trim().toLowerCase();
+      const matched = REAL_BOOKS.filter(b => !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.kdc.toLowerCase().includes(q));
+      document.getElementById('lib-search-results').innerHTML = matched.map(b => `
+        <div class="book-card" onclick="closeModal('search-modal'); openCurationModal('all'); openBookReader('${b.id}');">
+          <div>
+            <div style="font-size:15px; font-weight:800; color:#fff;">${b.title}</div>
+            <div style="font-size:12px; color:#94a3b8;">${b.author} · ${b.kdc}</div>
+          </div>
+          <div style="font-size:12px; color:${b.available>0?'#6ee7b7':'#fde68a'};">
+            ${b.branch}<br>${b.available>0 ? `대출가능 ${b.available}/${b.copies}권` : `전량 대출중 · 예약 ${b.holds}명`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 명예의 전당 모달
+    function openHallOfFameModal() {
+      document.getElementById('hof-my-pts').textContent = state.points;
+      document.getElementById('hof-modal').classList.add('open');
+    }
+
+    function redeemReward(name, cost) {
+      if (state.points < cost) {
+        showToast(`⚠️ 포인트가 부족합니다 (필요: ${cost}P / 보유: ${state.points}P)`);
+        return;
+      }
+      state.points -= cost;
+      document.getElementById('user-points').textContent = state.points;
+      document.getElementById('hof-my-pts').textContent = state.points;
+      playChimeSound();
+      showToast(`🎁 [${name}] 교환 완료! 도서관 계정에 자동 적용되었습니다.`);
+    }
+
+    // 초기화 시작
+    window.addEventListener('DOMContentLoaded', init3DScene);
+  </script>
+</body>
+</html>
