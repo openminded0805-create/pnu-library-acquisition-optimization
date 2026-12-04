@@ -319,7 +319,7 @@
       <div class="login-crest">🌌 PUSAN NATIONAL UNIVERSITY LIBRARY · v2.0</div>
       <h1 class="login-title">온라인 새벽별당 3D</h1>
       <p class="login-sub">
-        실측 50권 맞춤형 북큐레이션 · 계절별 자동 전환 서가 · 열품타 공부시간 랭킹
+        실측 62권 5개 단과대×4분기 전공 맞춤 큐레이션 · 계절별 자동 전환 서가 · 열품타 랭킹
       </p>
 
       <form id="pnu-login-form" onsubmit="handleLogin(event)">
@@ -381,12 +381,20 @@
       </div>
 
       <div class="hud-top-right">
+        <!-- 소속 단과대 즉시 전환 (전공별 전시 비교용) -->
+        <select id="dept-select" class="season-select" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;" onchange="changeDeptMode(this.value)">
+          <option value="의생명과학대학">🩺 의생명과학대학</option>
+          <option value="공과대학" selected>⚙️ 공과대학</option>
+          <option value="자연과학대학">🔬 자연과학대학</option>
+          <option value="사회과학대학">🏛️ 사회과학대학</option>
+          <option value="인문대학">📖 인문대학</option>
+        </select>
         <!-- 계절·분기 선택 (선택 즉시 3D 서가 색감·조명·전시 도서가 바뀜!) -->
         <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
-          <option value="spring">🌸 봄 (1분기·개강) — 데이터·자격증·어학 전시</option>
-          <option value="summer">☀️ 여름 (2분기·방학) — 20대 문학 피크 전시</option>
-          <option value="autumn">🍁 가을 (3분기·개강) — 전공·공채·사회 심화</option>
-          <option value="winter" selected>❄️ 겨울 (4분기·방학) — 전문시험·전공 심화</option>
+          <option value="spring">🌸 봄 (1분기·개강) — 전공 입문·실습 × 교양</option>
+          <option value="summer">☀️ 여름 (2분기·방학) — 전공 심화 × 20대 문학</option>
+          <option value="autumn">🍁 가을 (3분기·개강) — 2학기 핵심 전공 × 공채</option>
+          <option value="winter" selected>❄️ 겨울 (4분기·방학) — 고시·임상·복습 × 경제</option>
         </select>
         <button id="btn-timer-top" class="hud-btn-sm" onclick="toggleStudyTimerWidget()">⏱️ 공부 타이머</button>
         <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 백색소음 OFF</button>
@@ -443,12 +451,12 @@
       </div>
       <div class="dock-bar">
         <button class="dock-btn primary" onclick="openShelfModal('foryou')">🎯 내 학과 맞춤</button>
-        <button class="dock-btn" onclick="openShelfModal('seasonal')">📅 현재 분기 전시</button>
-        <button class="dock-btn" onclick="openShelfModal('hidden')">🟢 숨은 서가 (18권)</button>
+        <button class="dock-btn" onclick="openShelfModal('seasonal')">📅 분기·전공 전시</button>
+        <button class="dock-btn" onclick="openShelfModal('hidden')">🟢 숨은 서가 (14권)</button>
         <button class="dock-btn" onclick="openShelfModal('fasttrack')">🟡 자동추가구매 (8종)</button>
         <button class="dock-btn" id="btn-sit-toggle" onclick="toggleSitNearestSeat()">🪑 의자에 앉기</button>
         <button class="dock-btn" onclick="sendQuietGreeting()">✨ 고요한 인사</button>
-        <button class="dock-btn" onclick="openSearchModal()">🔍 50권 통합검색</button>
+        <button class="dock-btn" onclick="openSearchModal()">🔍 62권 통합검색</button>
         <button class="dock-btn" onclick="openHallOfFameModal('study')">🏆 명예의 전당</button>
       </div>
     </div>
@@ -473,7 +481,7 @@
   <div class="modal-backdrop" id="search-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>🔍 부산대 도서관 50권 전체 통합검색 &amp; 내 예약·실물대출 현황</h2>
+        <h2>🔍 부산대 도서관 62권 전체 통합검색 &amp; 내 예약·실물대출 현황</h2>
         <button class="btn-close" onclick="closeModal('search-modal')">✕</button>
       </div>
       <div class="modal-body">
@@ -486,14 +494,14 @@
         </div>
 
         <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center; flex-wrap:wrap;">
-          <input id="lib-search-input" class="form-input" style="flex:1; min-width:220px;" type="text" placeholder="50권 전체 검색 (서명, 저자, 출판사, 분관, KDC 키워드 — 예: 한강, ADsP, 형법, 투자, 의생명)" oninput="renderSearchResults()" />
+          <input id="lib-search-input" class="form-input" style="flex:1; min-width:220px;" type="text" placeholder="62권 전체 검색 (서명, 저자, 단과대, 분관, KDC — 예: 의생명과학대학, CPX, ADsP, 한강, 일반화학)" oninput="renderSearchResults()" />
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#a7f3d0; cursor:pointer; white-space:nowrap;">
             <input id="chk-avail-only" type="checkbox" onchange="renderSearchResults()" /> 바로 대출 가능만
           </label>
         </div>
 
         <div class="chip-row" id="search-kdc-chips">
-          <button class="chip-btn active" onclick="setSearchKdc('all', this)">전체 (50권)</button>
+          <button class="chip-btn active" onclick="setSearchKdc('all', this)">전체 (62권)</button>
           <button class="chip-btn" onclick="setSearchKdc('8', this)">800 문학</button>
           <button class="chip-btn" onclick="setSearchKdc('3', this)">300 사회·경제·법</button>
           <button class="chip-btn" onclick="setSearchKdc('0', this)">000 IT·데이터</button>
@@ -531,11 +539,13 @@
     }));
 
     const SEASON_META = {
-      spring: { name: '🌸 봄 (1분기·개강)', colorHex: 0xf472b6, starHex: 0xfce7f3, focus: '새 학기 전공 적응 · ADsP 데이터·토익 어학·문헌정보 인기서 (6권)' },
-      summer: { name: '☀️ 여름 (2분기·방학)', colorHex: 0x34d399, starHex: 0xd1fae5, focus: '7월 문학 연중 최고 피크(30,816건)! 여름방학 정주행 소설·고전 (6권)' },
-      autumn: { name: '🍁 가을 (3분기·개강)', colorHex: 0xf59e0b, starHex: 0xfef3c7, focus: '가을 학기 전공 심화 & 공채(NCS·투자자산운용사·사회조사분석사) (6권)' },
-      winter: { name: '❄️ 겨울 (4분기·방학)', colorHex: 0x38bdf8, starHex: 0xe0f2fe, focus: '1월 연중 최고 피크(36,888건)! 겨울방학 고시·전문자격·전공 심화 (6권)' }
+      spring: { name: '🌸 봄 (1분기·개강)', colorHex: 0xf472b6, starHex: 0xfce7f3, focus: '새 학기 우리 단과대 전공 입문·실습 필독서 × 20대 인기 교양' },
+      summer: { name: '☀️ 여름 (2분기·방학)', colorHex: 0x34d399, starHex: 0xd1fae5, focus: '여름방학 우리 단과대 심화·자격증 × 7월 20대 문학 피크' },
+      autumn: { name: '🍁 가을 (3분기·개강)', colorHex: 0xf59e0b, starHex: 0xfef3c7, focus: '2학기 우리 단과대 핵심 전공·공채 × 독서의 계절 교양' },
+      winter: { name: '❄️ 겨울 (4분기·방학)', colorHex: 0x38bdf8, starHex: 0xe0f2fe, focus: '겨울방학 우리 단과대 고시·임상·복습 × 1월 경제·심리 피크' }
     };
+
+    const ALL_DEPTS = ['의생명과학대학', '공과대학', '자연과학대학', '사회과학대학', '인문대학'];
 
     const RANDOM_NICKS = ['별빛읽는 효원인', '새벽별당 지킴이', '금정산 올빼미', '책장넘기는 달빛', '밤샘하는 독서가', '조용한 북극성'];
 
@@ -552,6 +562,7 @@
       studentId: '202312345',
       nickname: '별빛읽는 효원인',
       dept: '공과대학',
+      viewDept: '공과대학',
       points: 180,
       loans: [{ title: '엔트로피', due: '2026-12-18', branch: '중앙도서관' }],
       pendingReservations: [],
@@ -647,7 +658,7 @@
     let scene, camera, renderer, clock;
     let player, playerTarget = null, playerSpeed = 5.4, playerLabelEl = null;
     let floorMesh, clickRing, starPoints, fireflyPoints;
-    let seasonalShelfLight = null, seasonalHeroMats = [], seasonalShelfLabelEl = null;
+    let seasonalShelfLight = null, seasonalHeroMats = [], seasonalShelfLabelEl = null, foryouBoardLabelEl = null;
     const clickableObjects = [], studyDesks = [], npcAvatars = [], worldLabels = [], deskLampLights = [];
 
     let camYaw = 0.0, camPitch = 0.52, camDist = 16.5;
@@ -753,13 +764,13 @@
       );
       board.position.set(-2.8, 3.1, -9.65); board.userData = { type: 'shelf', zone: 'foryou' };
       scene.add(board); clickableObjects.push(board);
-      registerWorldLabel(new THREE.Vector3(-2.8, 4.25, -9.65), '🎯 [서비스 2] 내 학과·계절 맞춤 추천 보드', 'zone');
+      foryouBoardLabelEl = registerWorldLabel(new THREE.Vector3(-2.8, 4.25, -9.65), '🎯 [서비스 2] 내 학과·계절 맞춤 추천 보드', 'zone');
     }
 
     function createBookshelves() {
       const shelfConfigs = [
-        { x: -9.5, z: -5.5, rotY: 0.25, zone: 'hidden',   title: '🟢 [행사 2] 바로 빌리는 숨은 서가 (18권)', color: 0x10b981, cls: 'green' },
-        { x: -9.5, z: 0.2,  rotY: 0.12, zone: 'seasonal', title: '❄️ [행사 1] 겨울(4분기) 계절 전시 서가', color: 0x38bdf8, cls: 'zone' },
+        { x: -9.5, z: -5.5, rotY: 0.25, zone: 'hidden',   title: '🟢 [행사 2] 바로 빌리는 숨은 서가 (14권)', color: 0x10b981, cls: 'green' },
+        { x: -9.5, z: 0.2,  rotY: 0.12, zone: 'seasonal', title: '❄️ [행사 1] 겨울(4분기) 계절·전공 전시 서가', color: 0x38bdf8, cls: 'zone' },
         { x: -9.5, z: 5.6,  rotY: -0.15, zone: 'fasttrack', title: '🟡 [서비스 1] 자동 추가구매(8종) & 바로대출', color: 0xfbbf24, cls: 'amber' }
       ];
 
@@ -865,7 +876,7 @@
       const desk = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 1.3), new THREE.MeshStandardMaterial({ color: 0x003876, roughness: 0.55 }));
       desk.position.set(8.8, 0.6, -7.2); desk.userData = { type: 'searchDesk' };
       scene.add(desk); clickableObjects.push(desk);
-      registerWorldLabel(new THREE.Vector3(8.8, 2.1, -7.2), '🔍 50권 통합검색 · 내 예약/실물대출', 'zone');
+      registerWorldLabel(new THREE.Vector3(8.8, 2.1, -7.2), '🔍 62권 통합검색 · 내 예약/실물대출', 'zone');
 
       const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.3, 0.2), new THREE.MeshStandardMaterial({ color: 0x064e3b, emissive: 0x00843d, emissiveIntensity: 0.48 }));
       board.position.set(4.4, 2.5, -9.65); board.userData = { type: 'hofBoard' };
@@ -1080,8 +1091,10 @@
       state.studentId = document.getElementById('student-id').value.trim() || '202312345';
       state.nickname = document.getElementById('student-nick').value.trim() || '별빛읽는 효원인';
       state.dept = document.getElementById('student-dept').value;
+      state.viewDept = state.dept;
       state.loggedIn = true;
 
+      document.getElementById('dept-select').value = state.dept;
       document.getElementById('user-badge').textContent = `👤 ${state.nickname} (${state.dept})`;
       document.getElementById('hud-study-time').textContent = fmtHMS(state.todayStudySeconds);
       document.getElementById('today-study-total').textContent = fmtHMS(state.todayStudySeconds);
@@ -1093,7 +1106,7 @@
 
       applySeasonVisuals();
       playChimeSound();
-      showToast(`🌌 ${state.nickname}님 환영합니다! 50권 실측 큐레이션과 열품타 타이머가 준비되었습니다.`);
+      showToast(`🌌 ${state.nickname}님(${state.dept}) 환영합니다! 5개 단과대×4분기 전공 맞춤 62권 서가가 준비되었습니다.`);
     }
 
     function updatePlayerTag() {
@@ -1106,12 +1119,26 @@
       }
     }
 
+    // 소속 단과대 즉시 전환 (전공별 서가 반영 실시간 확인!)
+    function changeDeptMode(newDept) {
+      state.dept = newDept;
+      state.viewDept = newDept;
+      const sel = document.getElementById('dept-select');
+      if (sel) sel.value = newDept;
+      document.getElementById('user-badge').textContent = `👤 ${state.nickname} (${state.dept})`;
+      applySeasonVisuals();
+      if (document.getElementById('curation-modal').classList.contains('open')) {
+        renderShelfOnlyView(state.activeShelfZone);
+      }
+      showToast(`🎓 [${state.dept}] 전공 맞춤 서가와 분기별 추천 도서로 실시간 교체되었습니다!`);
+    }
+
     // 분기/계절 전환 시 3D 서가 조명·책 색감·파티클·라벨·추천 목록이 실제로 모두 변경됨!
     function changeSeasonMode(mode) {
       state.season = mode;
       applySeasonVisuals();
       const sm = SEASON_META[mode];
-      showToast(`${sm.name}으로 3D 계절 전시 서가와 맞춤 추천이 실시간 교체되었습니다!`);
+      showToast(`${sm.name} · ${state.dept} 전시 서가와 맞춤 추천으로 실시간 교체되었습니다!`);
     }
 
     function applySeasonVisuals() {
@@ -1120,13 +1147,16 @@
       seasonalHeroMats.forEach(m => { m.color.setHex(sm.colorHex); m.emissive.setHex(sm.colorHex); });
       if (fireflyPoints) fireflyPoints.material.color.setHex(sm.starHex);
 
-      const seasonCount = BOOKS.filter(b => b.zone === 'seasonal' && b.season === state.season).length;
+      const { majorList, pairedList } = getSeasonalDeptBooks(state.dept, state.season);
       if (seasonalShelfLabelEl) {
-        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] 전시 서가 (${seasonCount}권)`;
+        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] ${state.dept} 전시 (${majorList.length + pairedList.length}권)`;
+      }
+      if (foryouBoardLabelEl) {
+        foryouBoardLabelEl.innerHTML = `🎯 [서비스 2] ${state.dept} · ${sm.name} 맞춤 추천`;
       }
       document.getElementById('mini-season-title').textContent = `${sm.name} · ${state.dept} 맞춤`;
-      const top2 = getForYouBooks().slice(0, 2).map(b => `『${b.title}』`).join(', ');
-      document.getElementById('mini-rec-desc').innerHTML = `${sm.focus}<br><strong style="color:#6ee7b7;">바로 대출 추천:</strong> ${top2}`;
+      const majorTitles = majorList.map(b => `『${b.title}』`).join(', ');
+      document.getElementById('mini-rec-desc').innerHTML = `${sm.focus}<br><strong style="color:#6ee7b7;">${state.dept} 필독서:</strong> ${majorTitles}`;
     }
 
     // 열품타 스타일 타이머 (스톱워치 & 뽀모도로 — 상시 클릭 가능!)
@@ -1251,58 +1281,116 @@
     // =========================================================================
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function getForYouBooks() {
-      return [...BOOKS].sort((a, b) => {
-        const sA = (a.deptMatch.includes(state.dept) ? 4 : 0) + (a.season === state.season ? 3 : 0) + (a.available > 0 ? 3 : 0);
-        const sB = (b.deptMatch.includes(state.dept) ? 4 : 0) + (b.season === state.season ? 3 : 0) + (b.available > 0 ? 3 : 0);
-        return sB - sA;
-      }).slice(0, 12);
+    // [전공 100% 정밀 매칭] 해당 단과대 × 해당 분기 전공 필독서 + 연관 20대 교양 (타 전공 절대 혼입 금지!)
+    function getSeasonalDeptBooks(dept, season) {
+      const majorList = BOOKS.filter(b => b.zone === 'seasonal' && b.season === season && b.primaryDept === dept);
+      const pairedList = BOOKS.filter(b =>
+        b.zone !== 'seasonal' &&
+        b.season === season &&
+        (b.primaryDept === dept || (b.primaryDept === '공통교양' && b.deptMatch.includes(dept)))
+      );
+      return { majorList, pairedList };
+    }
+
+    // [서비스 2] 내 학과·계절 맞춤 추천 (타 단과대 전공서 완전 제외!)
+    function getForYouBooks(deptOverride) {
+      const targetDept = deptOverride || state.dept;
+      const majorCurrent = BOOKS.filter(b => b.primaryDept === targetDept && b.season === state.season);
+      const majorOther = BOOKS.filter(b => b.primaryDept === targetDept && b.season !== state.season)
+        .sort((a, b) => (b.available > 0 ? 1 : 0) - (a.available > 0 ? 1 : 0));
+      const generalPaired = BOOKS.filter(b => b.primaryDept === '공통교양' && b.deptMatch.includes(targetDept))
+        .sort((a, b) => {
+          const sA = (a.season === state.season ? 4 : 0) + (a.available > 0 ? 2 : 0);
+          const sB = (b.season === state.season ? 4 : 0) + (b.available > 0 ? 2 : 0);
+          return sB - sA;
+        })
+        .slice(0, 6);
+      return {
+        majorBooks: [...majorCurrent, ...majorOther],
+        generalBooks: generalPaired,
+        all: [...majorCurrent, ...majorOther, ...generalPaired]
+      };
     }
 
     function openShelfModal(zone) {
       state.activeShelfZone = zone;
+      state.viewDept = state.dept;
       document.getElementById('curation-modal').classList.add('open');
+      renderShelfOnlyView(zone);
+    }
+
+    function switchModalDept(dept, zone) {
+      state.viewDept = dept;
       renderShelfOnlyView(zone);
     }
 
     function renderShelfOnlyView(zone) {
       const sm = SEASON_META[state.season];
-      let title = '', desc = '', list = [], extraSeasonBar = '';
+      const targetDept = state.viewDept || state.dept;
+      let title = '', desc = '', extraControls = '', sectionsHtml = '';
 
       if (zone === 'hidden') {
-        list = BOOKS.filter(b => b.zone === 'hidden');
+        const list = BOOKS.filter(b => b.zone === 'hidden');
         title = `🟢 [행사 2] 기다리지 않고 바로 빌리는 ‘인기책 숨은 서가’ (${list.length}권 전시)`;
         desc = `전국 20대 인기대출 TOP 300 중 부산대학교 도서관 서가에 <strong>전량 대기 중인 실측 141권</strong> 가운데 핵심 ${list.length}권을 엄선했습니다. 대기 0명으로 오늘 바로 대출하세요!`;
+        sectionsHtml = `<div class="book-grid">${list.map(b => renderBookCardHtml(b)).join('')}</div>`;
       } else if (zone === 'seasonal') {
-        list = BOOKS.filter(b => b.zone === 'seasonal' && b.season === state.season);
-        title = `${sm.name} [행사 1] 계절·분기별 20대×전공 온라인 전시 (${list.length}권)`;
-        desc = `<strong>현재 선택 분기:</strong> ${sm.focus}. 아래 분기 버튼을 눌러 계절마다 서가 책이 어떻게 바뀌는지 바로 확인해 보세요!`;
-        extraSeasonBar = `
-          <div class="chip-row">
+        const { majorList, pairedList } = getSeasonalDeptBooks(targetDept, state.season);
+        const totalCnt = majorList.length + pairedList.length;
+        title = `${sm.name} · ${targetDept} [행사 1] 분기×전공 전시 (${totalCnt}권)`;
+        desc = `<strong>${targetDept}</strong> 학생을 위한 <strong>${sm.name}</strong> 전용 서가입니다. 타 단과대 전공서는 엄격히 분리하고, <strong>우리 단과대 해당 분기 전공 필독서</strong>와 <strong>계절별 20대 인기 교양서</strong>만 매칭해 전시합니다.`;
+        extraControls = `
+          <div class="chip-row" style="margin-bottom:8px;">
+            <span style="font-size:11.5px; color:#93c5fd; font-weight:700; margin-right:4px;">📅 분기 선택:</span>
             ${Object.entries(SEASON_META).map(([k, v]) => `
               <button class="chip-btn ${state.season===k?'active':''}" onclick="document.getElementById('season-select').value='${k}'; changeSeasonMode('${k}'); renderShelfOnlyView('seasonal');">${v.name}</button>
             `).join('')}
           </div>
+          <div class="chip-row">
+            <span style="font-size:11.5px; color:#6ee7b7; font-weight:700; margin-right:4px;">🎓 단과대 전환:</span>
+            ${ALL_DEPTS.map(d => `
+              <button class="chip-btn ${targetDept===d?'active':''}" style="${targetDept===d?'background:#005bac;border-color:#38bdf8;':''}" onclick="switchModalDept('${d}', 'seasonal')">${d}${d===state.dept?' (내 전공)':''}</button>
+            `).join('')}
+          </div>
+        `;
+        sectionsHtml = `
+          <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [${targetDept}] ${sm.name} 핵심 전공 필독서 (${majorList.length}권 · 타 전공 미혼입)</div>
+          <div class="book-grid" style="margin-bottom:18px;">${majorList.map(b => renderBookCardHtml(b)).join('')}</div>
+          <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">✨ ${sm.name} ${targetDept} 연관 20대 인기 교양 · 추천서 (${pairedList.length}권)</div>
+          <div class="book-grid">${pairedList.length ? pairedList.map(b => renderBookCardHtml(b)).join('') : '<div style="color:#94a3b8; font-size:12.5px;">해당 분기 연관 교양서를 준비 중입니다.</div>'}</div>
         `;
       } else if (zone === 'fasttrack') {
-        list = BOOKS.filter(b => b.zone === 'fasttrack' || b.altEditionMsg);
+        const list = BOOKS.filter(b => b.zone === 'fasttrack' || b.altEditionMsg);
         title = `🟡 [서비스 1] 인기책 자동 추가구매(8종·27.2만 원) & 바로대출 안내 (${list.length}권)`;
         desc = `<strong>1단계(0원):</strong> 같은 책의 다른 판본·타 분관 바로대출 우선 안내 · <strong>2단계(엄격기준):</strong> 대출가능 0권 ∧ 예약≥5명 ∧ 권당대기≥1.0명 충족 실측 <strong>8종 16권(총 272,000원)</strong> 전용 서가입니다.`;
+        sectionsHtml = `<div class="book-grid">${list.map(b => renderBookCardHtml(b)).join('')}</div>`;
       } else {
-        list = getForYouBooks();
-        title = `🎯 [서비스 2] ${state.nickname}님(${state.dept}) · ${sm.name} 맞춤 추천 (${list.length}권)`;
-        desc = `로그인하신 소속 단과대(<strong>${state.dept}</strong>)와 <strong>${sm.name}</strong> 데이터에 맞춰 <strong>‘지금 바로 빌릴 수 있는 책’</strong>을 우선 정렬한 개인 맞춤 큐레이션입니다.`;
+        const { majorBooks, generalBooks } = getForYouBooks(targetDept);
+        title = `🎯 [서비스 2] ${targetDept} · ${sm.name} 맞춤 추천 (${majorBooks.length + generalBooks.length}권)`;
+        desc = `<strong>${targetDept}</strong> 전용 실측 전공서(${majorBooks.length}권)를 현재 분기(<strong>${sm.name}</strong>) 우선으로 배치하고, <strong>${targetDept} 학생과 매칭된 20대 교양·숨은 인기책</strong>(${generalBooks.length}권)을 함께 제안합니다. (타 단과대 전공서 0건)`;
+        extraControls = `
+          <div class="chip-row">
+            <span style="font-size:11.5px; color:#6ee7b7; font-weight:700; margin-right:4px;">🎓 단과대별 추천 비교:</span>
+            ${ALL_DEPTS.map(d => `
+              <button class="chip-btn ${targetDept===d?'active':''}" style="${targetDept===d?'background:#005bac;border-color:#38bdf8;':''}" onclick="switchModalDept('${d}', 'foryou')">${d}${d===state.dept?' (내 전공)':''}</button>
+            `).join('')}
+          </div>
+        `;
+        sectionsHtml = `
+          <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [${targetDept}] 전공 필독서 (${sm.name} 최상단 배치 · ${majorBooks.length}권)</div>
+          <div class="book-grid" style="margin-bottom:18px;">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+          <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">✨ [${targetDept}] 학생 추천 20대 교양 · 바로 빌리는 숨은 서가 (${generalBooks.length}권)</div>
+          <div class="book-grid">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+        `;
       }
 
       document.getElementById('curation-modal-title').textContent = title;
       document.getElementById('curation-modal-body').innerHTML = `
-        ${extraSeasonBar}
+        ${extraControls}
         <div style="background:rgba(0,91,172,0.18); border:1px solid rgba(56,189,248,0.3); border-radius:11px; padding:11px 14px; font-size:12.5px; color:#e0f2fe; margin-bottom:14px; line-height:1.55;">
           ${desc}
         </div>
-        <div class="book-grid">
-          ${list.map(b => renderBookCardHtml(b)).join('')}
-        </div>
+        ${sectionsHtml}
       `;
     }
 
@@ -1409,7 +1497,7 @@
     function reserveBook(bookId) {
       const b = BOOKS.find(x => x.id === bookId); if (!b) return;
       if (state.pendingReservations.some(r => r.bookId === bookId && !r.checkedOut)) {
-        showToast(`ℹ️ 『${b.title}』은 이미 예약 대기 중입니다. [50권 통합검색]에서 실물 대출 완료를 시연해 보세요!`);
+        showToast(`ℹ️ 『${b.title}』은 이미 예약 대기 중입니다. [62권 통합검색]에서 실물 대출 완료를 시연해 보세요!`);
         return;
       }
       state.pendingReservations.push({ bookId: b.id, title: b.title, branch: b.branch, deadline: '7일 이내 실물 대출 필요', checkedOut: false });
@@ -1463,11 +1551,11 @@
           else if (String(b.kdc_num) !== state.searchKdc) return false;
         }
         if (!q) return true;
-        const hay = `${b.title} ${b.author} ${b.publisher} ${b.kdc} ${b.branch} ${b.intro} ${b.tag}`.toLowerCase();
+        const hay = `${b.title} ${b.author} ${b.publisher} ${b.kdc} ${b.branch} ${b.primaryDept || ''} ${(b.deptMatch || []).join(' ')} ${b.intro} ${b.tag}`.toLowerCase();
         return hay.includes(q);
       });
 
-      document.getElementById('search-count-info').textContent = `검색 결과: 총 ${matched.length}권 / 전체 50권 실측 카탈로그`;
+      document.getElementById('search-count-info').textContent = `검색 결과: 총 ${matched.length}권 / 전체 ${BOOKS.length}권 실측 카탈로그`;
       document.getElementById('lib-search-results').innerHTML = matched.length
         ? matched.map(b => `
             <div class="book-card" onclick="closeModal('search-modal'); openBookReader('${b.id}');">
