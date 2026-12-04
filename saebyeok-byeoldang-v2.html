@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온라인 새벽별당 3D v2 | 부산대학교 도서관 맞춤형 북큐레이션 &amp; 열품타 스터디</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="books_50_data.js"></script>
+  <style>
+    :root {
+      --pnu-navy: #002b5c;
+      --pnu-blue: #005bac;
+      --pnu-sky: #38bdf8;
+      --pnu-green: #00843d;
+      --pnu-emerald: #10b981;
+      --warm-lamp: #fde68a;
+      --glass-bg: rgba(9, 17, 32, 0.78);
+      --glass-border: rgba(148, 163, 184, 0.25);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #040914; color: var(--text-main); user-select: none;
+    }
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+
+    /* ==========================================
+       1. 부산대학교 SSO 로그인 + 닉네임 설정 화면
+       ========================================== */
+    #login-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 35%, rgba(0, 43, 92, 0.56) 0%, rgba(4, 9, 20, 0.9) 75%);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #login-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .login-card {
+      width: 440px; max-width: 92vw;
+      background: rgba(10, 20, 38, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 22px; padding: 30px 30px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); text-align: center;
+    }
+    .login-crest {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0, 91, 172, 0.25); border: 1px solid rgba(56, 189, 248, 0.38);
+      padding: 5px 14px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 700; color: #7dd3fc; margin-bottom: 12px;
+    }
+    .login-title { font-size: 24px; font-weight: 800; color: #ffffff; margin-bottom: 5px; letter-spacing: -0.5px; }
+    .login-sub { font-size: 12.5px; color: var(--text-sub); line-height: 1.5; margin-bottom: 18px; }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { text-align: left; margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 600; color: #93c5fd; margin-bottom: 4px; }
+    .form-input, .form-select {
+      width: 100%; padding: 10px 12px;
+      background: rgba(15, 28, 52, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px; color: #ffffff; font-size: 13px; outline: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--pnu-emerald); }
+
+    .btn-login {
+      width: 100%; padding: 12px; margin-top: 6px;
+      background: linear-gradient(135deg, var(--pnu-blue) 0%, var(--pnu-green) 100%);
+      border: none; border-radius: 11px; color: #ffffff;
+      font-size: 14.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 132, 61, 0.3);
+    }
+    .btn-login:hover { filter: brightness(1.1); }
+    .btn-demo {
+      width: 100%; padding: 8px; margin-top: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px; color: #a7f3d0; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .btn-demo:hover { background: rgba(16, 185, 129, 0.18); }
+    .login-notice { margin-top: 12px; font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+
+    /* ==========================================
+       2. 미니멀 HUD (상단 · 맞춤형 요약 · 타이머 · 하단)
+       ========================================== */
+    .hud-layer {
+      position: fixed; inset: 0; z-index: 20; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 16px 20px; opacity: 0; transition: opacity 0.7s ease;
+    }
+    .hud-layer.visible { opacity: 1; }
+    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+    .glass-pill {
+      pointer-events: auto; background: var(--glass-bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border); border-radius: 99px;
+      padding: 7px 15px; display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12.5px; color: var(--text-main); box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: pulseDot 2s infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .hud-top-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .season-select {
+      pointer-events: auto; background: var(--glass-bg); backdrop-filter: blur(12px);
+      border: 1px solid rgba(52, 211, 153, 0.48); border-radius: 99px;
+      padding: 8px 14px; color: #a7f3d0; font-size: 12.5px; font-weight: 700; cursor: pointer; outline: none;
+    }
+    .season-select option { background: #0a1426; color: #f1f5f9; }
+
+    .hud-btn-sm {
+      pointer-events: auto; background: var(--glass-bg); backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border); border-radius: 99px;
+      padding: 8px 13px; color: var(--text-main); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .hud-btn-sm:hover { background: rgba(0, 91, 172, 0.55); border-color: var(--pnu-sky); }
+    .hud-btn-sm.active { background: rgba(0, 132, 61, 0.6); border-color: #34d399; color: #fff; }
+
+    /* 좌상단 맞춤형 요약 배너 */
+    #personal-mini-card {
+      pointer-events: auto; position: fixed; top: 72px; left: 20px; z-index: 25;
+      width: 325px; background: rgba(8, 17, 34, 0.84); backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.34); border-radius: 14px; padding: 12px 14px;
+      display: none; flex-direction: column; gap: 6px; box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    #personal-mini-card.show { display: flex; }
+
+    /* 우상단 열품타 스타일 공부 타이머 (pointer-events: auto 명시로 클릭 100% 보장!) */
+    #study-timer-widget {
+      pointer-events: auto; position: fixed; top: 72px; right: 20px; z-index: 45;
+      width: 280px; background: rgba(8, 17, 34, 0.92); backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(253, 230, 138, 0.45); border-radius: 16px; padding: 16px;
+      display: none; flex-direction: column; gap: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    }
+    #study-timer-widget.show { display: flex; }
+    .timer-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .timer-mode-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      color: #cbd5e1; padding: 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .timer-mode-btn.active { background: #005bac; color: #fff; border-color: #38bdf8; }
+    .timer-clock {
+      font-size: 34px; font-weight: 800; text-align: center;
+      font-variant-numeric: tabular-nums; color: var(--warm-lamp); letter-spacing: 1.2px;
+      padding: 4px 0;
+    }
+    .timer-today-bar {
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #a7f3d0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    #toast-msg {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      z-index: 95; background: rgba(0, 132, 61, 0.95); border: 1px solid #6ee7b7;
+      color: #fff; padding: 10px 20px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.3s;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hud-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .center-guide {
+      background: rgba(6, 13, 26, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 99px;
+      padding: 6px 16px; font-size: 12px; color: #cbd5e1;
+    }
+    .dock-bar {
+      pointer-events: auto; background: rgba(9, 17, 32, 0.84); backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 20px;
+      padding: 8px 12px; display: flex; align-items: center; gap: 7px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.48); flex-wrap: wrap; justify-content: center;
+    }
+    .dock-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-main); padding: 9px 13px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dock-btn:hover { background: rgba(0, 91, 172, 0.5); border-color: var(--pnu-sky); transform: translateY(-2px); }
+    .dock-btn.primary {
+      background: linear-gradient(135deg, rgba(0, 91, 172, 0.82), rgba(0, 132, 61, 0.84));
+      border-color: #34d399; font-weight: 700;
+    }
+
+    /* 3D 공간 라벨 */
+    #world-labels { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
+    .world-tag {
+      position: absolute; transform: translate(-50%, -100%);
+      background: rgba(7, 15, 30, 0.82); border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+      color: #e2e8f0; white-space: nowrap; backdrop-filter: blur(4px);
+    }
+    .world-tag.zone { background: rgba(0, 43, 92, 0.88); border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; font-weight: 700; padding: 5px 12px; }
+    .world-tag.green { background: rgba(0, 132, 61, 0.88); border-color: rgba(110, 231, 183, 0.65); color: #d1fae5; font-weight: 700; padding: 5px 12px; }
+    .world-tag.amber { background: rgba(120, 53, 15, 0.9); border-color: rgba(251, 191, 36, 0.68); color: #fef3c7; font-weight: 700; padding: 5px 12px; }
+    .world-tag.me { background: rgba(0, 132, 61, 0.92); border-color: #fde68a; color: #ffffff; font-weight: 800; }
+    .world-tag.emote { background: rgba(253, 230, 138, 0.96); color: #0f172a; border-color: #f59e0b; font-weight: 800; animation: floatUp 2.2s ease forwards; }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -80%); }
+      15% { opacity: 1; transform: translate(-50%, -120%); }
+      85% { opacity: 1; transform: translate(-50%, -150%); }
+      100% { opacity: 0; transform: translate(-50%, -180%); }
+    }
+
+    /* ==========================================
+       3. 모달 & 고화질 실제 책 표지 큐레이션 UI
+       ========================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(3, 8, 18, 0.78);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 940px; max-width: 96vw; max-height: 88vh;
+      background: #0c172b; border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.68);
+    }
+    .modal-header {
+      padding: 16px 24px;
+      background: linear-gradient(90deg, rgba(0, 43, 92, 0.92), rgba(0, 132, 61, 0.52));
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h2 { font-size: 17.5px; font-weight: 800; color: #ffffff; }
+    .btn-close {
+      background: rgba(255,255,255,0.14); border: none; color: #ffffff;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
+    }
+    .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+
+    .chip-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+    .chip-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text-sub); padding: 6px 12px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .chip-btn.active { background: var(--pnu-green); color: #fff; border-color: #34d399; }
+
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px; }
+    .book-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px; padding: 13px; cursor: pointer; transition: all 0.2s;
+      display: flex; gap: 13px; align-items: flex-start;
+    }
+    .book-card:hover { border-color: #34d399; background: rgba(16, 185, 129, 0.09); transform: translateY(-2px); }
+
+    /* 실제 도서 표지 사진 (교보 CDN -> 부산대 libbook CDN -> 폴백) */
+    .book-cover-wrap {
+      width: 78px; height: 114px; flex-shrink: 0; border-radius: 7px; overflow: hidden;
+      position: relative; box-shadow: 0 6px 14px rgba(0,0,0,0.48);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 8px 6px;
+      background: linear-gradient(155deg, #003876, #0f172a);
+    }
+    .book-cover-wrap.lg { width: 124px; height: 180px; padding: 12px 9px; }
+    .book-cover-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2;
+      background: #0f172a;
+    }
+    .cover-fallback-title { font-size: 10.5px; font-weight: 800; color: #fff; line-height: 1.3; z-index: 1; word-break: keep-all; }
+    .cover-fallback-author { font-size: 9px; color: rgba(255,255,255,0.8); z-index: 1; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 700; }
+    .badge.green { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.42); }
+    .badge.blue { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.42); }
+    .badge.amber { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245,158,11,0.42); }
+
+    .alt-edition-banner {
+      background: linear-gradient(90deg, rgba(0, 132, 61, 0.3), rgba(0, 91, 172, 0.3));
+      border: 1.5px solid #34d399; border-radius: 12px; padding: 12px 15px;
+      margin: 12px 0; font-size: 13px; color: #ecfdf5; line-height: 1.55;
+    }
+
+    .reader-spread {
+      background: #fdf8ee; color: #1e293b; border-radius: 12px; padding: 20px 24px;
+      margin: 14px 0; box-shadow: inset 0 0 24px rgba(139, 92, 42, 0.14);
+      border-left: 8px solid #8b5a2b; min-height: 148px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .reader-text { font-size: 13.5px; line-height: 1.75; color: #1e293b; white-space: pre-line; }
+    .reader-nav {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
+      padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #64748b;
+    }
+    .btn-page {
+      background: #002b5c; color: #fff; border: none; padding: 6px 12px;
+      border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-page:hover { background: #00843d; }
+
+    .review-item {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px; padding: 10px 13px; margin-bottom: 8px; font-size: 13px;
+    }
+    .reward-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(52,211,153,0.28);
+      border-radius: 12px; padding: 13px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div id="world-labels"></div>
+  <div id="toast-msg"></div>
+
+  <!-- ==========================================
+       1. 부산대학교 SSO 로그인 + 닉네임 설정 화면
+       ========================================== -->
+  <div id="login-overlay">
+    <div class="login-card">
+      <div class="login-crest">🌌 PUSAN NATIONAL UNIVERSITY LIBRARY · v2.0</div>
+      <h1 class="login-title">온라인 새벽별당 3D</h1>
+      <p class="login-sub">
+        실측 50권 맞춤형 북큐레이션 · 계절별 자동 전환 서가 · 열품타 공부시간 랭킹
+      </p>
+
+      <form id="pnu-login-form" onsubmit="handleLogin(event)">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="student-id">부산대 학번 / 교번</label>
+            <input id="student-id" class="form-input" type="text" placeholder="예: 202312345" required />
+          </div>
+          <div class="form-group">
+            <label for="student-pw">통합 비밀번호</label>
+            <input id="student-pw" class="form-input" type="password" placeholder="비밀번호" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="student-nick">새벽별당 닉네임 (아바타 · 서평 · 명예의 전당 표시)</label>
+          <div style="display:flex; gap:6px;">
+            <input id="student-nick" class="form-input" type="text" placeholder="예: 별빛읽는 효원인" required />
+            <button type="button" class="btn-page" style="white-space:nowrap;" onclick="pickRandomNick()">🎲 추천</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="student-dept">소속 단과대학 (서비스 2: 맞춤형 북큐레이션 연동)</label>
+          <select id="student-dept" class="form-select">
+            <option value="공과대학">공과대학 (IT·공학 필독서 × 20대 인기책)</option>
+            <option value="사회과학대학">사회과학대학 (경제·법학·사회 × 20대 인기책)</option>
+            <option value="인문대학">인문대학 (문학·철학 × 바로 빌리는 숨은 서가)</option>
+            <option value="의생명과학대학">의생명과학대학 (의학 전공 × 휴식 SF·문학)</option>
+            <option value="자연과학대학">자연과학대학 (자연과학 스테디셀러 × 교양)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-login">새벽별당 입장하기 (SSO 로그인)</button>
+      </form>
+
+      <button class="btn-demo" onclick="fillDemoLogin()">✨ 체험 계정 자동 입력 (202312345 · 별빛읽는 효원인)</button>
+      <p class="login-notice">
+        ※ 시연용 프로토타입 v2이며 학번·비밀번호는 외부로 전송되지 않습니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       2. 미니멀 HUD & 상시 열품타 공부 타이머
+       ========================================== -->
+  <div class="hud-layer" id="hud-layer">
+    <div class="hud-top">
+      <div class="glass-pill">
+        <span class="status-dot"></span>
+        <strong>온라인 새벽별당 3D</strong>
+        <span style="color:#64748b;">|</span>
+        <span id="user-badge" style="color:#bae6fd;">👤 대기</span>
+        <span style="color:#64748b;">|</span>
+        <span style="color:#6ee7b7; font-weight:800;">★ <span id="user-points">180</span> P</span>
+        <span style="color:#64748b;">|</span>
+        <span style="color:#fde68a; font-weight:700;">🔥 공부 <span id="hud-study-time">00:00:00</span></span>
+        <span id="pending-pts-badge" style="display:none; color:#fbbf24; font-size:11px; font-weight:700;"></span>
+      </div>
+
+      <div class="hud-top-right">
+        <!-- 계절·분기 선택 (선택 즉시 3D 서가 색감·조명·전시 도서가 바뀜!) -->
+        <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
+          <option value="spring">🌸 봄 (1분기·개강) — 데이터·자격증·어학 전시</option>
+          <option value="summer">☀️ 여름 (2분기·방학) — 20대 문학 피크 전시</option>
+          <option value="autumn">🍁 가을 (3분기·개강) — 전공·공채·사회 심화</option>
+          <option value="winter" selected>❄️ 겨울 (4분기·방학) — 전문시험·전공 심화</option>
+        </select>
+        <button id="btn-timer-top" class="hud-btn-sm" onclick="toggleStudyTimerWidget()">⏱️ 공부 타이머</button>
+        <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 백색소음 OFF</button>
+        <button class="hud-btn-sm" onclick="resetCamera()">🎥 시점 초기화</button>
+      </div>
+    </div>
+
+    <!-- 좌상단 맞춤형 큐레이션 안내 -->
+    <div id="personal-mini-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11.5px; font-weight:800; color:#7dd3fc;" id="mini-season-title">❄️ 겨울(4분기) 내 학과 맞춤</span>
+        <button onclick="openShelfModal('foryou')" class="btn-page" style="padding:3px 9px; font-size:11px; background:#00843d;">추천 보기</button>
+      </div>
+      <div id="mini-rec-desc" style="font-size:12px; color:#cbd5e1; line-height:1.45;"></div>
+    </div>
+
+    <!-- 우상단 열품타(YPT) 스타일 상시 공부 타이머 위젯 (pointer-events: auto 완비!) -->
+    <div id="study-timer-widget">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13px; font-weight:800; color:#fde68a;">🔥 새벽별당 열품타 타이머</span>
+        <button onclick="toggleStudyTimerWidget(false)" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:15px;">✕</button>
+      </div>
+
+      <div class="timer-mode-row">
+        <button id="mode-stopwatch" class="timer-mode-btn active" onclick="setTimerMode('stopwatch')">⏱️ 스톱워치 (열품타)</button>
+        <button id="mode-pomodoro" class="timer-mode-btn" onclick="setTimerMode('pomodoro')">🍅 뽀모도로 (25분)</button>
+      </div>
+
+      <select id="study-subject" class="form-select" style="padding:7px 10px; font-size:12px;">
+        <option value="전공 공부">📘 전공 공부</option>
+        <option value="시험·자격증">📝 시험 · 자격증 준비</option>
+        <option value="독서·서평">📖 독서 · 북큐레이션 탐독</option>
+        <option value="과제·프로젝트">💻 과제 · 데이터 프로젝트</option>
+      </select>
+
+      <div class="timer-clock" id="timer-display">00:00:00</div>
+
+      <div class="timer-today-bar">
+        <span>오늘 누적 공부시간</span>
+        <strong id="today-study-total" style="font-variant-numeric:tabular-nums;">00:00:00</strong>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button id="btn-timer-start" class="btn-login" style="margin:0; padding:9px; font-size:12.5px;" onclick="startOrPauseTimer()">▶ 공부 시작</button>
+        <button class="btn-page" style="padding:9px; background:#334155;" onclick="saveStudySession()">💾 기록 저장</button>
+      </div>
+      <button class="btn-demo" style="margin:0; padding:7px; font-size:11.5px;" onclick="demoAddStudyMinutes(30)">⚡ 시연: +30분 공부 기록 반영 (+15P &amp; 랭킹 상승)</button>
+    </div>
+
+    <!-- 하단 도크 -->
+    <div class="hud-bottom">
+      <div class="center-guide">
+        💡 <strong>각 3D 서가 클릭</strong> 시 <strong>해당 서가 전용 북큐레이션만</strong> 열립니다 · <strong>빈 의자 클릭</strong>으로 상시 앉아서 공부 가능!
+      </div>
+      <div class="dock-bar">
+        <button class="dock-btn primary" onclick="openShelfModal('foryou')">🎯 내 학과 맞춤</button>
+        <button class="dock-btn" onclick="openShelfModal('seasonal')">📅 현재 분기 전시</button>
+        <button class="dock-btn" onclick="openShelfModal('hidden')">🟢 숨은 서가 (18권)</button>
+        <button class="dock-btn" onclick="openShelfModal('fasttrack')">🟡 자동추가구매 (8종)</button>
+        <button class="dock-btn" id="btn-sit-toggle" onclick="toggleSitNearestSeat()">🪑 의자에 앉기</button>
+        <button class="dock-btn" onclick="sendQuietGreeting()">✨ 고요한 인사</button>
+        <button class="dock-btn" onclick="openSearchModal()">🔍 50권 통합검색</button>
+        <button class="dock-btn" onclick="openHallOfFameModal('study')">🏆 명예의 전당</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       3. 모달 A: 선택한 서가 전용 북큐레이션 모달 (해당 서가만!)
+       ========================================== -->
+  <div class="modal-backdrop" id="curation-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="curation-modal-title">📚 서가 북큐레이션</h2>
+        <button class="btn-close" onclick="closeModal('curation-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="curation-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       4. 모달 B: 50권 전체 통합검색 + 내 예약/실물대출 확인
+       ========================================== -->
+  <div class="modal-backdrop" id="search-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🔍 부산대 도서관 50권 전체 통합검색 &amp; 내 예약·실물대출 현황</h2>
+        <button class="btn-close" onclick="closeModal('search-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:rgba(0,91,172,0.2); border:1px solid rgba(56,189,248,0.34); border-radius:12px; padding:13px 15px; margin-bottom:15px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+            <span style="font-size:13px; font-weight:800; color:#7dd3fc;">📋 내 대출 · 예약 현황</span>
+            <span style="font-size:11.5px; color:#fde68a;">※ 예약 후 7일 이내 도서관 실물 대출 완료 시 +30P 확정 지급</span>
+          </div>
+          <div id="my-loan-status-list" style="font-size:12.5px; color:#e2e8f0; line-height:1.75;"></div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center; flex-wrap:wrap;">
+          <input id="lib-search-input" class="form-input" style="flex:1; min-width:220px;" type="text" placeholder="50권 전체 검색 (서명, 저자, 출판사, 분관, KDC 키워드 — 예: 한강, ADsP, 형법, 투자, 의생명)" oninput="renderSearchResults()" />
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:#a7f3d0; cursor:pointer; white-space:nowrap;">
+            <input id="chk-avail-only" type="checkbox" onchange="renderSearchResults()" /> 바로 대출 가능만
+          </label>
+        </div>
+
+        <div class="chip-row" id="search-kdc-chips">
+          <button class="chip-btn active" onclick="setSearchKdc('all', this)">전체 (50권)</button>
+          <button class="chip-btn" onclick="setSearchKdc('8', this)">800 문학</button>
+          <button class="chip-btn" onclick="setSearchKdc('3', this)">300 사회·경제·법</button>
+          <button class="chip-btn" onclick="setSearchKdc('0', this)">000 IT·데이터</button>
+          <button class="chip-btn" onclick="setSearchKdc('1', this)">100 철학·심리</button>
+          <button class="chip-btn" onclick="setSearchKdc('45', this)">400·500 자연·기술</button>
+          <button class="chip-btn" onclick="setSearchKdc('other', this)">기타 (언어·종교)</button>
+        </div>
+
+        <div id="search-count-info" style="font-size:12px; color:#94a3b8; margin-bottom:10px;"></div>
+        <div id="lib-search-results" class="book-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       5. 모달 C: 명예의 전당 (열품타 공부시간 랭킹 + 포인트 랭킹 + 보상 교환소)
+       ========================================== -->
+  <div class="modal-backdrop" id="hof-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🏆 새벽별당 명예의 전당 (열품타 공부시간 · 포인트 랭킹 &amp; 보상)</h2>
+        <button class="btn-close" onclick="closeModal('hof-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="hof-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 실측 50권 카탈로그 로드 & 상태 관리
+    // =========================================================================
+    const BOOKS = (window.REAL_BOOKS_50 || []).map(b => ({
+      ...b,
+      reviews: b.reviews || [{ user: `${b.branch.split(' ')[0]} 이용자`, rating: 5, text: '새벽별당 큐레이션 서가에서 발견하고 유익하게 읽었습니다.' }]
+    }));
+
+    const SEASON_META = {
+      spring: { name: '🌸 봄 (1분기·개강)', colorHex: 0xf472b6, starHex: 0xfce7f3, focus: '새 학기 전공 적응 · ADsP 데이터·토익 어학·문헌정보 인기서 (6권)' },
+      summer: { name: '☀️ 여름 (2분기·방학)', colorHex: 0x34d399, starHex: 0xd1fae5, focus: '7월 문학 연중 최고 피크(30,816건)! 여름방학 정주행 소설·고전 (6권)' },
+      autumn: { name: '🍁 가을 (3분기·개강)', colorHex: 0xf59e0b, starHex: 0xfef3c7, focus: '가을 학기 전공 심화 & 공채(NCS·투자자산운용사·사회조사분석사) (6권)' },
+      winter: { name: '❄️ 겨울 (4분기·방학)', colorHex: 0x38bdf8, starHex: 0xe0f2fe, focus: '1월 연중 최고 피크(36,888건)! 겨울방학 고시·전문자격·전공 심화 (6권)' }
+    };
+
+    const RANDOM_NICKS = ['별빛읽는 효원인', '새벽별당 지킴이', '금정산 올빼미', '책장넘기는 달빛', '밤샘하는 독서가', '조용한 북극성'];
+
+    // 열품타 스타일 NPC 공부시간 데이터 (초 단위)
+    const NPC_LIST = [
+      { nick: '밤새는 금정산', dept: '공과대학', points: 840, studySec: 4 * 3600 + 25 * 60, subject: '전공 공부', color: 0x0ea5e9 },
+      { nick: '고요한 새벽별', dept: '인문대학', points: 715, studySec: 3 * 3600 + 40 * 60, subject: '독서·서평', color: 0x10b981 },
+      { nick: '책넘기는 이끼', dept: '사회과학대학', points: 620, studySec: 2 * 3600 + 55 * 60, subject: '시험·자격증', color: 0x6366f1 },
+      { nick: '잔잔한 효원',   dept: '의생명과학대학', points: 490, studySec: 1 * 3600 + 50 * 60, subject: '전공 공부', color: 0x14b8a6 }
+    ];
+
+    const state = {
+      loggedIn: false,
+      studentId: '202312345',
+      nickname: '별빛읽는 효원인',
+      dept: '공과대학',
+      points: 180,
+      loans: [{ title: '엔트로피', due: '2026-12-18', branch: '중앙도서관' }],
+      pendingReservations: [],
+      season: 'winter',
+      isSitting: false,
+      seatedDeskIndex: -1,
+      soundOn: false,
+      activeShelfZone: 'foryou',
+      currentBook: null,
+      currentPreviewPage: 0,
+      searchKdc: 'all',
+      // 열품타 스타일 타이머 상태
+      timerMode: 'stopwatch', // 'stopwatch' | 'pomodoro'
+      timerRunning: false,
+      sessionSeconds: 0,
+      pomoRemain: 25 * 60,
+      todayStudySeconds: 45 * 60, // 기본 45분 공부 기록(체험용)
+      studyLogs: [{ subject: '전공 공부', mins: 45, time: '오전 세션' }],
+      timerInterval: null
+    };
+
+    function fmtHMS(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 2. Web Audio API 합성 사운드 (백색소음 + 책장 넘김 ASMR + 차임)
+    // =========================================================================
+    let audioCtx = null, ambientGain = null, ambientSource = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function toggleAmbientSound() {
+      initAudio();
+      const btn = document.getElementById('btn-sound');
+      if (!state.soundOn) {
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 3, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < data.length; i++) {
+          const w = Math.random() * 2 - 1;
+          data[i] = (last + 0.025 * w) / 1.025; last = data[i]; data[i] *= 2.2;
+        }
+        ambientSource = audioCtx.createBufferSource(); ambientSource.buffer = buf; ambientSource.loop = true;
+        const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 440;
+        ambientGain = audioCtx.createGain();
+        ambientGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        ambientGain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 1.0);
+        ambientSource.connect(flt); flt.connect(ambientGain); ambientGain.connect(audioCtx.destination);
+        ambientSource.start();
+        state.soundOn = true; btn.classList.add('active'); btn.textContent = '🔊 백색소음 ON';
+        showToast('🌧️ 새벽별당 심야 백색소음이 켜졌습니다.');
+      } else {
+        if (ambientGain) {
+          ambientGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+          setTimeout(() => { if (ambientSource) ambientSource.stop(); }, 480);
+        }
+        state.soundOn = false; btn.classList.remove('active'); btn.textContent = '🔇 백색소음 OFF';
+      }
+    }
+    function playPageTurnSound() {
+      try {
+        initAudio();
+        const dur = 0.22, buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) { const t = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.sin(t * Math.PI) * Math.pow(1 - t, 0.7) * 0.45; }
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, audioCtx.currentTime); bp.frequency.exponentialRampToValueAtTime(3200, audioCtx.currentTime + dur); bp.Q.value = 1.4;
+        const g = audioCtx.createGain(); g.gain.value = 0.35;
+        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination); src.start();
+      } catch (e) {}
+    }
+    function playChimeSound() {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+        g.gain.setValueAtTime(0.09, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.65);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.68);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. Three.js 3D 새벽별당 (분기별 서가 비주얼 동적 전환 + 상시 착석 + 열품타 뱃지)
+    // =========================================================================
+    let scene, camera, renderer, clock;
+    let player, playerTarget = null, playerSpeed = 5.4, playerLabelEl = null;
+    let floorMesh, clickRing, starPoints, fireflyPoints;
+    let seasonalShelfLight = null, seasonalHeroMats = [], seasonalShelfLabelEl = null;
+    const clickableObjects = [], studyDesks = [], npcAvatars = [], worldLabels = [], deskLampLights = [];
+
+    let camYaw = 0.0, camPitch = 0.52, camDist = 16.5;
+    let isDragging = false, prevMouse = { x: 0, y: 0 }, dragMoved = 0;
+    const keys = {};
+
+    function init3DScene() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050c1a);
+      scene.fog = new THREE.FogExp2(0x050c1a, 0.017);
+
+      camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 180);
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      container.appendChild(renderer.domElement);
+      clock = new THREE.Clock();
+
+      scene.add(new THREE.HemisphereLight(0x60a5fa, 0x3b2a1a, 0.6));
+      const moonLight = new THREE.DirectionalLight(0x93c5fd, 0.65);
+      moonLight.position.set(-14, 24, -12); moonLight.castShadow = true;
+      scene.add(moonLight);
+
+      createNightSky();
+      createArchitecture();
+      createBookshelves();
+      createStudyDesksAndNPCs();
+      createDeskAndHallBoard();
+
+      player = createAvatar(0x005bac, 0x10b981, true);
+      player.position.set(0, 0, 6.2);
+      scene.add(player);
+      playerLabelEl = registerWorldLabel(player.position, '👤 나', 'me', true);
+
+      clickRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.28, 0.42, 32),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+      );
+      clickRing.rotation.x = -Math.PI / 2; clickRing.position.y = 0.04;
+      scene.add(clickRing);
+
+      bind3DEvents();
+      animate();
+    }
+
+    function createNightSky() {
+      const starGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(900 * 3);
+      for (let i = 0; i < 900; i++) {
+        const r = 38 + Math.random() * 45, th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.48;
+        pos[i*3] = r * Math.sin(ph) * Math.cos(th);
+        pos[i*3+1] = 10 + r * Math.cos(ph);
+        pos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.42, transparent: true, opacity: 0.88 }));
+      scene.add(starPoints);
+
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+      moon.position.set(-18, 28, -28); scene.add(moon);
+
+      const ffGeo = new THREE.BufferGeometry();
+      const ffPos = new Float32Array(75 * 3);
+      for (let i = 0; i < 75; i++) {
+        ffPos[i*3] = (Math.random() - 0.5) * 24;
+        ffPos[i*3+1] = 1.2 + Math.random() * 7.5;
+        ffPos[i*3+2] = (Math.random() - 0.5) * 18;
+      }
+      ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+      fireflyPoints = new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.17, transparent: true, opacity: 0.72 }));
+      scene.add(fireflyPoints);
+    }
+
+    function createArchitecture() {
+      floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 20), new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.78 }));
+      floorMesh.rotation.x = -Math.PI / 2; floorMesh.receiveShadow = true; scene.add(floorMesh);
+
+      const rug = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 6.5), new THREE.MeshStandardMaterial({ color: 0x102a46, roughness: 0.92 }));
+      rug.rotation.x = -Math.PI / 2; rug.position.set(2.5, 0.015, 0.2); scene.add(rug);
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b6239, roughness: 0.65 });
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 4.4, 0.4), wallMat);
+      backWall.position.set(0, 2.2, -10); scene.add(backWall);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4.4, 20), wallMat);
+      leftWall.position.set(-13, 2.2, 0); scene.add(leftWall);
+
+      [[-12.4,-9.4],[0,-9.4],[12.4,-9.4],[-12.4,9.4],[12.4,9.4]].forEach(([x,z]) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.2, 0.55), woodMat);
+        p.position.set(x, 3.1, z); scene.add(p);
+      });
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(25.4, 0.35, 0.45), woodMat); b1.position.set(0, 6.1, -9.4); scene.add(b1);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 19.2), woodMat); b2.position.set(-12.4, 6.1, 0); scene.add(b2);
+      const b3 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 19.2), woodMat); b3.position.set(12.4, 6.1, 0); scene.add(b3);
+
+      // 정면 [서비스 2] 내 학과·계절 맞춤 추천 보드
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(7.6, 1.4, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x003876, emissive: 0x005bac, emissiveIntensity: 0.5 })
+      );
+      board.position.set(-2.8, 3.1, -9.65); board.userData = { type: 'shelf', zone: 'foryou' };
+      scene.add(board); clickableObjects.push(board);
+      registerWorldLabel(new THREE.Vector3(-2.8, 4.25, -9.65), '🎯 [서비스 2] 내 학과·계절 맞춤 추천 보드', 'zone');
+    }
+
+    function createBookshelves() {
+      const shelfConfigs = [
+        { x: -9.5, z: -5.5, rotY: 0.25, zone: 'hidden',   title: '🟢 [행사 2] 바로 빌리는 숨은 서가 (18권)', color: 0x10b981, cls: 'green' },
+        { x: -9.5, z: 0.2,  rotY: 0.12, zone: 'seasonal', title: '❄️ [행사 1] 겨울(4분기) 계절 전시 서가', color: 0x38bdf8, cls: 'zone' },
+        { x: -9.5, z: 5.6,  rotY: -0.15, zone: 'fasttrack', title: '🟡 [서비스 1] 자동 추가구매(8종) & 바로대출', color: 0xfbbf24, cls: 'amber' }
+      ];
+
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c5330, roughness: 0.7 });
+      const bookColors = [0x005bac, 0x00843d, 0x1e40af, 0x0f766e, 0xd97706, 0x334155, 0x0284c7];
+
+      shelfConfigs.forEach(cfg => {
+        const grp = new THREE.Group();
+        grp.position.set(cfg.x, 0, cfg.z); grp.rotation.y = cfg.rotY;
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.2, 3.8), woodMat);
+        body.position.y = 1.6; body.userData = { type: 'shelf', zone: cfg.zone };
+        grp.add(body); clickableObjects.push(body);
+
+        for (let row = 0; row < 3; row++) {
+          const y = 0.65 + row * 0.9;
+          for (let b = 0; b < 9; b++) {
+            const isHero = (row === 1 && b >= 2 && b <= 6);
+            const mat = new THREE.MeshStandardMaterial({
+              color: isHero ? cfg.color : bookColors[(row * 7 + b) % bookColors.length],
+              emissive: isHero ? cfg.color : 0x000000,
+              emissiveIntensity: isHero ? 0.65 : 0
+            });
+            if (cfg.zone === 'seasonal' && isHero) seasonalHeroMats.push(mat);
+            const book = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.56 + (b % 3) * 0.06, 0.26), mat);
+            book.position.set(0.42, y, -1.45 + b * 0.36);
+            book.userData = { type: 'shelf', zone: cfg.zone };
+            grp.add(book); clickableObjects.push(book);
+          }
+        }
+        const pLight = new THREE.PointLight(cfg.color, 1.05, 7.2);
+        pLight.position.set(1.3, 3.1, 0); grp.add(pLight);
+        if (cfg.zone === 'seasonal') seasonalShelfLight = pLight;
+
+        scene.add(grp);
+        const el = registerWorldLabel(new THREE.Vector3(cfg.x + 0.6, 3.65, cfg.z), cfg.title, cfg.cls);
+        if (cfg.zone === 'seasonal') seasonalShelfLabelEl = el;
+      });
+    }
+
+    function createStudyDesksAndNPCs() {
+      const deskWood = new THREE.MeshStandardMaterial({ color: 0xa67c52, roughness: 0.65 });
+      const dividerMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.7 });
+      const laptopMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x38bdf8, emissiveIntensity: 0.28 });
+
+      let deskIdx = 0;
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 4; col++) {
+          const x = -1.2 + col * 2.55, z = -2.2 + row * 4.4;
+          const isNpc = (row === 0 && col < 3) || (row === 1 && col === 3);
+
+          const g = new THREE.Group(); g.position.set(x, 0, z);
+          const top = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.25), deskWood);
+          top.position.y = 0.95; g.add(top);
+          const div = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.52, 0.08), dividerMat);
+          div.position.set(0, 1.26, -0.58); g.add(div);
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.45), chairMat);
+          stem.position.set(-0.75, 1.22, -0.38); g.add(stem);
+
+          const head = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, 0.07, 0.14),
+            new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xfbbf24, emissiveIntensity: isNpc ? 1.2 : 0.45 })
+          );
+          head.position.set(-0.75, 1.45, -0.32); g.add(head);
+
+          const light = new THREE.PointLight(0xfde68a, isNpc ? 0.95 : 0.35, 4.5);
+          light.position.set(-0.5, 1.55, -0.1); g.add(light);
+          deskLampLights.push({ light, head, occupied: isNpc });
+
+          // 빈 의자 + 책상 상판 모두 클릭 가능 (상시 의자에 앉아 공부 가능!)
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.14, 0.75), chairMat);
+          seat.position.set(0, 0.55, 0.75);
+          seat.userData = { type: 'seat', deskIndex: deskIdx, occupied: isNpc };
+          g.add(seat);
+          if (!isNpc) {
+            top.userData = { type: 'seat', deskIndex: deskIdx, occupied: false };
+            clickableObjects.push(seat, top);
+          } else {
+            const nb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.36, 0.04), laptopMat);
+            nb.position.set(0.1, 1.18, -0.15); nb.rotation.x = -0.2; g.add(nb);
+          }
+
+          scene.add(g);
+          studyDesks.push({ index: deskIdx, pos: new THREE.Vector3(x, 0, z + 0.75), occupied: isNpc, lampRef: deskLampLights[deskIdx] });
+
+          if (isNpc) {
+            const npcData = NPC_LIST[npcAvatars.length];
+            const npcMesh = createAvatar(npcData.color, 0xe2e8f0, false);
+            npcMesh.position.set(x, 0.18, z + 0.72); npcMesh.rotation.y = Math.PI;
+            scene.add(npcMesh);
+            const lbl = registerWorldLabel(new THREE.Vector3(x, 2.28, z + 0.72), `🔥 ${npcData.nick} · ${fmtHMS(npcData.studySec)}`, '');
+            npcAvatars.push({ mesh: npcMesh, data: npcData, basePos: npcMesh.position.clone(), labelEl: lbl });
+          } else if (deskIdx === 3) {
+            registerWorldLabel(new THREE.Vector3(x, 1.95, z + 0.5), '🪑 빈 열람석 (클릭해 상시 공부)', 'green');
+          }
+          deskIdx++;
+        }
+      }
+    }
+
+    function createDeskAndHallBoard() {
+      const desk = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.2, 1.3), new THREE.MeshStandardMaterial({ color: 0x003876, roughness: 0.55 }));
+      desk.position.set(8.8, 0.6, -7.2); desk.userData = { type: 'searchDesk' };
+      scene.add(desk); clickableObjects.push(desk);
+      registerWorldLabel(new THREE.Vector3(8.8, 2.1, -7.2), '🔍 50권 통합검색 · 내 예약/실물대출', 'zone');
+
+      const board = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.3, 0.2), new THREE.MeshStandardMaterial({ color: 0x064e3b, emissive: 0x00843d, emissiveIntensity: 0.48 }));
+      board.position.set(4.4, 2.5, -9.65); board.userData = { type: 'hofBoard' };
+      scene.add(board); clickableObjects.push(board);
+      registerWorldLabel(new THREE.Vector3(4.4, 4.0, -9.65), '🏆 명예의 전당 (열품타 · 포인트)', 'green');
+    }
+
+    function createAvatar(bodyColor, accentColor, isPlayer) {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.92, 16), new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.6 }));
+      body.position.y = 0.62; grp.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), new THREE.MeshStandardMaterial({ color: 0xfde7d6, roughness: 0.55 }));
+      head.position.y = 1.32; grp.add(head);
+      const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 10, 20), new THREE.MeshStandardMaterial({ color: accentColor, emissive: isPlayer ? accentColor : 0, emissiveIntensity: isPlayer ? 0.35 : 0 }));
+      scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.05; grp.add(scarf);
+      return grp;
+    }
+
+    function registerWorldLabel(worldPos, text, cls, followPlayer) {
+      const el = document.createElement('div');
+      el.className = 'world-tag ' + (cls || '');
+      el.innerHTML = text;
+      document.getElementById('world-labels').appendChild(el);
+      worldLabels.push({ pos: worldPos, el, followPlayer: !!followPlayer });
+      return el;
+    }
+
+    function spawnTempEmote(worldPos, text) {
+      const el = document.createElement('div');
+      el.className = 'world-tag emote'; el.textContent = text;
+      document.getElementById('world-labels').appendChild(el);
+      const item = { pos: worldPos.clone().add(new THREE.Vector3(0, 2.35, 0)), el };
+      worldLabels.push(item);
+      setTimeout(() => { el.remove(); const i = worldLabels.indexOf(item); if (i >= 0) worldLabels.splice(i, 1); }, 2200);
+    }
+
+    // =========================================================================
+    // 4. 3D 인터랙션
+    // =========================================================================
+    const raycaster = new THREE.Raycaster(), mouseNDC = new THREE.Vector2();
+    function bind3DEvents() {
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => { if (state.loggedIn) { isDragging = true; dragMoved = 0; prevMouse = { x: e.clientX, y: e.clientY }; } });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || !state.loggedIn) return;
+        const dx = e.clientX - prevMouse.x, dy = e.clientY - prevMouse.y;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
+        camYaw -= dx * 0.006; camPitch = Math.max(0.18, Math.min(1.15, camPitch + dy * 0.005));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return; isDragging = false;
+        if (!state.loggedIn || dragMoved > 8) return;
+        // HUD/위젯 위 클릭은 무시
+        if (e.target !== renderer.domElement) return;
+        handle3DClick(e.clientX, e.clientY);
+      });
+      dom.addEventListener('wheel', (e) => { if (state.loggedIn) camDist = Math.max(6.5, Math.min(25, camDist + e.deltaY * 0.01)); });
+      window.addEventListener('keydown', (e) => { if (state.loggedIn && !document.querySelector('.modal-backdrop.open') && document.activeElement.tagName !== 'INPUT') keys[e.key.toLowerCase()] = true; });
+      window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+      window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+    }
+
+    function handle3DClick(cx, cy) {
+      mouseNDC.x = (cx / window.innerWidth) * 2 - 1;
+      mouseNDC.y = -(cy / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouseNDC, camera);
+
+      const hits = raycaster.intersectObjects(clickableObjects, false);
+      if (hits.length > 0) {
+        const ud = hits[0].object.userData;
+        if (ud.type === 'shelf') { playPageTurnSound(); openShelfModal(ud.zone); return; }
+        if (ud.type === 'seat') { sitAtDesk(ud.deskIndex); return; }
+        if (ud.type === 'searchDesk') { openSearchModal(); return; }
+        if (ud.type === 'hofBoard') { openHallOfFameModal('study'); return; }
+      }
+      const floorHit = raycaster.intersectObject(floorMesh);
+      if (floorHit.length > 0) {
+        if (state.isSitting) standUp();
+        const pt = floorHit[0].point;
+        playerTarget = new THREE.Vector3(Math.max(-11.5, Math.min(11.5, pt.x)), 0, Math.max(-8.5, Math.min(8.8, pt.z)));
+        clickRing.position.set(playerTarget.x, 0.04, playerTarget.z);
+        clickRing.material.opacity = 0.9; clickRing.scale.set(0.5, 0.5, 1);
+      }
+    }
+
+    function sitAtDesk(idx) {
+      const d = studyDesks[idx]; if (!d || d.occupied) return;
+      state.isSitting = true; state.seatedDeskIndex = idx; playerTarget = null;
+      player.position.set(d.pos.x, 0.16, d.pos.z); player.rotation.y = Math.PI;
+      d.lampRef.light.intensity = 1.45; d.lampRef.head.material.emissiveIntensity = 1.45;
+      document.getElementById('btn-sit-toggle').textContent = '🚶 자리에서 일어나기';
+      playChimeSound();
+      // 시험기간이 아니어도 착석 시 열품타 공부 타이머 자동 안내!
+      toggleStudyTimerWidget(true);
+      showToast('🪑 열람석에 앉았습니다! 열품타 타이머를 눌러 언제든 공부시간을 기록해 보세요.');
+      camDist = 8.4; camPitch = 0.34;
+    }
+
+    function standUp() {
+      if (!state.isSitting) return;
+      const d = studyDesks[state.seatedDeskIndex];
+      if (d) { d.lampRef.light.intensity = 0.35; d.lampRef.head.material.emissiveIntensity = 0.45; }
+      state.isSitting = false; state.seatedDeskIndex = -1;
+      player.position.y = 0; player.position.z += 0.9;
+      document.getElementById('btn-sit-toggle').textContent = '🪑 의자에 앉기';
+      camDist = 15.5; camPitch = 0.5;
+    }
+
+    function toggleSitNearestSeat() {
+      if (state.isSitting) { standUp(); return; }
+      const free = studyDesks.find(d => !d.occupied);
+      if (free) sitAtDesk(free.index);
+    }
+    function resetCamera() { camYaw = 0; camPitch = 0.52; camDist = 16.5; }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+      if (starPoints) starPoints.rotation.y = t * 0.008;
+      if (fireflyPoints) { fireflyPoints.position.y = Math.sin(t * 0.8) * 0.35; fireflyPoints.rotation.y = -t * 0.02; }
+      npcAvatars.forEach((n, i) => { n.mesh.position.y = n.basePos.y + Math.sin(t * 1.6 + i) * 0.03; });
+      if (clickRing.material.opacity > 0) {
+        clickRing.material.opacity = Math.max(0, clickRing.material.opacity - dt * 1.5);
+        clickRing.scale.x += dt * 1.8; clickRing.scale.y += dt * 1.8;
+      }
+
+      if (!state.loggedIn) {
+        camYaw += dt * 0.12;
+        camera.position.set(Math.sin(camYaw) * 18, 9.5, Math.cos(camYaw) * 18);
+        camera.lookAt(0, 1.5, -1);
+      } else {
+        let mx = 0, mz = 0;
+        if (keys['w'] || keys['arrowup']) mz -= 1;
+        if (keys['s'] || keys['arrowdown']) mz += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1;
+        if (keys['d'] || keys['arrowright']) mx += 1;
+
+        if ((mx !== 0 || mz !== 0) && !state.isSitting) {
+          playerTarget = null;
+          const sY = Math.sin(camYaw), cY = Math.cos(camYaw);
+          const dx = (mx * cY + mz * sY) * playerSpeed * dt, dz = (-mx * sY + mz * cY) * playerSpeed * dt;
+          player.position.x = Math.max(-11.5, Math.min(11.5, player.position.x + dx));
+          player.position.z = Math.max(-8.5, Math.min(8.8, player.position.z + dz));
+          player.rotation.y = Math.atan2(dx, dz);
+          player.position.y = Math.abs(Math.sin(t * 9)) * 0.12;
+        } else if (playerTarget && !state.isSitting) {
+          const diff = new THREE.Vector3().subVectors(playerTarget, player.position); diff.y = 0;
+          if (diff.length() < 0.15) { playerTarget = null; player.position.y = 0; }
+          else {
+            diff.normalize(); player.position.addScaledVector(diff, playerSpeed * dt);
+            player.rotation.y = Math.atan2(diff.x, diff.z);
+            player.position.y = Math.abs(Math.sin(t * 9)) * 0.12;
+          }
+        } else if (!state.isSitting) player.position.y = 0;
+
+        const targetLook = new THREE.Vector3(player.position.x, player.position.y + 1.35, player.position.z);
+        const desired = new THREE.Vector3(
+          targetLook.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+          targetLook.y + Math.sin(camPitch) * camDist,
+          targetLook.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+        );
+        camera.position.lerp(desired, 0.1);
+        camera.lookAt(targetLook);
+
+        worldLabels.forEach(it => {
+          const p = it.followPlayer ? new THREE.Vector3(player.position.x, player.position.y + 2.15, player.position.z) : it.pos;
+          const v = p.clone().project(camera);
+          if (v.z > 1) it.el.style.display = 'none';
+          else {
+            it.el.style.display = 'block';
+            it.el.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+            it.el.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+          }
+        });
+      }
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 5. 실제 도서 표지 사진 렌더링 (교보 공식 CDN -> 부산대 libbook CDN -> 폴백)
+    // =========================================================================
+    function coverHtml(b, isLarge) {
+      const kyoboUrl = `https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/${b.isbn13}.jpg`;
+      const pnuUrl = `https://img.libbook.co.kr/V2/BookImgK19/${b.isbn13}.jpg`;
+      return `
+        <div class="book-cover-wrap ${isLarge ? 'lg' : ''}">
+          <img class="book-cover-img" src="${kyoboUrl}" alt="${b.title} 표지"
+               onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${pnuUrl}';}else{this.style.display='none';}" />
+          <div class="cover-fallback-title">${b.title}</div>
+          <div class="cover-fallback-author">${b.author}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 로그인(닉네임), 계절 서가 동적 전환, 열품타 공부 타이머 로직
+    // =========================================================================
+    function pickRandomNick() {
+      const pick = RANDOM_NICKS[Math.floor(Math.random() * RANDOM_NICKS.length)];
+      document.getElementById('student-nick').value = pick;
+    }
+
+    function fillDemoLogin() {
+      document.getElementById('student-id').value = '202312345';
+      document.getElementById('student-pw').value = 'pnu2026demo';
+      document.getElementById('student-nick').value = '별빛읽는 효원인';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      state.studentId = document.getElementById('student-id').value.trim() || '202312345';
+      state.nickname = document.getElementById('student-nick').value.trim() || '별빛읽는 효원인';
+      state.dept = document.getElementById('student-dept').value;
+      state.loggedIn = true;
+
+      document.getElementById('user-badge').textContent = `👤 ${state.nickname} (${state.dept})`;
+      document.getElementById('hud-study-time').textContent = fmtHMS(state.todayStudySeconds);
+      document.getElementById('today-study-total').textContent = fmtHMS(state.todayStudySeconds);
+      updatePlayerTag();
+
+      document.getElementById('login-overlay').classList.add('hidden');
+      document.getElementById('hud-layer').classList.add('visible');
+      document.getElementById('personal-mini-card').classList.add('show');
+
+      applySeasonVisuals();
+      playChimeSound();
+      showToast(`🌌 ${state.nickname}님 환영합니다! 50권 실측 큐레이션과 열품타 타이머가 준비되었습니다.`);
+    }
+
+    function updatePlayerTag() {
+      if (!playerLabelEl) return;
+      if (state.timerRunning) {
+        const cur = state.timerMode === 'stopwatch' ? fmtHMS(state.sessionSeconds) : fmtHMS(state.pomoRemain);
+        playerLabelEl.innerHTML = `🔥 ${state.nickname} · 공부중 ${cur}`;
+      } else {
+        playerLabelEl.innerHTML = `⭐ ${state.nickname}`;
+      }
+    }
+
+    // 분기/계절 전환 시 3D 서가 조명·책 색감·파티클·라벨·추천 목록이 실제로 모두 변경됨!
+    function changeSeasonMode(mode) {
+      state.season = mode;
+      applySeasonVisuals();
+      const sm = SEASON_META[mode];
+      showToast(`${sm.name}으로 3D 계절 전시 서가와 맞춤 추천이 실시간 교체되었습니다!`);
+    }
+
+    function applySeasonVisuals() {
+      const sm = SEASON_META[state.season];
+      if (seasonalShelfLight) seasonalShelfLight.color.setHex(sm.colorHex);
+      seasonalHeroMats.forEach(m => { m.color.setHex(sm.colorHex); m.emissive.setHex(sm.colorHex); });
+      if (fireflyPoints) fireflyPoints.material.color.setHex(sm.starHex);
+
+      const seasonCount = BOOKS.filter(b => b.zone === 'seasonal' && b.season === state.season).length;
+      if (seasonalShelfLabelEl) {
+        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] 전시 서가 (${seasonCount}권)`;
+      }
+      document.getElementById('mini-season-title').textContent = `${sm.name} · ${state.dept} 맞춤`;
+      const top2 = getForYouBooks().slice(0, 2).map(b => `『${b.title}』`).join(', ');
+      document.getElementById('mini-rec-desc').innerHTML = `${sm.focus}<br><strong style="color:#6ee7b7;">바로 대출 추천:</strong> ${top2}`;
+    }
+
+    // 열품타 스타일 타이머 (스톱워치 & 뽀모도로 — 상시 클릭 가능!)
+    function toggleStudyTimerWidget(force) {
+      const w = document.getElementById('study-timer-widget');
+      const btn = document.getElementById('btn-timer-top');
+      const next = typeof force === 'boolean' ? force : !w.classList.contains('show');
+      w.classList.toggle('show', next);
+      btn.classList.toggle('active', next);
+    }
+
+    function setTimerMode(mode) {
+      if (state.timerRunning) startOrPauseTimer();
+      state.timerMode = mode;
+      document.getElementById('mode-stopwatch').classList.toggle('active', mode === 'stopwatch');
+      document.getElementById('mode-pomodoro').classList.toggle('active', mode === 'pomodoro');
+      document.getElementById('timer-display').textContent = mode === 'stopwatch' ? fmtHMS(state.sessionSeconds) : fmtHMS(state.pomoRemain);
+    }
+
+    function startOrPauseTimer() {
+      const btn = document.getElementById('btn-timer-start');
+      if (!state.timerRunning) {
+        state.timerRunning = true;
+        btn.textContent = '⏸ 일시정지';
+        playChimeSound();
+        state.timerInterval = setInterval(() => {
+          if (state.timerMode === 'stopwatch') {
+            state.sessionSeconds++;
+            document.getElementById('timer-display').textContent = fmtHMS(state.sessionSeconds);
+          } else {
+            state.pomoRemain--;
+            state.sessionSeconds++;
+            document.getElementById('timer-display').textContent = fmtHMS(state.pomoRemain);
+            if (state.pomoRemain <= 0) {
+              saveStudySession();
+              state.pomoRemain = 25 * 60;
+            }
+          }
+          // NPC들도 열품타처럼 실시간 공부시간 1초씩 증가!
+          npcAvatars.forEach(n => {
+            n.data.studySec++;
+            n.labelEl.innerHTML = `🔥 ${n.data.nick} · ${fmtHMS(n.data.studySec)}`;
+          });
+          document.getElementById('hud-study-time').textContent = fmtHMS(state.todayStudySeconds + state.sessionSeconds);
+          document.getElementById('today-study-total').textContent = fmtHMS(state.todayStudySeconds + state.sessionSeconds);
+          updatePlayerTag();
+        }, 1000);
+        updatePlayerTag();
+      } else {
+        state.timerRunning = false;
+        clearInterval(state.timerInterval);
+        btn.textContent = '▶ 공부 재개';
+        updatePlayerTag();
+      }
+    }
+
+    function saveStudySession() {
+      if (state.timerRunning) startOrPauseTimer();
+      if (state.sessionSeconds < 5) {
+        showToast('ℹ️ 5초 이상 공부하거나 [⚡ 시연: +30분 공부 기록] 버튼을 눌러 보세요!');
+        return;
+      }
+      const subj = document.getElementById('study-subject').value;
+      const addedSec = state.sessionSeconds;
+      const addedMin = Math.max(1, Math.round(addedSec / 60));
+      state.todayStudySeconds += addedSec;
+      state.sessionSeconds = 0;
+      state.pomoRemain = 25 * 60;
+      state.studyLogs.unshift({ subject: subj, mins: addedMin, time: '방금 완료' });
+
+      document.getElementById('timer-display').textContent = state.timerMode === 'stopwatch' ? '00:00:00' : '00:25:00';
+      document.getElementById('hud-study-time').textContent = fmtHMS(state.todayStudySeconds);
+      document.getElementById('today-study-total').textContent = fmtHMS(state.todayStudySeconds);
+
+      const ptsEarned = Math.max(5, Math.floor(addedMin / 2));
+      addPoints(ptsEarned, `🔥 [${subj}] ${addedMin}분 공부 기록 저장`);
+      updatePlayerTag();
+    }
+
+    function demoAddStudyMinutes(mins) {
+      const subj = document.getElementById('study-subject').value;
+      state.todayStudySeconds += mins * 60;
+      state.studyLogs.unshift({ subject: subj, mins, time: '방금 완료' });
+      document.getElementById('hud-study-time').textContent = fmtHMS(state.todayStudySeconds);
+      document.getElementById('today-study-total').textContent = fmtHMS(state.todayStudySeconds);
+      addPoints(15, `🔥 [${subj}] +${mins}분 열품타 공부 기록 반영 (명예의 전당 갱신!)`);
+    }
+
+    function addPoints(delta, reason) {
+      state.points += delta;
+      document.getElementById('user-points').textContent = state.points;
+      playChimeSound();
+      showToast(`${reason} (+${delta}P 적립 · 현재 ${state.points}P)`);
+    }
+
+    function updatePendingBadge() {
+      const cnt = state.pendingReservations.filter(r => !r.checkedOut).length;
+      const el = document.getElementById('pending-pts-badge');
+      if (cnt > 0) { el.style.display = 'inline'; el.textContent = `· ⏳ 적립대기 ${cnt*30}P`; }
+      else el.style.display = 'none';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function sendQuietGreeting() {
+      playChimeSound();
+      spawnTempEmote(player.position, `✨ ${state.nickname}: 오늘도 화이팅!`);
+      setTimeout(() => {
+        if (npcAvatars.length) {
+          const rnd = npcAvatars[Math.floor(Math.random() * npcAvatars.length)];
+          spawnTempEmote(rnd.mesh.position, `🌙 ${rnd.data.nick}: 함께 힘내요!`);
+        }
+      }, 650);
+    }
+
+    // =========================================================================
+    // 7. 서가별 전용 북큐레이션 모달 (해당 서가를 누르면 그 서가 책만 표시!)
+    // =========================================================================
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function getForYouBooks() {
+      return [...BOOKS].sort((a, b) => {
+        const sA = (a.deptMatch.includes(state.dept) ? 4 : 0) + (a.season === state.season ? 3 : 0) + (a.available > 0 ? 3 : 0);
+        const sB = (b.deptMatch.includes(state.dept) ? 4 : 0) + (b.season === state.season ? 3 : 0) + (b.available > 0 ? 3 : 0);
+        return sB - sA;
+      }).slice(0, 12);
+    }
+
+    function openShelfModal(zone) {
+      state.activeShelfZone = zone;
+      document.getElementById('curation-modal').classList.add('open');
+      renderShelfOnlyView(zone);
+    }
+
+    function renderShelfOnlyView(zone) {
+      const sm = SEASON_META[state.season];
+      let title = '', desc = '', list = [], extraSeasonBar = '';
+
+      if (zone === 'hidden') {
+        list = BOOKS.filter(b => b.zone === 'hidden');
+        title = `🟢 [행사 2] 기다리지 않고 바로 빌리는 ‘인기책 숨은 서가’ (${list.length}권 전시)`;
+        desc = `전국 20대 인기대출 TOP 300 중 부산대학교 도서관 서가에 <strong>전량 대기 중인 실측 141권</strong> 가운데 핵심 ${list.length}권을 엄선했습니다. 대기 0명으로 오늘 바로 대출하세요!`;
+      } else if (zone === 'seasonal') {
+        list = BOOKS.filter(b => b.zone === 'seasonal' && b.season === state.season);
+        title = `${sm.name} [행사 1] 계절·분기별 20대×전공 온라인 전시 (${list.length}권)`;
+        desc = `<strong>현재 선택 분기:</strong> ${sm.focus}. 아래 분기 버튼을 눌러 계절마다 서가 책이 어떻게 바뀌는지 바로 확인해 보세요!`;
+        extraSeasonBar = `
+          <div class="chip-row">
+            ${Object.entries(SEASON_META).map(([k, v]) => `
+              <button class="chip-btn ${state.season===k?'active':''}" onclick="document.getElementById('season-select').value='${k}'; changeSeasonMode('${k}'); renderShelfOnlyView('seasonal');">${v.name}</button>
+            `).join('')}
+          </div>
+        `;
+      } else if (zone === 'fasttrack') {
+        list = BOOKS.filter(b => b.zone === 'fasttrack' || b.altEditionMsg);
+        title = `🟡 [서비스 1] 인기책 자동 추가구매(8종·27.2만 원) & 바로대출 안내 (${list.length}권)`;
+        desc = `<strong>1단계(0원):</strong> 같은 책의 다른 판본·타 분관 바로대출 우선 안내 · <strong>2단계(엄격기준):</strong> 대출가능 0권 ∧ 예약≥5명 ∧ 권당대기≥1.0명 충족 실측 <strong>8종 16권(총 272,000원)</strong> 전용 서가입니다.`;
+      } else {
+        list = getForYouBooks();
+        title = `🎯 [서비스 2] ${state.nickname}님(${state.dept}) · ${sm.name} 맞춤 추천 (${list.length}권)`;
+        desc = `로그인하신 소속 단과대(<strong>${state.dept}</strong>)와 <strong>${sm.name}</strong> 데이터에 맞춰 <strong>‘지금 바로 빌릴 수 있는 책’</strong>을 우선 정렬한 개인 맞춤 큐레이션입니다.`;
+      }
+
+      document.getElementById('curation-modal-title').textContent = title;
+      document.getElementById('curation-modal-body').innerHTML = `
+        ${extraSeasonBar}
+        <div style="background:rgba(0,91,172,0.18); border:1px solid rgba(56,189,248,0.3); border-radius:11px; padding:11px 14px; font-size:12.5px; color:#e0f2fe; margin-bottom:14px; line-height:1.55;">
+          ${desc}
+        </div>
+        <div class="book-grid">
+          ${list.map(b => renderBookCardHtml(b)).join('')}
+        </div>
+      `;
+    }
+
+    function renderBookCardHtml(b) {
+      return `
+        <div class="book-card" onclick="openBookReader('${b.id}')">
+          ${coverHtml(b, false)}
+          <div style="flex:1; display:flex; flex-direction:column; gap:5px; min-width:0;">
+            <span class="badge ${b.zone==='hidden'?'green':(b.strictBuy?'amber':'blue')}" style="align-self:flex-start;">${b.tag}</span>
+            <div style="font-size:14.5px; font-weight:800; color:#fff;">${b.title}</div>
+            <div style="font-size:11.5px; color:#94a3b8;">${b.author} · ${b.kdc}</div>
+            <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${b.intro}</div>
+            <div style="font-size:11.5px; margin-top:2px; font-weight:700; color:${b.available>0?'#6ee7b7':'#fde68a'};">
+              ${b.available>0 ? `✓ 즉시 대출 가능 (${b.available}/${b.copies}권)` : `⏳ 전량 대출중 (예약 ${b.holds}명)`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBookReader(bookId) {
+      const b = BOOKS.find(x => x.id === bookId);
+      if (!b) return;
+      state.currentBook = b; state.currentPreviewPage = 0;
+      playPageTurnSound();
+      if (!document.getElementById('curation-modal').classList.contains('open')) {
+        document.getElementById('curation-modal').classList.add('open');
+      }
+      renderBookReader();
+    }
+
+    function renderBookReader() {
+      const b = state.currentBook;
+      const pages = [
+        `【책 소개 및 부산대 소장 현황】\n\n${b.intro}\n\n• 출판 정보: ${b.publisher} (ISBN ${b.isbn13})\n• 소장 위치: ${b.branch} (총 ${b.copies}권 중 대출가능 ${b.available}권 / 예약 ${b.holds}명)`,
+        `【합법적 10% 앞부분 미리보기 (출판사 공개 정보 & 부산대 e-Book 연동)】\n\n“${b.title}” — ${b.author}\n\n${b.dataReason}\n\n※ 새벽별당 열람석에 앉아 책의 핵심 목차와 서문을 미리 확인한 뒤, 온라인 예약 후 7일 이내 도서관 실물 대출을 완료하면 +30P가 지급됩니다.`
+      ];
+      const pIdx = state.currentPreviewPage;
+
+      document.getElementById('curation-modal-title').textContent = `📖 ${b.title} — 상세 소개 & 미리보기`;
+      document.getElementById('curation-modal-body').innerHTML = `
+        <button class="chip-btn" style="margin-bottom:14px;" onclick="renderShelfOnlyView(state.activeShelfZone)">◀ 현재 서가 목록으로 돌아가기</button>
+
+        <div style="display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;">
+          ${coverHtml(b, true)}
+          <div style="flex:1; min-width:260px;">
+            <span class="badge ${b.zone==='hidden'?'green':(b.strictBuy?'amber':'blue')}">${b.tag}</span>
+            <h3 style="font-size:21px; font-weight:800; color:#fff; margin-top:6px;">${b.title} <span style="font-size:13.5px; font-weight:500; color:#94a3b8;">| ${b.author}</span></h3>
+            <div style="font-size:12px; color:#bae6fd; margin-top:4px;">📍 ${b.branch} · ${b.publisher} · ${b.kdc} · ISBN ${b.isbn13}</div>
+
+            <div style="margin-top:10px; background:rgba(255,255,255,0.04); border-radius:10px; padding:11px 13px; font-size:13px; color:#e2e8f0; line-height:1.58;">
+              <strong style="color:#7dd3fc;">📖 책 소개:</strong> ${b.intro}<br>
+              <strong style="color:#6ee7b7; display:inline-block; margin-top:6px;">📊 데이터 선정 이유:</strong> ${b.dataReason}
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+              <button class="btn-page" style="background:#00843d; padding:9px 15px;" onclick="reserveBook('${b.id}')">
+                ${b.available>0 ? '📌 온라인 대출 예약 (7일 내 실물대출 시 +30P)' : '⏳ 예약 신청 (7일 내 실물대출 시 +30P)'}
+              </button>
+              ${b.strictBuy ? `<span class="badge amber" style="display:inline-flex; align-items:center; padding:6px 11px;">⚡ 엄격기준 자동 추가구매 (+${b.addCopies}권 / ${b.estBudget.toLocaleString()}원)</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        ${b.altEditionMsg ? `<div class="alt-edition-banner">${b.altEditionMsg}</div>` : ''}
+
+        <div class="reader-spread">
+          <div class="reader-text">${pages[pIdx]}</div>
+          <div class="reader-nav">
+            <span>🔊 페이지 넘김 시 책장 ASMR 재생</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button class="btn-page" onclick="turnPreviewPage(-1)">◀ 이전 쪽</button>
+              <strong>${pIdx+1} / 2</strong>
+              <button class="btn-page" onclick="turnPreviewPage(1)">다음 쪽 ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:14px; font-weight:700; color:#7dd3fc; margin-bottom:8px;">💬 부산대 학내 한줄 리뷰 (${b.reviews.length})</div>
+          ${b.reviews.map(r => `<div class="review-item"><strong style="color:#a7f3d0;">${r.user}</strong> <span style="color:#fde68a;">${'★'.repeat(r.rating)}</span><div style="margin-top:3px; color:#e2e8f0;">${r.text}</div></div>`).join('')}
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input id="new-review-input" class="form-input" type="text" placeholder="${state.nickname}님의 한줄 감상을 남겨보세요 (작성 시 +15P)" />
+            <button class="btn-page" style="white-space:nowrap; padding:0 16px;" onclick="submitReview('${b.id}')">리뷰 등록</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function turnPreviewPage(dir) {
+      state.currentPreviewPage = (state.currentPreviewPage + dir + 2) % 2;
+      playPageTurnSound(); renderBookReader();
+    }
+
+    function submitReview(bookId) {
+      const inp = document.getElementById('new-review-input');
+      const txt = inp.value.trim(); if (!txt) return;
+      const b = BOOKS.find(x => x.id === bookId);
+      b.reviews.unshift({ user: `${state.nickname} (${state.dept})`, rating: 5, text: txt });
+      addPoints(15, '✍️ 학내 도서 리뷰 작성');
+      renderBookReader();
+    }
+
+    function reserveBook(bookId) {
+      const b = BOOKS.find(x => x.id === bookId); if (!b) return;
+      if (state.pendingReservations.some(r => r.bookId === bookId && !r.checkedOut)) {
+        showToast(`ℹ️ 『${b.title}』은 이미 예약 대기 중입니다. [50권 통합검색]에서 실물 대출 완료를 시연해 보세요!`);
+        return;
+      }
+      state.pendingReservations.push({ bookId: b.id, title: b.title, branch: b.branch, deadline: '7일 이내 실물 대출 필요', checkedOut: false });
+      updatePendingBadge(); playChimeSound();
+      showToast(`📌 『${b.title}』 예약 완료! 7일 이내 도서관 실물 대출 완료 시 +30P가 지급됩니다.`);
+    }
+
+    function confirmPhysicalCheckout(idx) {
+      const it = state.pendingReservations[idx]; if (!it || it.checkedOut) return;
+      it.checkedOut = true;
+      state.loans.push({ title: it.title, due: '2026-12-18', branch: it.branch });
+      updatePendingBadge();
+      addPoints(30, `✅ 『${it.title}』 7일 이내 실물 대출 확인`);
+      openSearchModal();
+    }
+
+    // =========================================================================
+    // 8. 50권 전체 통합 검색 (실시간 키워드 + KDC 칩 + 대출가능 필터)
+    // =========================================================================
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.add('open');
+      let html = state.loans.map(l => `<div>• <span class="badge blue">대출중</span> <strong>${l.title}</strong> (${l.branch}, 반납예정 ${l.due})</div>`).join('');
+      if (state.pendingReservations.length) {
+        html += state.pendingReservations.map((r, i) => r.checkedOut ? '' : `
+          <div style="margin-top:6px; padding:8px 10px; background:rgba(245,158,11,0.14); border:1px solid rgba(251,191,36,0.38); border-radius:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>• <span class="badge amber">예약완료 · 포인트 적립대기 (+30P)</span> <strong>${r.title}</strong> (${r.deadline})</span>
+            <button class="btn-page" style="background:#00843d;" onclick="confirmPhysicalCheckout(${i})">✅ 시연: 실물 대출 완료 (+30P)</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('my-loan-status-list').innerHTML = html;
+      renderSearchResults();
+    }
+
+    function setSearchKdc(kdcKey, btnEl) {
+      state.searchKdc = kdcKey;
+      document.querySelectorAll('#search-kdc-chips .chip-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderSearchResults();
+    }
+
+    function renderSearchResults() {
+      const q = (document.getElementById('lib-search-input').value || '').trim().toLowerCase();
+      const availOnly = document.getElementById('chk-avail-only').checked;
+
+      const matched = BOOKS.filter(b => {
+        if (availOnly && b.available <= 0) return false;
+        if (state.searchKdc !== 'all') {
+          if (state.searchKdc === '45') { if (![4, 5].includes(b.kdc_num)) return false; }
+          else if (state.searchKdc === 'other') { if (![2, 6, 7, 9].includes(b.kdc_num)) return false; }
+          else if (String(b.kdc_num) !== state.searchKdc) return false;
+        }
+        if (!q) return true;
+        const hay = `${b.title} ${b.author} ${b.publisher} ${b.kdc} ${b.branch} ${b.intro} ${b.tag}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById('search-count-info').textContent = `검색 결과: 총 ${matched.length}권 / 전체 50권 실측 카탈로그`;
+      document.getElementById('lib-search-results').innerHTML = matched.length
+        ? matched.map(b => `
+            <div class="book-card" onclick="closeModal('search-modal'); openBookReader('${b.id}');">
+              ${coverHtml(b, false)}
+              <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
+                <span class="badge ${b.zone==='hidden'?'green':(b.strictBuy?'amber':'blue')}" style="align-self:flex-start;">${b.kdc}</span>
+                <div style="font-size:14px; font-weight:800; color:#fff;">${b.title}</div>
+                <div style="font-size:11.5px; color:#94a3b8;">${b.author} · ${b.branch}</div>
+                <div style="font-size:11.5px; font-weight:700; color:${b.available>0?'#6ee7b7':'#fde68a'};">
+                  ${b.available>0 ? `✓ 즉시 대출 가능 (${b.available}/${b.copies}권)` : `⏳ 전량 대출중 · 예약 ${b.holds}명`}
+                </div>
+              </div>
+            </div>
+          `).join('')
+        : `<div style="grid-column:1/-1; text-align:center; padding:28px; color:#94a3b8;">일치하는 도서가 없습니다. 다른 검색어나 필터를 선택해 보세요.</div>`;
+    }
+
+    // =========================================================================
+    // 9. 명예의 전당 (🔥 열품타 공부시간 랭킹 + 🏆 종합 포인트 랭킹 + 보상 교환소)
+    // =========================================================================
+    function openHallOfFameModal(tab) {
+      document.getElementById('hof-modal').classList.add('open');
+      renderHallOfFame(tab || 'study');
+    }
+
+    function renderHallOfFame(tab) {
+      const meStudy = state.todayStudySeconds + state.sessionSeconds;
+      const allUsers = [
+        ...NPC_LIST.map(u => ({ ...u, isMe: false })),
+        { nick: state.nickname, dept: state.dept, points: state.points, studySec: meStudy, subject: document.getElementById('study-subject').value, isMe: true }
+      ];
+
+      const sorted = tab === 'study'
+        ? [...allUsers].sort((a, b) => b.studySec - a.studySec)
+        : [...allUsers].sort((a, b) => b.points - a.points);
+
+      const medals = ['🥇', '🥈', '🥉', '4위', '5위'];
+
+      document.getElementById('hof-modal-body').innerHTML = `
+        <div class="chip-row">
+          <button class="chip-btn ${tab==='study'?'active':''}" onclick="renderHallOfFame('study')">🔥 열품타 공부시간 랭킹</button>
+          <button class="chip-btn ${tab==='points'?'active':''}" onclick="renderHallOfFame('points')">🏆 종합 포인트 랭킹</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:18px;">
+          <div>
+            <h3 style="font-size:14.5px; color:#fde68a; margin-bottom:10px;">
+              ${tab==='study' ? '🔥 오늘의 새벽별당 열품타 공부시간 랭킹 (실시간)' : '🏆 이달의 새벽별당 종합 포인트 랭킹'}
+            </h3>
+            ${sorted.map((u, i) => `
+              <div class="review-item" style="${u.isMe ? 'background:rgba(0,132,61,0.24); border-color:#34d399;' : (i===0 ? 'border-color:#f59e0b;' : '')}">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong>${medals[i] || (i+1)+'위'} · ${u.nick} ${u.isMe ? '<span class="badge green">나</span>' : ''}</strong>
+                  <span style="font-weight:800; color:${tab==='study'?'#fde68a':'#6ee7b7'}; font-variant-numeric:tabular-nums;">
+                    ${tab==='study' ? `🔥 ${fmtHMS(u.studySec)}` : `★ ${u.points} P`}
+                  </span>
+                </div>
+                <div style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
+                  ${u.dept} · ${tab==='study' ? `집중 과목: ${u.subject} · 보유 ${u.points}P` : `오늘 공부 ${fmtHMS(u.studySec)}`}
+                </div>
+              </div>
+            `).join('')}
+
+            <div style="margin-top:12px; background:rgba(255,255,255,0.03); border-radius:10px; padding:10px 12px; font-size:12px; color:#cbd5e1;">
+              <strong style="color:#7dd3fc;">📘 ${state.nickname}님의 오늘 공부 기록:</strong><br>
+              ${state.studyLogs.slice(0, 3).map(l => `• [${l.subject}] ${l.mins}분 (${l.time})`).join('<br>')}
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:14.5px; color:#6ee7b7; margin-bottom:10px;">🎁 공정한 도서관 리워드 교환소 (보유: ${state.points}P)</h3>
+            <p style="font-size:11.5px; color:#94a3b8; margin-bottom:10px;">예약 새치기 대신 모든 학생이 납득할 수 있는 실질 도서관 혜택을 제공합니다.</p>
+
+            <div class="reward-card">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#fff;">🛡️ 연체료·대출정지 1일 감면 쿠폰</div>
+                <div style="font-size:11px; color:#94a3b8;">반납 연체 시 1일 면제 (월 최대 2회)</div>
+              </div>
+              <button class="btn-page" onclick="redeemReward('연체 1일 감면 쿠폰', 100)">100 P</button>
+            </div>
+            <div class="reward-card">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#fff;">📚 대출 권수 추가권 (+2권 / 1개월)</div>
+                <div style="font-size:11px; color:#94a3b8;">기본 15권 ➔ 최대 17권 대출 가능</div>
+              </div>
+              <button class="btn-page" onclick="redeemReward('대출 권수 +2권 추가권', 150)">150 P</button>
+            </div>
+            <div class="reward-card">
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#fff;">🗳️ 희망도서 투표 2배권</div>
+                <div style="font-size:11px; color:#94a3b8;">분기별 신규 수서 투표 가중치 2배 반영</div>
+              </div>
+              <button class="btn-page" onclick="redeemReward('희망도서 투표 2배권', 80)">80 P</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function redeemReward(name, cost) {
+      if (state.points < cost) { showToast(`⚠️ 포인트 부족 (필요 ${cost}P / 보유 ${state.points}P)`); return; }
+      state.points -= cost;
+      document.getElementById('user-points').textContent = state.points;
+      playChimeSound(); showToast(`🎁 [${name}] 교환 완료! 도서관 계정에 자동 적용되었습니다.`);
+      renderHallOfFame('points');
+    }
+
+    window.addEventListener('DOMContentLoaded', init3DScene);
+  </script>
+</body>
+</html>
