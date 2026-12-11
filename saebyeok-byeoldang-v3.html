@@ -181,9 +181,16 @@
     .hud-btn-sm:hover { background: rgba(117, 74, 42, 0.72); border-color: var(--season-accent); }
     .hud-btn-sm.active { background: rgba(117, 74, 42, 0.88); border-color: var(--season-accent); color: #fff; }
 
-    /* 좌상단 맞춤형 요약 배너 */
+    /* 상단 바 아래 자동 배치 (절대 겹치지 않는 유연 레이아웃) */
+    .hud-upper { display: flex; flex-direction: column; gap: 14px; pointer-events: none; }
+    .hud-sub-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; pointer-events: none;
+    }
+
+    /* 좌상단 맞춤형 요약 배너 (상단 대학/분기 바와 절대 겹치지 않음!) */
     #personal-mini-card {
-      pointer-events: auto; position: fixed; top: 72px; left: 18px; z-index: 25;
+      pointer-events: auto; z-index: 25;
       width: 340px; max-width: calc(100vw - 36px);
       background: linear-gradient(155deg, rgba(46, 28, 17, 0.92), rgba(26, 15, 9, 0.92));
       backdrop-filter: blur(14px);
@@ -196,7 +203,7 @@
 
     /* 우상단 열품타 스타일 공부 타이머 (pointer-events: auto 완비) */
     #study-timer-widget {
-      pointer-events: auto; position: fixed; top: 72px; right: 18px; z-index: 45;
+      pointer-events: auto; z-index: 45; margin-left: auto;
       width: 282px;
       background: linear-gradient(160deg, rgba(44, 26, 16, 0.95), rgba(25, 14, 8, 0.96));
       backdrop-filter: blur(16px);
@@ -221,7 +228,7 @@
     }
 
     #toast-msg {
-      position: fixed; top: 74px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      position: fixed; top: 118px; left: 50%; transform: translateX(-50%) translateY(-10px);
       z-index: 95;
       background: linear-gradient(135deg, rgba(66, 39, 22, 0.96), rgba(38, 22, 12, 0.96));
       border: 1.5px solid var(--season-accent);
@@ -450,79 +457,83 @@
        2. 클래식 우드톤 HUD & 상시 열품타 공부 타이머
        ========================================== -->
   <div class="hud-layer" id="hud-layer">
-    <div class="hud-top">
-      <div class="glass-pill">
-        <span class="status-dot"></span>
-        <strong class="serif">온라인 새벽별당 3D</strong>
-        <span style="color:#8c735a;">|</span>
-        <span id="user-badge" style="color:var(--brass-light);">👤 대기</span>
-        <span style="color:#8c735a;">|</span>
-        <span style="color:#a7f3d0; font-weight:800;">★ <span id="user-points">180</span> P</span>
-        <span style="color:#8c735a;">|</span>
-        <span style="color:#fde68a; font-weight:700;">🔥 공부 <span id="hud-study-time">00:00:00</span></span>
-        <span id="pending-pts-badge" style="display:none; color:#fbbf24; font-size:11px; font-weight:700;"></span>
+    <div class="hud-upper">
+      <div class="hud-top">
+        <div class="glass-pill">
+          <span class="status-dot"></span>
+          <strong class="serif">온라인 새벽별당 3D</strong>
+          <span style="color:#8c735a;">|</span>
+          <span id="user-badge" style="color:var(--brass-light);">👤 대기</span>
+          <span style="color:#8c735a;">|</span>
+          <span style="color:#a7f3d0; font-weight:800;">★ <span id="user-points">180</span> P</span>
+          <span style="color:#8c735a;">|</span>
+          <span style="color:#fde68a; font-weight:700;">🔥 공부 <span id="hud-study-time">00:00:00</span></span>
+          <span id="pending-pts-badge" style="display:none; color:#fbbf24; font-size:11px; font-weight:700;"></span>
+        </div>
+
+        <div class="hud-top-right">
+          <select id="dept-select" class="season-select" style="border-color:rgba(216,169,98,0.68); color:var(--brass-light);" onchange="changeDeptMode(this.value)">
+            <option value="의생명과학대학">🩺 의생명과학대학</option>
+            <option value="공과대학" selected>⚙️ 공과대학</option>
+            <option value="자연과학대학">🔬 자연과학대학</option>
+            <option value="사회과학대학">🏛️ 사회과학대학</option>
+            <option value="인문대학">📖 인문대학</option>
+          </select>
+          <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
+            <option value="spring">🌸 봄 (1분기·연두/노랑) — 전공 입문 중심 × 교양</option>
+            <option value="summer">☀️ 여름 (2분기·파랑) — 7월 문학 87.9% 피크 중심</option>
+            <option value="autumn">🍁 가을 (3분기·주황/갈색) — 2학기 전공·공채 중심</option>
+            <option value="winter" selected>❄️ 겨울 (4분기·하늘/하양·🎄트리) — 경제·심리 × 전공</option>
+          </select>
+          <button id="btn-timer-top" class="hud-btn-sm" onclick="toggleStudyTimerWidget()">⏱️ 공부 타이머</button>
+          <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 백색소음 OFF</button>
+          <button class="hud-btn-sm" onclick="resetCamera()">🎥 시점 초기화</button>
+        </div>
       </div>
 
-      <div class="hud-top-right">
-        <select id="dept-select" class="season-select" style="border-color:rgba(216,169,98,0.68); color:var(--brass-light);" onchange="changeDeptMode(this.value)">
-          <option value="의생명과학대학">🩺 의생명과학대학</option>
-          <option value="공과대학" selected>⚙️ 공과대학</option>
-          <option value="자연과학대학">🔬 자연과학대학</option>
-          <option value="사회과학대학">🏛️ 사회과학대학</option>
-          <option value="인문대학">📖 인문대학</option>
-        </select>
-        <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
-          <option value="spring">🌸 봄 (1분기·연두/노랑) — 전공 입문 중심 × 교양</option>
-          <option value="summer">☀️ 여름 (2분기·파랑) — 7월 문학 87.9% 피크 중심</option>
-          <option value="autumn">🍁 가을 (3분기·주황/갈색) — 2학기 전공·공채 중심</option>
-          <option value="winter" selected>❄️ 겨울 (4분기·하늘/하양·🎄트리) — 경제·심리 × 전공</option>
-        </select>
-        <button id="btn-timer-top" class="hud-btn-sm" onclick="toggleStudyTimerWidget()">⏱️ 공부 타이머</button>
-        <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 백색소음 OFF</button>
-        <button class="hud-btn-sm" onclick="resetCamera()">🎥 시점 초기화</button>
+      <div class="hud-sub-row">
+        <!-- 좌상단 맞춤형 큐레이션 안내 (상단 바 아래 자동 배치) -->
+        <div id="personal-mini-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--season-accent);" id="mini-season-title">❄️ 겨울(4분기) 내 학과 맞춤</span>
+            <button onclick="openShelfModal('foryou')" class="btn-page" style="padding:3px 9px; font-size:11px;">추천 보기</button>
+          </div>
+          <div id="mini-rec-desc" style="font-size:12px; color:var(--parchment-sub); line-height:1.48;"></div>
+        </div>
+
+        <!-- 우상단 열품타(YPT) 스타일 상시 공부 타이머 위젯 -->
+        <div id="study-timer-widget">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="serif" style="font-size:13.5px; font-weight:800; color:var(--brass-light);">🔥 새벽별당 열품타 타이머</span>
+            <button onclick="toggleStudyTimerWidget(false)" style="background:none; border:none; color:#b8a389; cursor:pointer; font-size:15px;">✕</button>
+          </div>
+
+          <div class="timer-mode-row">
+            <button id="mode-stopwatch" class="timer-mode-btn active" onclick="setTimerMode('stopwatch')">⏱️ 스톱워치 (열품타)</button>
+            <button id="mode-pomodoro" class="timer-mode-btn" onclick="setTimerMode('pomodoro')">🍅 뽀모도로 (25분)</button>
+          </div>
+
+          <select id="study-subject" class="form-select" style="padding:7px 10px; font-size:12px;">
+            <option value="전공 공부">📘 전공 공부</option>
+            <option value="시험·자격증">📝 시험 · 자격증 준비</option>
+            <option value="독서·서평">📖 독서 · 북큐레이션 탐독</option>
+            <option value="과제·프로젝트">💻 과제 · 데이터 프로젝트</option>
+          </select>
+
+          <div class="timer-clock" id="timer-display">00:00:00</div>
+
+          <div class="timer-today-bar">
+            <span>오늘 누적 공부시간</span>
+            <strong id="today-study-total" style="font-variant-numeric:tabular-nums;">00:00:00</strong>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+            <button id="btn-timer-start" class="btn-login" style="margin:0; padding:9px; font-size:12.5px; font-family:Pretendard,sans-serif;" onclick="startOrPauseTimer()">▶ 공부 시작</button>
+            <button class="btn-page" style="padding:9px;" onclick="saveStudySession()">💾 기록 저장</button>
+          </div>
+          <button class="btn-demo" style="margin:0; padding:7px; font-size:11.5px;" onclick="demoAddStudyMinutes(30)">⚡ 시연: +30분 공부 기록 반영 (+15P &amp; 랭킹 상승)</button>
+        </div>
       </div>
-    </div>
-
-    <!-- 좌상단 맞춤형 큐레이션 안내 -->
-    <div id="personal-mini-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:11.5px; font-weight:800; color:var(--season-accent);" id="mini-season-title">❄️ 겨울(4분기) 내 학과 맞춤</span>
-        <button onclick="openShelfModal('foryou')" class="btn-page" style="padding:3px 9px; font-size:11px;">추천 보기</button>
-      </div>
-      <div id="mini-rec-desc" style="font-size:12px; color:var(--parchment-sub); line-height:1.48;"></div>
-    </div>
-
-    <!-- 우상단 열품타(YPT) 스타일 상시 공부 타이머 위젯 -->
-    <div id="study-timer-widget">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="serif" style="font-size:13.5px; font-weight:800; color:var(--brass-light);">🔥 새벽별당 열품타 타이머</span>
-        <button onclick="toggleStudyTimerWidget(false)" style="background:none; border:none; color:#b8a389; cursor:pointer; font-size:15px;">✕</button>
-      </div>
-
-      <div class="timer-mode-row">
-        <button id="mode-stopwatch" class="timer-mode-btn active" onclick="setTimerMode('stopwatch')">⏱️ 스톱워치 (열품타)</button>
-        <button id="mode-pomodoro" class="timer-mode-btn" onclick="setTimerMode('pomodoro')">🍅 뽀모도로 (25분)</button>
-      </div>
-
-      <select id="study-subject" class="form-select" style="padding:7px 10px; font-size:12px;">
-        <option value="전공 공부">📘 전공 공부</option>
-        <option value="시험·자격증">📝 시험 · 자격증 준비</option>
-        <option value="독서·서평">📖 독서 · 북큐레이션 탐독</option>
-        <option value="과제·프로젝트">💻 과제 · 데이터 프로젝트</option>
-      </select>
-
-      <div class="timer-clock" id="timer-display">00:00:00</div>
-
-      <div class="timer-today-bar">
-        <span>오늘 누적 공부시간</span>
-        <strong id="today-study-total" style="font-variant-numeric:tabular-nums;">00:00:00</strong>
-      </div>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-        <button id="btn-timer-start" class="btn-login" style="margin:0; padding:9px; font-size:12.5px; font-family:Pretendard,sans-serif;" onclick="startOrPauseTimer()">▶ 공부 시작</button>
-        <button class="btn-page" style="padding:9px;" onclick="saveStudySession()">💾 기록 저장</button>
-      </div>
-      <button class="btn-demo" style="margin:0; padding:7px; font-size:11.5px;" onclick="demoAddStudyMinutes(30)">⚡ 시연: +30분 공부 기록 반영 (+15P &amp; 랭킹 상승)</button>
     </div>
 
     <!-- 하단 도크 -->
@@ -619,57 +630,57 @@
       reviews: b.reviews || [{ user: `${b.branch.split(' ')[0]} 이용자`, rating: 5, text: '새벽별당 큐레이션 서가에서 발견하고 유익하게 읽었습니다.' }]
     }));
 
-    // 우드톤+갈색 기본 틀을 유지하면서 계절별 하늘·배경·조명·파티클·러그·UI 색감 전면 전환!
+    // 우드톤+갈색 기본 틀과 어두운 심야 새벽별당 무드를 유지하면서 계절별 밤하늘·조명·파티클 전환!
     const SEASON_META = {
       spring: {
         name: '🌸 봄 (1분기·개강)', primaryAxis: 'major',
-        // 봄: 연두색, 노란색
-        skyTop: '#2b4a26', skyMid: '#7cb847', skyHorizon: '#fef08a',
-        fogHex: 0x557537, bgHex: 0x3b592c,
-        hemiSky: 0xfef08a, hemiGround: 0x5c3c22,
-        sunColor: 0xfde047, sunIntensity: 0.95, orbColor: 0xfef08a,
-        rugHex: 0x4b5e2e, shelfHex: 0xbef264, boardEmissive: 0x65a30d,
+        // 봄: 어두운 심야 연두색 · 노란색 달빛 무드
+        skyTop: '#060f07', skyMid: '#132612', skyHorizon: '#354a1c',
+        fogHex: 0x0d190c, bgHex: 0x081108,
+        hemiSky: 0xa3e635, hemiGround: 0x3b2414,
+        sunColor: 0xe5d36c, sunIntensity: 0.55, orbColor: 0xfef08a,
+        shelfHex: 0xbef264, boardEmissive: 0x4d7c0f,
         particleColor: 0xfef08a, particleMode: 'floatUp',
-        cssAccent: '#bef264', cssAccent2: '#fef08a', cssTint: 'rgba(132, 204, 22, 0.24)',
+        cssAccent: '#bef264', cssAccent2: '#fef08a', cssTint: 'rgba(132, 204, 22, 0.2)',
         focus: '새 학기 개강 시즌 — 우리 단과대 전공 입문·실습 필독서 중심 × 20대 교양',
         dataStat: '학기 중 전공·자격증 수요 집중 구간'
       },
       summer: {
         name: '☀️ 여름 (2분기·방학)', primaryAxis: 'literature',
-        // 여름: 파란색
-        skyTop: '#0a2558', skyMid: '#1d63c4', skyHorizon: '#60a5fa',
-        fogHex: 0x164482, bgHex: 0x0f2f63,
-        hemiSky: 0x93c5fd, hemiGround: 0x573720,
-        sunColor: 0xbae6fd, sunIntensity: 0.92, orbColor: 0x93c5fd,
-        rugHex: 0x183e6e, shelfHex: 0x38bdf8, boardEmissive: 0x1d4ed8,
+        // 여름: 깊은 심야 파란색 밤하늘 무드
+        skyTop: '#030816', skyMid: '#081b3b', skyHorizon: '#163d70',
+        fogHex: 0x07142b, bgHex: 0x050e20,
+        hemiSky: 0x60a5fa, hemiGround: 0x382214,
+        sunColor: 0x93c5fd, sunIntensity: 0.54, orbColor: 0xbfdbfe,
+        shelfHex: 0x38bdf8, boardEmissive: 0x1d4ed8,
         particleColor: 0x93c5fd, particleMode: 'breeze',
-        cssAccent: '#60a5fa', cssAccent2: '#bae6fd', cssTint: 'rgba(37, 99, 235, 0.26)',
+        cssAccent: '#60a5fa', cssAccent2: '#bae6fd', cssTint: 'rgba(37, 99, 235, 0.22)',
         focus: '실측 7월 문학 30,816건(87.9%·연중 최고 피크) — 여름방학 문학·SF 메인 × 방학 전공',
         dataStat: '실측 7월 전체 대출 35,071건 중 800 문학 30,816건(87.9%) 연중 최고 피크'
       },
       autumn: {
         name: '🍁 가을 (3분기·개강)', primaryAxis: 'major',
-        // 가을: 주황, 갈색
-        skyTop: '#3d1c0c', skyMid: '#a84a14', skyHorizon: '#fb923c',
-        fogHex: 0x693014, bgHex: 0x451f0d,
-        hemiSky: 0xfdba74, hemiGround: 0x422110,
-        sunColor: 0xfb923c, sunIntensity: 0.9, orbColor: 0xfb923c,
-        rugHex: 0x612914, shelfHex: 0xfb923c, boardEmissive: 0xb45309,
+        // 가을: 어두운 밤노을 주황 · 갈색 무드
+        skyTop: '#0f0704', skyMid: '#281308', skyHorizon: '#592810',
+        fogHex: 0x1a0d07, bgHex: 0x120905,
+        hemiSky: 0xd97706, hemiGround: 0x30180b,
+        sunColor: 0xf59e0b, sunIntensity: 0.52, orbColor: 0xfdba74,
+        shelfHex: 0xfb923c, boardEmissive: 0x9a3412,
         particleColor: 0xfb923c, particleMode: 'leavesFall',
-        cssAccent: '#fb923c', cssAccent2: '#fed7aa', cssTint: 'rgba(217, 119, 6, 0.28)',
+        cssAccent: '#fb923c', cssAccent2: '#fed7aa', cssTint: 'rgba(217, 119, 6, 0.22)',
         focus: '2학기 개강·공채 시즌 — 우리 단과대 핵심 전공·공채 필독서 중심 × 독서 교양',
         dataStat: '2학기 심화 전공·공채·자격증 수요 집중 구간'
       },
       winter: {
         name: '❄️ 겨울 (4분기·방학)', primaryAxis: 'dual',
-        // 겨울: 하늘색, 하얀색 + 크리스마스 분위기 & 트리!
-        skyTop: '#4a8ec2', skyMid: '#9fd8f9', skyHorizon: '#f8fafc',
-        fogHex: 0x7cb3d8, bgHex: 0x5c9ac7,
-        hemiSky: 0xf0f9ff, hemiGround: 0x5c3c24,
-        sunColor: 0xffffff, sunIntensity: 0.98, orbColor: 0xffffff,
-        rugHex: 0x305575, shelfHex: 0x7dd3fc, boardEmissive: 0x0284c7,
+        // 겨울: 고요하고 어두운 겨울 하늘색 · 하얀 눈빛 + 🎄 크리스마스 트리!
+        skyTop: '#06111f', skyMid: '#122840', skyHorizon: '#2f516e',
+        fogHex: 0x0c1d2f, bgHex: 0x081424,
+        hemiSky: 0xbae6fd, hemiGround: 0x3b2414,
+        sunColor: 0xe0f2fe, sunIntensity: 0.58, orbColor: 0xf8fafc,
+        shelfHex: 0x7dd3fc, boardEmissive: 0x0369a1,
         particleColor: 0xffffff, particleMode: 'snow',
-        cssAccent: '#7dd3fc', cssAccent2: '#f8fafc', cssTint: 'rgba(125, 211, 252, 0.26)',
+        cssAccent: '#7dd3fc', cssAccent2: '#f8fafc', cssTint: 'rgba(125, 211, 252, 0.22)',
         focus: '실측 1월 사회과학(3,511건)·철학/심리(1,962건) 연중 피크 — 경제·심리 × 전공 심화 · 🎄 크리스마스',
         dataStat: '실측 1월 전체 대출 36,888건(연중 최대) · 사회과학·철학/심리 연중 최고 피크'
       }
@@ -802,7 +813,7 @@
     // =========================================================================
     let scene, camera, renderer, clock;
     let player, playerTarget = null, playerSpeed = 5.4, playerLabelEl = null;
-    let floorMesh, rugMesh, clickRing, skyDomeMesh, celestialOrb, weatherPoints, weatherVel = [];
+    let floorMesh, clickRing, skyDomeMesh, celestialOrb, starPoints, weatherPoints, weatherVel = [];
     let hemiLight, mainDirLight, foryouBoardMat;
     let seasonalShelfLight = null, seasonalHeroMats = [], seasonalShelfLabelEl = null, foryouBoardLabelEl = null;
     let christmasGroup = null, christmasLabelEl = null, treeFairyLights = [], treeStarLight = null;
@@ -812,23 +823,22 @@
     let isDragging = false, prevMouse = { x: 0, y: 0 }, dragMoved = 0;
     const keys = {};
 
-    // 절차적 클래식 원목 바닥 텍스처 생성 (외부 이미지 의존성 0%)
+    // 절차적 클래식 원목 바닥 텍스처 생성 (깊고 차분한 심야 월넛 원목)
     function makeWoodPlankTexture() {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#5c3c22';
+      ctx.fillStyle = '#3f2716';
       ctx.fillRect(0, 0, 512, 512);
       const planks = 8, ph = 512 / planks;
       for (let i = 0; i < planks; i++) {
-        const shade = 82 + (i % 3) * 11;
-        ctx.fillStyle = `rgb(${shade + 16}, ${Math.floor(shade * 0.65)}, ${Math.floor(shade * 0.36)})`;
+        const shade = 56 + (i % 3) * 9;
+        ctx.fillStyle = `rgb(${shade + 12}, ${Math.floor(shade * 0.64)}, ${Math.floor(shade * 0.36)})`;
         ctx.fillRect(0, i * ph + 2, 512, ph - 3);
-        ctx.strokeStyle = 'rgba(30, 16, 8, 0.45)';
+        ctx.strokeStyle = 'rgba(20, 10, 5, 0.55)';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(0, i * ph); ctx.lineTo(512, i * ph); ctx.stroke();
-        // 미세한 나뭇결
-        ctx.strokeStyle = 'rgba(255, 224, 180, 0.06)';
+        ctx.strokeStyle = 'rgba(255, 224, 180, 0.05)';
         for (let g = 0; g < 6; g++) {
           ctx.beginPath();
           ctx.moveTo(0, i * ph + 8 + g * 9);
@@ -860,8 +870,8 @@
     function init3DScene() {
       const container = document.getElementById('canvas-container');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x5c9ac7);
-      scene.fog = new THREE.FogExp2(0x7cb3d8, 0.012);
+      scene.background = new THREE.Color(0x081424);
+      scene.fog = new THREE.FogExp2(0x0c1d2f, 0.016);
 
       camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 220);
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -871,10 +881,10 @@
       container.appendChild(renderer.domElement);
       clock = new THREE.Clock();
 
-      hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x5c3c24, 0.85);
+      hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x3b2414, 0.48);
       scene.add(hemiLight);
 
-      mainDirLight = new THREE.DirectionalLight(0xffffff, 0.92);
+      mainDirLight = new THREE.DirectionalLight(0xe0f2fe, 0.56);
       mainDirLight.position.set(-14, 24, -12);
       mainDirLight.castShadow = true;
       scene.add(mainDirLight);
@@ -914,9 +924,25 @@
       );
       scene.add(skyDomeMesh);
 
-      // 해 / 달 오브제
+      // 밤하늘의 은은한 별빛 900개 (기존 새벽별당 심야 감성 유지!)
+      const starGeo = new THREE.BufferGeometry();
+      const sPos = new Float32Array(900 * 3);
+      for (let i = 0; i < 900; i++) {
+        const r = 42 + Math.random() * 42, th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.46;
+        sPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        sPos[i * 3 + 1] = 10 + r * Math.cos(ph);
+        sPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      starPoints = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ color: 0xf1f5f9, size: 0.36, transparent: true, opacity: 0.82, fog: false })
+      );
+      scene.add(starPoints);
+
+      // 달 오브제
       celestialOrb = new THREE.Mesh(
-        new THREE.SphereGeometry(3.1, 24, 24),
+        new THREE.SphereGeometry(2.5, 24, 24),
         new THREE.MeshBasicMaterial({ color: sm.orbColor, fog: false })
       );
       celestialOrb.position.set(-22, 26, -42);
@@ -946,30 +972,15 @@
     }
 
     function createClassicWoodArchitecture() {
-      // 원목 마루 바닥
+      // 원목 마루 바닥 (러그 없이 깔끔한 다크 월넛 원목 바닥)
       floorMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(28, 22),
-        new THREE.MeshStandardMaterial({ map: makeWoodPlankTexture(), roughness: 0.72, metalness: 0.05 })
+        new THREE.MeshStandardMaterial({ map: makeWoodPlankTexture(), roughness: 0.78, metalness: 0.04 })
       );
       floorMesh.rotation.x = -Math.PI / 2; floorMesh.receiveShadow = true;
       scene.add(floorMesh);
 
-      // 중앙 러그 + 엔틱 황동 테두리 (러그 색감은 계절에 맞춰 조화롭게 변경!)
-      const rugTrim = new THREE.Mesh(
-        new THREE.PlaneGeometry(11.4, 7.2),
-        new THREE.MeshStandardMaterial({ color: 0xc5954b, roughness: 0.65 })
-      );
-      rugTrim.rotation.x = -Math.PI / 2; rugTrim.position.set(2.2, 0.012, 0.2);
-      scene.add(rugTrim);
-
-      rugMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(10.8, 6.6),
-        new THREE.MeshStandardMaterial({ color: 0x305575, roughness: 0.92 })
-      );
-      rugMesh.rotation.x = -Math.PI / 2; rugMesh.position.set(2.2, 0.018, 0.2);
-      scene.add(rugMesh);
-
-      // 클래식 마호가니 & 월넛 원목 벽체 (낮은 웨인스코팅 + 탁 트인 개방형 아치로 사계절 하늘 감상!)
+      // 클래식 마호가니 & 월넛 원목 벽체 (낮은 웨인스코팅 + 탁 트인 개방형 아치로 사계절 밤하늘 감상!)
       const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3d2314, roughness: 0.78 });
       const warmOakMat = new THREE.MeshStandardMaterial({ color: 0x7a4e2c, roughness: 0.65 });
       const brassMat = new THREE.MeshStandardMaterial({ color: 0xd8a962, roughness: 0.35, metalness: 0.65 });
@@ -1401,6 +1412,7 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+      if (starPoints) starPoints.rotation.y = t * 0.007;
 
       // 계절별 날씨·빛 파티클 애니메이션 (눈 / 낙엽 / 여름 물빛 / 봄 꽃가루)
       if (weatherPoints) {
@@ -1619,7 +1631,6 @@
         mainDirLight.color.setHex(sm.sunColor);
         mainDirLight.intensity = sm.sunIntensity;
       }
-      if (rugMesh) rugMesh.material.color.setHex(sm.rugHex);
       if (foryouBoardMat) foryouBoardMat.emissive.setHex(sm.boardEmissive);
       if (weatherPoints) weatherPoints.material.color.setHex(sm.particleColor);
 
