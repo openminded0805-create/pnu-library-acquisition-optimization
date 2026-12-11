@@ -25,11 +25,11 @@
       --glass-wood: rgba(34, 20, 12, 0.86);
       --glass-border: rgba(216, 169, 98, 0.36);
 
-      /* 계절별 동적 강조 색감 (JS에서 분기 전환 시 자동 갱신) */
-      --season-accent: #7dd3fc;
-      --season-accent-2: #f8fafc;
-      --season-tint: rgba(56, 130, 184, 0.24);
-      --season-glow: rgba(186, 230, 253, 0.34);
+      /* 클래식 앤틱 골드 포인트 (사계절 공통 고정 무드) */
+      --season-accent: #e7c27d;
+      --season-accent-2: #fbf4e6;
+      --season-tint: rgba(216, 169, 98, 0.18);
+      --season-glow: rgba(240, 207, 146, 0.28);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -397,8 +397,8 @@
       <h1 class="login-title">온라인 새벽별당 3D</h1>
       <div class="login-divider"></div>
       <p class="login-sub">
-        고풍스러운 원목 서재에 사계절의 하늘과 빛을 담다<br />
-        실측 62권 전공×계절 피크 큐레이션 · 열품타 스터디 · 겨울 크리스마스 트리
+        고풍스러운 원목 서재에서 만나는 부산대학교 도서관<br />
+        실측 62권 맞춤형 북큐레이션 · 분기별 온라인 서가 · 열품타 스터디
       </p>
 
       <form id="pnu-login-form" onsubmit="handleLogin(event)">
@@ -433,12 +433,12 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="login-season">입장 계절 분위기</label>
+            <label for="login-season">분기 선택</label>
             <select id="login-season" class="form-select" onchange="previewSeasonFromLogin(this.value)">
-              <option value="spring">🌸 봄 (연두·노랑)</option>
-              <option value="summer">☀️ 여름 (파랑)</option>
-              <option value="autumn">🍁 가을 (주황·갈색)</option>
-              <option value="winter" selected>❄️ 겨울 (하늘·하양·트리)</option>
+              <option value="spring">🌸 봄 (1분기)</option>
+              <option value="summer">☀️ 여름 (2분기)</option>
+              <option value="autumn">🍁 가을 (3분기)</option>
+              <option value="winter" selected>❄️ 겨울 (4분기)</option>
             </select>
           </div>
         </div>
@@ -448,7 +448,7 @@
 
       <button class="btn-demo" onclick="fillDemoLogin()">✦ 체험 계정 자동 입력 (202312345 · 별빛읽는 효원인)</button>
       <p class="login-notice">
-        ※ 로그인 전에도 위 ‘입장 계절 분위기’를 바꾸면 뒤편 3D 원목 도서관의 하늘과 트리가 실시간 전환됩니다.
+        ※ 시연용 프로토타입이며 학번·비밀번호는 외부로 전송되지 않습니다.
       </p>
     </div>
   </div>
@@ -480,10 +480,10 @@
             <option value="인문대학">📖 인문대학</option>
           </select>
           <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
-            <option value="spring">🌸 봄 (1분기·연두/노랑) — 전공 입문 중심 × 교양</option>
-            <option value="summer">☀️ 여름 (2분기·파랑) — 7월 문학 87.9% 피크 중심</option>
-            <option value="autumn">🍁 가을 (3분기·주황/갈색) — 2학기 전공·공채 중심</option>
-            <option value="winter" selected>❄️ 겨울 (4분기·하늘/하양·🎄트리) — 경제·심리 × 전공</option>
+            <option value="spring">🌸 봄 (1분기)</option>
+            <option value="summer">☀️ 여름 (2분기)</option>
+            <option value="autumn">🍁 가을 (3분기)</option>
+            <option value="winter" selected>❄️ 겨울 (4분기)</option>
           </select>
           <button id="btn-timer-top" class="hud-btn-sm" onclick="toggleStudyTimerWidget()">⏱️ 공부 타이머</button>
           <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 백색소음 OFF</button>
@@ -539,7 +539,7 @@
     <!-- 하단 도크 -->
     <div class="hud-bottom">
       <div class="center-guide">
-        💡 우상단 <strong>분기 선택</strong>으로 사계절 하늘·배경 색감과 <strong>겨울 🎄 크리스마스 트리</strong>를 체험하세요 · 빈 의자 클릭 시 상시 착석!
+        💡 각 3D 서가를 클릭하면 해당 서가 전용 북큐레이션이 열립니다 · 빈 원목 의자를 클릭해 언제든 앉아서 공부할 수 있어요!
       </div>
       <div class="dock-bar">
         <button class="dock-btn primary" onclick="openShelfModal('foryou')">🎯 내 학과 맞춤</button>
@@ -630,60 +630,12 @@
       reviews: b.reviews || [{ user: `${b.branch.split(' ')[0]} 이용자`, rating: 5, text: '새벽별당 큐레이션 서가에서 발견하고 유익하게 읽었습니다.' }]
     }));
 
-    // 우드톤+갈색 기본 틀과 어두운 심야 새벽별당 무드를 유지하면서 계절별 밤하늘·조명·파티클 전환!
+    // 분기별 전시 메타 (배경 색감은 심야 클래식 원목 무드로 고정, 분기별 전시 도서만 전환)
     const SEASON_META = {
-      spring: {
-        name: '🌸 봄 (1분기·개강)', primaryAxis: 'major',
-        // 봄: 어두운 심야 연두색 · 노란색 달빛 무드
-        skyTop: '#060f07', skyMid: '#132612', skyHorizon: '#354a1c',
-        fogHex: 0x0d190c, bgHex: 0x081108,
-        hemiSky: 0xa3e635, hemiGround: 0x3b2414,
-        sunColor: 0xe5d36c, sunIntensity: 0.55, orbColor: 0xfef08a,
-        shelfHex: 0xbef264, boardEmissive: 0x4d7c0f,
-        particleColor: 0xfef08a, particleMode: 'floatUp',
-        cssAccent: '#bef264', cssAccent2: '#fef08a', cssTint: 'rgba(132, 204, 22, 0.2)',
-        focus: '새 학기 개강 시즌 — 우리 단과대 전공 입문·실습 필독서 중심 × 20대 교양',
-        dataStat: '학기 중 전공·자격증 수요 집중 구간'
-      },
-      summer: {
-        name: '☀️ 여름 (2분기·방학)', primaryAxis: 'literature',
-        // 여름: 깊은 심야 파란색 밤하늘 무드
-        skyTop: '#030816', skyMid: '#081b3b', skyHorizon: '#163d70',
-        fogHex: 0x07142b, bgHex: 0x050e20,
-        hemiSky: 0x60a5fa, hemiGround: 0x382214,
-        sunColor: 0x93c5fd, sunIntensity: 0.54, orbColor: 0xbfdbfe,
-        shelfHex: 0x38bdf8, boardEmissive: 0x1d4ed8,
-        particleColor: 0x93c5fd, particleMode: 'breeze',
-        cssAccent: '#60a5fa', cssAccent2: '#bae6fd', cssTint: 'rgba(37, 99, 235, 0.22)',
-        focus: '실측 7월 문학 30,816건(87.9%·연중 최고 피크) — 여름방학 문학·SF 메인 × 방학 전공',
-        dataStat: '실측 7월 전체 대출 35,071건 중 800 문학 30,816건(87.9%) 연중 최고 피크'
-      },
-      autumn: {
-        name: '🍁 가을 (3분기·개강)', primaryAxis: 'major',
-        // 가을: 어두운 밤노을 주황 · 갈색 무드
-        skyTop: '#0f0704', skyMid: '#281308', skyHorizon: '#592810',
-        fogHex: 0x1a0d07, bgHex: 0x120905,
-        hemiSky: 0xd97706, hemiGround: 0x30180b,
-        sunColor: 0xf59e0b, sunIntensity: 0.52, orbColor: 0xfdba74,
-        shelfHex: 0xfb923c, boardEmissive: 0x9a3412,
-        particleColor: 0xfb923c, particleMode: 'leavesFall',
-        cssAccent: '#fb923c', cssAccent2: '#fed7aa', cssTint: 'rgba(217, 119, 6, 0.22)',
-        focus: '2학기 개강·공채 시즌 — 우리 단과대 핵심 전공·공채 필독서 중심 × 독서 교양',
-        dataStat: '2학기 심화 전공·공채·자격증 수요 집중 구간'
-      },
-      winter: {
-        name: '❄️ 겨울 (4분기·방학)', primaryAxis: 'dual',
-        // 겨울: 고요하고 어두운 겨울 하늘색 · 하얀 눈빛 + 🎄 크리스마스 트리!
-        skyTop: '#06111f', skyMid: '#122840', skyHorizon: '#2f516e',
-        fogHex: 0x0c1d2f, bgHex: 0x081424,
-        hemiSky: 0xbae6fd, hemiGround: 0x3b2414,
-        sunColor: 0xe0f2fe, sunIntensity: 0.58, orbColor: 0xf8fafc,
-        shelfHex: 0x7dd3fc, boardEmissive: 0x0369a1,
-        particleColor: 0xffffff, particleMode: 'snow',
-        cssAccent: '#7dd3fc', cssAccent2: '#f8fafc', cssTint: 'rgba(125, 211, 252, 0.22)',
-        focus: '실측 1월 사회과학(3,511건)·철학/심리(1,962건) 연중 피크 — 경제·심리 × 전공 심화 · 🎄 크리스마스',
-        dataStat: '실측 1월 전체 대출 36,888건(연중 최대) · 사회과학·철학/심리 연중 최고 피크'
-      }
+      spring: { name: '🌸 봄 (1분기)', primaryAxis: 'major' },
+      summer: { name: '☀️ 여름 (2분기)', primaryAxis: 'literature' },
+      autumn: { name: '🍁 가을 (3분기)', primaryAxis: 'major' },
+      winter: { name: '❄️ 겨울 (4분기)', primaryAxis: 'dual' }
     };
 
     const ALL_DEPTS = ['의생명과학대학', '공과대학', '자연과학대학', '사회과학대학', '인문대학'];
@@ -870,8 +822,8 @@
     function init3DScene() {
       const container = document.getElementById('canvas-container');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x081424);
-      scene.fog = new THREE.FogExp2(0x0c1d2f, 0.016);
+      scene.background = new THREE.Color(0x050c1a);
+      scene.fog = new THREE.FogExp2(0x050c1a, 0.017);
 
       camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 220);
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -881,10 +833,10 @@
       container.appendChild(renderer.domElement);
       clock = new THREE.Clock();
 
-      hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x3b2414, 0.48);
+      hemiLight = new THREE.HemisphereLight(0x60a5fa, 0x3b2414, 0.56);
       scene.add(hemiLight);
 
-      mainDirLight = new THREE.DirectionalLight(0xe0f2fe, 0.56);
+      mainDirLight = new THREE.DirectionalLight(0x93c5fd, 0.62);
       mainDirLight.position.set(-14, 24, -12);
       mainDirLight.castShadow = true;
       scene.add(mainDirLight);
@@ -915,16 +867,7 @@
     }
 
     function createSeasonalSkyAndWeather() {
-      // 사계절 그라데이션 하늘 돔
-      const sm = SEASON_META[state.season];
-      const skyTex = makeSkyGradientTexture(sm.skyTop, sm.skyMid, sm.skyHorizon);
-      skyDomeMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(96, 32, 24),
-        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-      );
-      scene.add(skyDomeMesh);
-
-      // 밤하늘의 은은한 별빛 900개 (기존 새벽별당 심야 감성 유지!)
+      // 기존 새벽별당 심야 밤하늘 (900개 별빛 + 보름달 + 잔잔한 반딧불, 분기별 색감 고정)
       const starGeo = new THREE.BufferGeometry();
       const sPos = new Float32Array(900 * 3);
       for (let i = 0; i < 900; i++) {
@@ -936,37 +879,34 @@
       starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
       starPoints = new THREE.Points(
         starGeo,
-        new THREE.PointsMaterial({ color: 0xf1f5f9, size: 0.36, transparent: true, opacity: 0.82, fog: false })
+        new THREE.PointsMaterial({ color: 0xe0f2fe, size: 0.4, transparent: true, opacity: 0.88, fog: false })
       );
       scene.add(starPoints);
 
-      // 달 오브제
       celestialOrb = new THREE.Mesh(
-        new THREE.SphereGeometry(2.5, 24, 24),
-        new THREE.MeshBasicMaterial({ color: sm.orbColor, fog: false })
+        new THREE.SphereGeometry(2.4, 24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfef3c7, fog: false })
       );
-      celestialOrb.position.set(-22, 26, -42);
+      celestialOrb.position.set(-18, 28, -28);
       scene.add(celestialOrb);
 
-      // 계절별 날씨·빛 파티클 (눈 / 단풍 / 여름 물빛 / 봄 꽃가루)
-      const count = 320;
+      const count = 85;
       const geo = new THREE.BufferGeometry();
       const pos = new Float32Array(count * 3);
       weatherVel = [];
       for (let i = 0; i < count; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 34;
-        pos[i * 3 + 1] = 0.8 + Math.random() * 14;
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+        pos[i * 3] = (Math.random() - 0.5) * 26;
+        pos[i * 3 + 1] = 1.2 + Math.random() * 7.8;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 20;
         weatherVel.push({
-          speed: 0.45 + Math.random() * 0.9,
-          sway: Math.random() * Math.PI * 2,
-          drift: (Math.random() - 0.5) * 0.6
+          speed: 0.35 + Math.random() * 0.45,
+          sway: Math.random() * Math.PI * 2
         });
       }
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       weatherPoints = new THREE.Points(
         geo,
-        new THREE.PointsMaterial({ color: sm.particleColor, size: 0.24, transparent: true, opacity: 0.85 })
+        new THREE.PointsMaterial({ color: 0xfde68a, size: 0.17, transparent: true, opacity: 0.72 })
       );
       scene.add(weatherPoints);
     }
@@ -1414,30 +1354,10 @@
       const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       if (starPoints) starPoints.rotation.y = t * 0.007;
 
-      // 계절별 날씨·빛 파티클 애니메이션 (눈 / 낙엽 / 여름 물빛 / 봄 꽃가루)
+      // 잔잔한 심야 반딧불 애니메이션 (계절 색감 전환 없이 고요한 무드 유지)
       if (weatherPoints) {
-        const mode = SEASON_META[state.season].particleMode;
-        const posArr = weatherPoints.geometry.attributes.position.array;
-        for (let i = 0; i < weatherVel.length; i++) {
-          const v = weatherVel[i];
-          if (mode === 'snow') {
-            posArr[i * 3 + 1] -= v.speed * 1.4 * dt;
-            posArr[i * 3] += Math.sin(t * 1.2 + v.sway) * 0.35 * dt;
-            if (posArr[i * 3 + 1] < 0.2) posArr[i * 3 + 1] = 13.5;
-          } else if (mode === 'leavesFall') {
-            posArr[i * 3 + 1] -= v.speed * 0.95 * dt;
-            posArr[i * 3] += Math.cos(t * 1.5 + v.sway) * 0.65 * dt;
-            if (posArr[i * 3 + 1] < 0.2) posArr[i * 3 + 1] = 13.5;
-          } else if (mode === 'floatUp') {
-            posArr[i * 3 + 1] += v.speed * 0.48 * dt;
-            posArr[i * 3] += Math.sin(t + v.sway) * 0.4 * dt;
-            if (posArr[i * 3 + 1] > 14.0) posArr[i * 3 + 1] = 0.8;
-          } else {
-            posArr[i * 3] += Math.sin(t * 0.8 + v.sway) * 0.55 * dt;
-            posArr[i * 3 + 1] += Math.cos(t * 0.9 + v.sway) * 0.25 * dt;
-          }
-        }
-        weatherPoints.geometry.attributes.position.needsUpdate = true;
+        weatherPoints.position.y = Math.sin(t * 0.8) * 0.35;
+        weatherPoints.rotation.y = -t * 0.018;
       }
 
       // 겨울 크리스마스 트리 꼬마전구 반짝임!
@@ -1598,58 +1518,22 @@
       if (loginSel) loginSel.value = mode;
       applySeasonVisuals();
       const sm = SEASON_META[mode];
-      if (mode === 'winter') playChristmasChime();
-      showToast(`${sm.name} 하늘·배경 색감${mode === 'winter' ? '과 🎄 크리스마스 트리' : ''}로 공간이 전환되었습니다!`);
+      showToast(`${sm.name} · ${state.dept} 전시 서가로 전환되었습니다.`);
     }
 
-    // 공간 전체 배경·하늘·안개·조명·러그·파티클·크리스마스 트리·HUD 색감 일괄 전환!
+    // 배경 색감은 고정 유지하고 분기별 전시 도서 · 라벨 · 겨울 트리만 갱신
     function applySeasonVisuals() {
       const sm = SEASON_META[state.season];
 
-      // 1) CSS 계절 강조 변수 (우드톤 기본 틀 유지 + 계절 포인트 색감)
-      const root = document.documentElement;
-      root.style.setProperty('--season-accent', sm.cssAccent);
-      root.style.setProperty('--season-accent-2', sm.cssAccent2);
-      root.style.setProperty('--season-tint', sm.cssTint);
-
-      // 2) 3D 하늘 돔 + 배경 + 안개 + 해/달 + 조명 + 러그 + 파티클
-      if (scene) {
-        scene.background.setHex(sm.bgHex);
-        scene.fog.color.setHex(sm.fogHex);
-      }
-      if (skyDomeMesh) {
-        if (skyDomeMesh.material.map) skyDomeMesh.material.map.dispose();
-        skyDomeMesh.material.map = makeSkyGradientTexture(sm.skyTop, sm.skyMid, sm.skyHorizon);
-        skyDomeMesh.material.needsUpdate = true;
-      }
-      if (celestialOrb) celestialOrb.material.color.setHex(sm.orbColor);
-      if (hemiLight) {
-        hemiLight.color.setHex(sm.hemiSky);
-        hemiLight.groundColor.setHex(sm.hemiGround);
-      }
-      if (mainDirLight) {
-        mainDirLight.color.setHex(sm.sunColor);
-        mainDirLight.intensity = sm.sunIntensity;
-      }
-      if (foryouBoardMat) foryouBoardMat.emissive.setHex(sm.boardEmissive);
-      if (weatherPoints) weatherPoints.material.color.setHex(sm.particleColor);
-
-      // 3) 서가 조명 & 책등 강조 색감
-      if (seasonalShelfLight) seasonalShelfLight.color.setHex(sm.shelfHex);
-      seasonalHeroMats.forEach(m => { m.color.setHex(sm.shelfHex); m.emissive.setHex(sm.shelfHex); });
-
-      // 4) 겨울 전용 🎄 크리스마스 트리 표시/숨김
+      // 겨울(4분기)에만 크리스마스 트리 표시
       if (christmasGroup) christmasGroup.visible = (state.season === 'winter');
       if (christmasLabelEl && state.season !== 'winter') christmasLabelEl.style.display = 'none';
 
-      // 5) 3D 라벨 & 좌상단 맞춤형 미니 카드 업데이트
+      // 3D 라벨 & 좌상단 맞춤형 미니 카드 업데이트
       const { majorList, pairedList } = getSeasonalDeptBooks(state.dept, state.season);
       const totalCnt = majorList.length + pairedList.length;
       if (seasonalShelfLabelEl) {
-        const shelfTheme = sm.primaryAxis === 'literature'
-          ? `문학 피크 × ${state.dept}`
-          : (sm.primaryAxis === 'dual' ? `경제·심리 × ${state.dept}` : `${state.dept} 전공 전시`);
-        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] ${shelfTheme} (${totalCnt}권)`;
+        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] ${state.dept} 전시 (${totalCnt}권)`;
       }
       if (foryouBoardLabelEl) {
         foryouBoardLabelEl.innerHTML = `🎯 [서비스 2] ${state.dept} · ${sm.name} 맞춤 추천`;
@@ -1658,18 +1542,14 @@
       const miniDesc = document.getElementById('mini-rec-desc');
       if (miniTitle && miniDesc) {
         miniTitle.textContent = `${sm.name} · ${state.dept} 맞춤`;
-        let highlightLabel = `${state.dept} 필독서:`;
-        let highlightTitles = majorList.map(b => `『${b.title}』`).join(', ');
+        let highlightList = majorList;
         if (sm.primaryAxis === 'literature') {
-          const litTop = [...pairedList, ...majorList].filter(b => b.kdc_num === 8).slice(0, 3);
-          highlightLabel = '📖 7월 문학 87.9% 피크 추천:';
-          highlightTitles = litTop.map(b => `『${b.title}』`).join(', ');
+          highlightList = [...pairedList, ...majorList].filter(b => b.kdc_num === 8).slice(0, 3);
         } else if (sm.primaryAxis === 'dual') {
-          const dualTop = [pairedList[0], majorList[0]].filter(Boolean);
-          highlightLabel = '💰 1월 경제·심리 × 📘 전공:';
-          highlightTitles = dualTop.map(b => `『${b.title}』`).join(', ');
+          highlightList = [pairedList[0], majorList[0]].filter(Boolean);
         }
-        miniDesc.innerHTML = `${sm.focus}<br><strong style="color:var(--season-accent);">${highlightLabel}</strong> ${highlightTitles}`;
+        const highlightTitles = highlightList.map(b => `『${b.title}』`).join(', ');
+        miniDesc.innerHTML = `<strong style="color:var(--season-accent);">추천 도서:</strong> ${highlightTitles}`;
       }
     }
 
@@ -1864,29 +1744,29 @@
         if (sm.primaryAxis === 'literature') {
           const summerLitMain = [...pairedList, ...majorList.filter(b => b.kdc_num === 8)];
           const summerMajorSub = majorList.filter(b => b.kdc_num !== 8);
-          desc = `📊 <strong>실측 데이터 반영 (${sm.dataStat}):</strong> 여름방학은 문학·소설·SF 수요가 폭발하는 시기입니다. <strong>${targetDept}</strong> 취향의 <strong>여름 문학 피크 도서(${summerLitMain.length}권)</strong>를 최상단 메인으로 배치했습니다.`;
+          desc = `<strong>${sm.name} · ${targetDept}</strong> 이용자를 위해 엄선한 온라인 북큐레이션 서가입니다.`;
           sectionsHtml = `
-            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">📖 [메인 · 7월 문학 87.9% 피크] 여름방학 ${targetDept} 취향 문학·SF 추천 (${summerLitMain.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">📖 ${sm.name} · ${targetDept} 추천 문학 (${summerLitMain.length}권)</div>
             <div class="book-grid" style="margin-bottom:18px;">${summerLitMain.map(b => renderBookCardHtml(b)).join('')}</div>
             ${summerMajorSub.length ? `
-              <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 [서브] 여름방학 ${targetDept} 전공 예습 · 자격증·에세이 (${summerMajorSub.length}권)</div>
+              <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 ${sm.name} · ${targetDept} 추천 도서 (${summerMajorSub.length}권)</div>
               <div class="book-grid">${summerMajorSub.map(b => renderBookCardHtml(b)).join('')}</div>
             ` : ''}
           `;
         } else if (sm.primaryAxis === 'dual') {
-          desc = `📊 <strong>실측 데이터 반영 (${sm.dataStat}):</strong> 겨울방학(1월)은 경제·심리 교양 수요가 연중 최고치이면서 고시·전공 심화가 집중되는 시기입니다. <strong>경제·심리 피크 도서</strong>와 <strong>${targetDept} 겨울 전공 심화서</strong>를 투트랙으로 전시합니다.`;
+          desc = `<strong>${sm.name} · ${targetDept}</strong> 이용자를 위해 엄선한 온라인 북큐레이션 서가입니다.`;
           sectionsHtml = `
-            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">💰 [메인 ① · 1월 사회·심리 연중 피크] 겨울방학 ${targetDept} 추천 경제·심리 교양 (${pairedList.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">✨ ${sm.name} · ${targetDept} 추천 교양 (${pairedList.length}권)</div>
             <div class="book-grid" style="margin-bottom:18px;">${pairedList.map(b => renderBookCardHtml(b)).join('')}</div>
-            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 [메인 ② · 겨울 고시·심화] ${targetDept} 핵심 전공 필독서 (${majorList.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 ${sm.name} · ${targetDept} 추천 도서 (${majorList.length}권)</div>
             <div class="book-grid">${majorList.map(b => renderBookCardHtml(b)).join('')}</div>
           `;
         } else {
-          desc = `📊 <strong>실측 데이터 반영 (${sm.dataStat}):</strong> 학기 중 개강 시즌에는 수업·실습·공채 중심의 전공 수요가 높습니다. <strong>${targetDept}</strong> 전용 전공 필독서(${majorList.length}권)를 최상단에 배치했습니다.`;
+          desc = `<strong>${sm.name} · ${targetDept}</strong> 이용자를 위해 엄선한 온라인 북큐레이션 서가입니다.`;
           sectionsHtml = `
-            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 [메인 · 학기 중 전공 집중] ${targetDept} ${sm.name} 핵심 전공 필독서 (${majorList.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 ${sm.name} · ${targetDept} 추천 도서 (${majorList.length}권)</div>
             <div class="book-grid" style="margin-bottom:18px;">${majorList.map(b => renderBookCardHtml(b)).join('')}</div>
-            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">✨ [서브] ${sm.name} ${targetDept} 연관 20대 인기 교양 (${pairedList.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">✨ ${sm.name} · ${targetDept} 추천 교양 (${pairedList.length}권)</div>
             <div class="book-grid">${pairedList.map(b => renderBookCardHtml(b)).join('')}</div>
           `;
         }
@@ -1913,27 +1793,27 @@
           </div>
         `;
         if (sm.primaryAxis === 'literature') {
-          desc = `📊 <strong>${sm.dataStat}</strong> 데이터를 반영해, 여름방학에는 <strong>${targetDept} 취향의 문학·SF(${generalBooks.length}권)</strong>를 최상단에 우선 추천하고 아래에 전공 필독서를 배치했습니다.`;
+          desc = `<strong>${targetDept}</strong> 이용자를 위한 <strong>${sm.name}</strong> 맞춤 추천 서가입니다.`;
           sectionsHtml = `
-            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">📖 [여름방학 최우선 · 7월 문학 87.9% 피크] ${targetDept} 맞춤 문학·SF (${generalBooks.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">📖 ${sm.name} · ${targetDept} 추천 문학 (${generalBooks.length}권)</div>
             <div class="book-grid" style="margin-bottom:18px;">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
-            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 [${targetDept}] 방학 예습·전체 전공 필독서 (${majorBooks.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 ${targetDept} 추천 도서 (${majorBooks.length}권)</div>
             <div class="book-grid">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
           `;
         } else if (sm.primaryAxis === 'dual') {
-          desc = `📊 <strong>${sm.dataStat}</strong> 데이터를 반영해, 겨울방학에는 <strong>경제·심리 교양(${generalBooks.length}권)</strong>과 <strong>${targetDept} 겨울 심화 전공서(${majorBooks.length}권)</strong>를 우선 추천합니다.`;
+          desc = `<strong>${targetDept}</strong> 이용자를 위한 <strong>${sm.name}</strong> 맞춤 추천 서가입니다.`;
           sectionsHtml = `
-            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">💰 [겨울방학 최우선 · 1월 사회·심리 피크] ${targetDept} 추천 경제·심리 교양 (${generalBooks.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">✨ ${sm.name} · ${targetDept} 추천 교양 (${generalBooks.length}권)</div>
             <div class="book-grid" style="margin-bottom:18px;">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
-            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 [${targetDept}] 겨울 고시·심화 전공 필독서 (${majorBooks.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 ${targetDept} 추천 도서 (${majorBooks.length}권)</div>
             <div class="book-grid">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
           `;
         } else {
-          desc = `📊 <strong>${sm.dataStat}</strong> 데이터를 반영해, 학기 중에는 <strong>${targetDept} 전공 필독서(${majorBooks.length}권)</strong>를 최상단에 배치하고 20대 교양서를 함께 제안합니다.`;
+          desc = `<strong>${targetDept}</strong> 이용자를 위한 <strong>${sm.name}</strong> 맞춤 추천 서가입니다.`;
           sectionsHtml = `
-            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 [학기 중 최우선] ${targetDept} 전공 필독서 (${sm.name} 최상단 · ${majorBooks.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--brass-light); margin:6px 0 10px;">📘 ${targetDept} 추천 도서 (${majorBooks.length}권)</div>
             <div class="book-grid" style="margin-bottom:18px;">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
-            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">✨ [${targetDept}] 학생 추천 20대 교양 · 숨은 서가 (${generalBooks.length}권)</div>
+            <div style="font-size:14px; font-weight:800; color:var(--season-accent); margin:6px 0 10px;">✨ ${targetDept} 추천 교양 (${generalBooks.length}권)</div>
             <div class="book-grid">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
           `;
         }
