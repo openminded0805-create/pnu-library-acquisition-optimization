@@ -391,10 +391,10 @@
         </select>
         <!-- 계절·분기 선택 (선택 즉시 3D 서가 색감·조명·전시 도서가 바뀜!) -->
         <select id="season-select" class="season-select" onchange="changeSeasonMode(this.value)">
-          <option value="spring">🌸 봄 (1분기·개강) — 전공 입문·실습 × 교양</option>
-          <option value="summer">☀️ 여름 (2분기·방학) — 전공 심화 × 20대 문학</option>
-          <option value="autumn">🍁 가을 (3분기·개강) — 2학기 핵심 전공 × 공채</option>
-          <option value="winter" selected>❄️ 겨울 (4분기·방학) — 고시·임상·복습 × 경제</option>
+          <option value="spring">🌸 봄 (1분기·개강) — 전공 입문·실습 중심 × 교양</option>
+          <option value="summer">☀️ 여름 (2분기·방학) — 7월 문학 87.9% 피크 중심 × 전공</option>
+          <option value="autumn">🍁 가을 (3분기·개강) — 2학기 핵심 전공·공채 중심 × 교양</option>
+          <option value="winter" selected>❄️ 겨울 (4분기·방학) — 1월 경제·심리 피크 × 전공 심화</option>
         </select>
         <button id="btn-timer-top" class="hud-btn-sm" onclick="toggleStudyTimerWidget()">⏱️ 공부 타이머</button>
         <button id="btn-sound" class="hud-btn-sm" onclick="toggleAmbientSound()">🔇 백색소음 OFF</button>
@@ -539,10 +539,30 @@
     }));
 
     const SEASON_META = {
-      spring: { name: '🌸 봄 (1분기·개강)', colorHex: 0xf472b6, starHex: 0xfce7f3, focus: '새 학기 우리 단과대 전공 입문·실습 필독서 × 20대 인기 교양' },
-      summer: { name: '☀️ 여름 (2분기·방학)', colorHex: 0x34d399, starHex: 0xd1fae5, focus: '여름방학 우리 단과대 심화·자격증 × 7월 20대 문학 피크' },
-      autumn: { name: '🍁 가을 (3분기·개강)', colorHex: 0xf59e0b, starHex: 0xfef3c7, focus: '2학기 우리 단과대 핵심 전공·공채 × 독서의 계절 교양' },
-      winter: { name: '❄️ 겨울 (4분기·방학)', colorHex: 0x38bdf8, starHex: 0xe0f2fe, focus: '겨울방학 우리 단과대 고시·임상·복습 × 1월 경제·심리 피크' }
+      spring: {
+        name: '🌸 봄 (1분기·개강)', primaryAxis: 'major',
+        colorHex: 0xf472b6, starHex: 0xfce7f3,
+        focus: '새 학기 개강 시즌 — 우리 단과대 전공 입문·실습 필독서 중심 × 20대 교양',
+        dataStat: '학기 중 전공·자격증 수요 집중 구간'
+      },
+      summer: {
+        name: '☀️ 여름 (2분기·방학)', primaryAxis: 'literature',
+        colorHex: 0x34d399, starHex: 0xd1fae5,
+        focus: '실측 7월 문학 30,816건(87.9%·연중 최고 피크) — 여름방학 문학·SF 메인 × 방학 전공',
+        dataStat: '실측 7월 전체 대출 35,071건 중 800 문학 30,816건(87.9%) 연중 최고 피크'
+      },
+      autumn: {
+        name: '🍁 가을 (3분기·개강)', primaryAxis: 'major',
+        colorHex: 0xf59e0b, starHex: 0xfef3c7,
+        focus: '2학기 개강·공채 시즌 — 우리 단과대 핵심 전공·공채 필독서 중심 × 독서 교양',
+        dataStat: '2학기 심화 전공·공채·자격증 수요 집중 구간'
+      },
+      winter: {
+        name: '❄️ 겨울 (4분기·방학)', primaryAxis: 'dual',
+        colorHex: 0x38bdf8, starHex: 0xe0f2fe,
+        focus: '실측 1월 사회과학(3,511건)·철학/심리(1,962건) 연중 피크 — 경제·심리 × 전공 심화',
+        dataStat: '실측 1월 전체 대출 36,888건(연중 최대) · 사회과학·철학/심리 연중 최고 피크'
+      }
     };
 
     const ALL_DEPTS = ['의생명과학대학', '공과대학', '자연과학대학', '사회과학대학', '인문대학'];
@@ -1148,15 +1168,30 @@
       if (fireflyPoints) fireflyPoints.material.color.setHex(sm.starHex);
 
       const { majorList, pairedList } = getSeasonalDeptBooks(state.dept, state.season);
+      const totalCnt = majorList.length + pairedList.length;
       if (seasonalShelfLabelEl) {
-        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] ${state.dept} 전시 (${majorList.length + pairedList.length}권)`;
+        const shelfTheme = sm.primaryAxis === 'literature'
+          ? `문학 피크 × ${state.dept}`
+          : (sm.primaryAxis === 'dual' ? `경제·심리 × ${state.dept}` : `${state.dept} 전공 전시`);
+        seasonalShelfLabelEl.innerHTML = `${sm.name} [행사 1] ${shelfTheme} (${totalCnt}권)`;
       }
       if (foryouBoardLabelEl) {
         foryouBoardLabelEl.innerHTML = `🎯 [서비스 2] ${state.dept} · ${sm.name} 맞춤 추천`;
       }
       document.getElementById('mini-season-title').textContent = `${sm.name} · ${state.dept} 맞춤`;
-      const majorTitles = majorList.map(b => `『${b.title}』`).join(', ');
-      document.getElementById('mini-rec-desc').innerHTML = `${sm.focus}<br><strong style="color:#6ee7b7;">${state.dept} 필독서:</strong> ${majorTitles}`;
+
+      let highlightLabel = `${state.dept} 필독서:`;
+      let highlightTitles = majorList.map(b => `『${b.title}』`).join(', ');
+      if (sm.primaryAxis === 'literature') {
+        const litTop = [...pairedList, ...majorList].filter(b => b.kdc_num === 8).slice(0, 3);
+        highlightLabel = '📖 7월 문학 87.9% 피크 추천:';
+        highlightTitles = litTop.map(b => `『${b.title}』`).join(', ');
+      } else if (sm.primaryAxis === 'dual') {
+        const dualTop = [pairedList[0], majorList[0]].filter(Boolean);
+        highlightLabel = '💰 1월 경제·심리 × 📘 전공:';
+        highlightTitles = dualTop.map(b => `『${b.title}』`).join(', ');
+      }
+      document.getElementById('mini-rec-desc').innerHTML = `${sm.focus}<br><strong style="color:#6ee7b7;">${highlightLabel}</strong> ${highlightTitles}`;
     }
 
     // 열품타 스타일 타이머 (스톱워치 & 뽀모도로 — 상시 클릭 가능!)
@@ -1337,8 +1372,7 @@
       } else if (zone === 'seasonal') {
         const { majorList, pairedList } = getSeasonalDeptBooks(targetDept, state.season);
         const totalCnt = majorList.length + pairedList.length;
-        title = `${sm.name} · ${targetDept} [행사 1] 분기×전공 전시 (${totalCnt}권)`;
-        desc = `<strong>${targetDept}</strong> 학생을 위한 <strong>${sm.name}</strong> 전용 서가입니다. 타 단과대 전공서는 엄격히 분리하고, <strong>우리 단과대 해당 분기 전공 필독서</strong>와 <strong>계절별 20대 인기 교양서</strong>만 매칭해 전시합니다.`;
+        title = `${sm.name} · ${targetDept} [행사 1] 데이터 기반 분기×전공 전시 (${totalCnt}권)`;
         extraControls = `
           <div class="chip-row" style="margin-bottom:8px;">
             <span style="font-size:11.5px; color:#93c5fd; font-weight:700; margin-right:4px;">📅 분기 선택:</span>
@@ -1353,12 +1387,42 @@
             `).join('')}
           </div>
         `;
-        sectionsHtml = `
-          <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [${targetDept}] ${sm.name} 핵심 전공 필독서 (${majorList.length}권 · 타 전공 미혼입)</div>
-          <div class="book-grid" style="margin-bottom:18px;">${majorList.map(b => renderBookCardHtml(b)).join('')}</div>
-          <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">✨ ${sm.name} ${targetDept} 연관 20대 인기 교양 · 추천서 (${pairedList.length}권)</div>
-          <div class="book-grid">${pairedList.length ? pairedList.map(b => renderBookCardHtml(b)).join('') : '<div style="color:#94a3b8; font-size:12.5px;">해당 분기 연관 교양서를 준비 중입니다.</div>'}</div>
-        `;
+
+        if (sm.primaryAxis === 'literature') {
+          // ☀️ 여름(2분기·방학): 실측 7월 문학 87.9% 피크 ➔ 문학·SF를 최상단 메인으로!
+          const summerLitMain = [
+            ...pairedList,
+            ...majorList.filter(b => b.kdc_num === 8)
+          ];
+          const summerMajorSub = majorList.filter(b => b.kdc_num !== 8);
+          desc = `📊 <strong>실측 데이터 반영 (${sm.dataStat}):</strong> 여름방학은 전공 수업보다 <strong>문학·소설·SF 수요가 폭발하는 시기</strong>입니다. <strong>${targetDept}</strong> 학생 취향에 맞춘 <strong>여름 문학 피크 도서(${summerLitMain.length}권)를 최상단 메인</strong>으로 배치하고, 방학 전공 예습·에세이를 보조 서가로 구성했습니다.`;
+          sectionsHtml = `
+            <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">📖 [메인 · 7월 문학 87.9% 피크] 여름방학 ${targetDept} 취향 문학·SF 추천 (${summerLitMain.length}권)</div>
+            <div class="book-grid" style="margin-bottom:18px;">${summerLitMain.map(b => renderBookCardHtml(b)).join('')}</div>
+            ${summerMajorSub.length ? `
+              <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [서브] 여름방학 ${targetDept} 전공 예습 · 자격증·에세이 (${summerMajorSub.length}권 · 타 전공 미혼입)</div>
+              <div class="book-grid">${summerMajorSub.map(b => renderBookCardHtml(b)).join('')}</div>
+            ` : ''}
+          `;
+        } else if (sm.primaryAxis === 'dual') {
+          // ❄️ 겨울(4분기·방학): 실측 1월 사회과학·철학/심리 연중 피크 × 겨울 고시·심화 투트랙!
+          desc = `📊 <strong>실측 데이터 반영 (${sm.dataStat}):</strong> 겨울방학(1월)은 <strong>경제·재테크·심리 교양 수요가 연중 최고치</strong>이면서 동시에 고시·전공 복습이 집중되는 시기입니다. <strong>1월 경제·심리 피크 도서</strong>와 <strong>${targetDept} 겨울 전공 심화서</strong>를 나란히 핵심 전시합니다.`;
+          sectionsHtml = `
+            <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">💰 [메인 ① · 1월 사회·심리 연중 피크] 겨울방학 ${targetDept} 추천 경제·심리 교양 (${pairedList.length}권)</div>
+            <div class="book-grid" style="margin-bottom:18px;">${pairedList.map(b => renderBookCardHtml(b)).join('')}</div>
+            <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [메인 ② · 겨울 고시·심화] ${targetDept} 핵심 전공 필독서 (${majorList.length}권 · 타 전공 미혼입)</div>
+            <div class="book-grid">${majorList.map(b => renderBookCardHtml(b)).join('')}</div>
+          `;
+        } else {
+          // 🌸 봄(1분기·개강) / 🍁 가을(3분기·개강): 학기 중 전공 수요 최상단 메인!
+          desc = `📊 <strong>실측 데이터 반영 (${sm.dataStat}):</strong> 학기 중 개강 시즌에는 수업·실습·공채 중심의 전공 수요가 높습니다. <strong>${targetDept}</strong> 전용 전공 필독서(${majorList.length}권)를 최상단에 배치하고, 계절별 20대 인기 교양(${pairedList.length}권)을 함께 제안합니다.`;
+          sectionsHtml = `
+            <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [메인 · 학기 중 전공 집중] ${targetDept} ${sm.name} 핵심 전공 필독서 (${majorList.length}권 · 타 전공 미혼입)</div>
+            <div class="book-grid" style="margin-bottom:18px;">${majorList.map(b => renderBookCardHtml(b)).join('')}</div>
+            <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">✨ [서브] ${sm.name} ${targetDept} 연관 20대 인기 교양 · 추천서 (${pairedList.length}권)</div>
+            <div class="book-grid">${pairedList.length ? pairedList.map(b => renderBookCardHtml(b)).join('') : '<div style="color:#94a3b8; font-size:12.5px;">해당 분기 연관 교양서를 준비 중입니다.</div>'}</div>
+          `;
+        }
       } else if (zone === 'fasttrack') {
         const list = BOOKS.filter(b => b.zone === 'fasttrack' || b.altEditionMsg);
         title = `🟡 [서비스 1] 인기책 자동 추가구매(8종·27.2만 원) & 바로대출 안내 (${list.length}권)`;
@@ -1367,8 +1431,13 @@
       } else {
         const { majorBooks, generalBooks } = getForYouBooks(targetDept);
         title = `🎯 [서비스 2] ${targetDept} · ${sm.name} 맞춤 추천 (${majorBooks.length + generalBooks.length}권)`;
-        desc = `<strong>${targetDept}</strong> 전용 실측 전공서(${majorBooks.length}권)를 현재 분기(<strong>${sm.name}</strong>) 우선으로 배치하고, <strong>${targetDept} 학생과 매칭된 20대 교양·숨은 인기책</strong>(${generalBooks.length}권)을 함께 제안합니다. (타 단과대 전공서 0건)`;
         extraControls = `
+          <div class="chip-row" style="margin-bottom:8px;">
+            <span style="font-size:11.5px; color:#93c5fd; font-weight:700; margin-right:4px;">📅 분기 전환:</span>
+            ${Object.entries(SEASON_META).map(([k, v]) => `
+              <button class="chip-btn ${state.season===k?'active':''}" onclick="document.getElementById('season-select').value='${k}'; changeSeasonMode('${k}'); renderShelfOnlyView('foryou');">${v.name}</button>
+            `).join('')}
+          </div>
           <div class="chip-row">
             <span style="font-size:11.5px; color:#6ee7b7; font-weight:700; margin-right:4px;">🎓 단과대별 추천 비교:</span>
             ${ALL_DEPTS.map(d => `
@@ -1376,12 +1445,35 @@
             `).join('')}
           </div>
         `;
-        sectionsHtml = `
-          <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [${targetDept}] 전공 필독서 (${sm.name} 최상단 배치 · ${majorBooks.length}권)</div>
-          <div class="book-grid" style="margin-bottom:18px;">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
-          <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">✨ [${targetDept}] 학생 추천 20대 교양 · 바로 빌리는 숨은 서가 (${generalBooks.length}권)</div>
-          <div class="book-grid">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
-        `;
+
+        if (sm.primaryAxis === 'literature') {
+          // ☀️ 여름방학 맞춤 추천: 문학 피크 최상단!
+          desc = `📊 <strong>${sm.dataStat}</strong> 데이터를 반영해, 여름방학에는 <strong>${targetDept} 학생 취향의 20대 인기 문학·SF(${generalBooks.length}권)</strong>를 최상단에 우선 추천하고, 아래에 <strong>${targetDept} 전공 필독서(${majorBooks.length}권)</strong>를 배치했습니다. (타 단과대 전공서 0건)`;
+          sectionsHtml = `
+            <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">📖 [여름방학 최우선 · 7월 문학 87.9% 피크] ${targetDept} 맞춤 문학·SF &amp; 숨은 서가 (${generalBooks.length}권)</div>
+            <div class="book-grid" style="margin-bottom:18px;">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+            <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [${targetDept}] 방학 예습·전체 전공 필독서 (${majorBooks.length}권 · 타 전공 미혼입)</div>
+            <div class="book-grid">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+          `;
+        } else if (sm.primaryAxis === 'dual') {
+          // ❄️ 겨울방학 맞춤 추천: 1월 경제·심리 피크 상단 + 겨울 고시/심화 전공!
+          desc = `📊 <strong>${sm.dataStat}</strong> 데이터를 반영해, 겨울방학에는 <strong>경제·재테크·심리 교양(${generalBooks.length}권)</strong>을 상단에 우선 추천하고, 이어서 <strong>${targetDept} 고시·심화 전공서(${majorBooks.length}권)</strong>를 배치했습니다. (타 단과대 전공서 0건)`;
+          sectionsHtml = `
+            <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">💰 [겨울방학 최우선 · 1월 사회·심리 피크] ${targetDept} 추천 경제·심리 교양 (${generalBooks.length}권)</div>
+            <div class="book-grid" style="margin-bottom:18px;">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+            <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [${targetDept}] 겨울 고시·심화 전공 필독서 (${majorBooks.length}권 · 타 전공 미혼입)</div>
+            <div class="book-grid">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+          `;
+        } else {
+          // 🌸 봄 / 🍁 가을 학기 중 맞춤 추천: 전공 최상단!
+          desc = `📊 <strong>${sm.dataStat}</strong> 데이터를 반영해, 학기 중에는 <strong>${targetDept} 전용 전공 필독서(${majorBooks.length}권)</strong>를 현재 분기(<strong>${sm.name}</strong>) 우선으로 최상단에 배치하고, <strong>20대 교양·숨은 인기책(${generalBooks.length}권)</strong>을 함께 제안합니다. (타 단과대 전공서 0건)`;
+          sectionsHtml = `
+            <div style="font-size:14px; font-weight:800; color:#7dd3fc; margin:6px 0 10px;">📘 [학기 중 최우선] ${targetDept} 전공 필독서 (${sm.name} 최상단 · ${majorBooks.length}권)</div>
+            <div class="book-grid" style="margin-bottom:18px;">${majorBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+            <div style="font-size:14px; font-weight:800; color:#6ee7b7; margin:6px 0 10px;">✨ [${targetDept}] 학생 추천 20대 교양 · 바로 빌리는 숨은 서가 (${generalBooks.length}권)</div>
+            <div class="book-grid">${generalBooks.map(b => renderBookCardHtml(b)).join('')}</div>
+          `;
+        }
       }
 
       document.getElementById('curation-modal-title').textContent = title;
