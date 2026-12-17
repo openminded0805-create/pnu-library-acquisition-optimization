@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>온라인 새벽별당 3D | 부산대학교 도서관 데이터 분석 &amp; 3D 북큐레이션 발표</title>
+  <title>인기 책 99.3%를 다 사뒀는데, 왜 학생들은 빌리지 않을까? | 부산대학교 도서관 데이터 분석 발표</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,7 +35,6 @@
     html, body {
       width: 100%; height: 100%; overflow: hidden;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      /* 고요하고 움직이지 않는 심야 밤하늘 배경 (은은한 달빛 + 깊은 밤하늘) */
       background:
         radial-gradient(circle at 14% 16%, rgba(254, 243, 199, 0.12) 0%, rgba(147, 197, 253, 0.05) 18%, transparent 42%),
         radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.06) 0%, transparent 40%),
@@ -46,12 +45,9 @@
     .serif { font-family: 'Noto Serif KR', Georgia, serif; }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
-    /* 고요한 정적 밤하늘 별빛 레이어 (움직임 없음) */
-    #static-night-sky {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    }
+    #static-night-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
-    /* 상단 클래식 진행바 & 발표자 도구바 */
+    /* 상단 진행바 & 발표자 도구바 */
     .top-progress-track {
       position: fixed; top: 0; left: 0; right: 0; height: 3.5px; z-index: 50;
       background: rgba(216, 169, 98, 0.15);
@@ -80,7 +76,6 @@
       box-shadow: 0 0 8px var(--brass-light);
     }
 
-    /* 상단 목차 챕터 바 (데이터 분석 결과 -> 해결책 제시 -> 새벽별당 소개 -> 마무리) */
     .chapter-pills {
       pointer-events: auto;
       display: inline-flex; align-items: center; gap: 4px;
@@ -126,7 +121,6 @@
       transform: translateY(0) scale(1);
     }
 
-    /* 슬라이드 헤더 */
     .slide-kicker {
       display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
       background: rgba(117, 74, 42, 0.28); border: 1px solid rgba(216, 169, 98, 0.46);
@@ -135,8 +129,8 @@
     }
     .slide-title {
       font-family: 'Noto Serif KR', serif;
-      font-size: clamp(22px, 2.6vw, 34px); font-weight: 900; line-height: 1.28;
-      color: #fbf4e6; letter-spacing: -0.5px; margin-bottom: 18px;
+      font-size: clamp(22px, 2.55vw, 33px); font-weight: 900; line-height: 1.28;
+      color: #fbf4e6; letter-spacing: -0.5px; margin-bottom: 16px;
       text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);
     }
     .hl-gold { color: var(--brass-light); }
@@ -150,16 +144,18 @@
         radial-gradient(circle at 50% 0%, rgba(216, 169, 98, 0.09) 0%, transparent 62%),
         linear-gradient(160deg, rgba(44, 26, 16, 0.92), rgba(24, 14, 9, 0.95));
       border: 1px solid rgba(216, 169, 98, 0.34);
-      border-radius: 18px; padding: 20px 22px;
+      border-radius: 18px; padding: 19px 21px;
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(242, 211, 153, 0.14);
       position: relative; overflow: hidden;
     }
     .wood-card.accent-gold { border-color: rgba(242, 211, 153, 0.55); }
     .wood-card.accent-green { border-color: rgba(52, 211, 153, 0.45); }
     .wood-card.accent-sky { border-color: rgba(56, 189, 248, 0.45); }
+    .wood-card.accent-coral { border-color: rgba(251, 113, 133, 0.45); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
-    .grid-2-wide { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: stretch; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 18px; align-items: stretch; }
+    .grid-2-curation { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 16px; align-items: stretch; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 
     /* 표지 슬라이드 */
@@ -177,19 +173,17 @@
     }
     .cover-ornament { font-size: 16px; letter-spacing: 8px; color: var(--brass); margin-bottom: 12px; }
     .cover-h1 {
-      font-family: 'Noto Serif KR', serif; font-size: clamp(30px, 4vw, 50px); font-weight: 900;
-      color: #fff8eb; line-height: 1.24; letter-spacing: -0.8px;
+      font-family: 'Noto Serif KR', serif; font-size: clamp(29px, 3.85vw, 47px); font-weight: 900;
+      color: #fff8eb; line-height: 1.28; letter-spacing: -0.8px;
       text-shadow: 0 4px 24px rgba(216, 169, 98, 0.25);
     }
     .cover-divider {
       width: 160px; height: 1.5px; margin: 16px auto 16px;
       background: linear-gradient(90deg, transparent, var(--brass-light), transparent);
     }
-    .cover-sub { font-size: 16px; color: var(--parchment-sub); line-height: 1.6; margin-bottom: 24px; }
+    .cover-sub { font-size: 15.5px; color: var(--parchment-sub); line-height: 1.62; margin-bottom: 24px; }
 
-    .flow-roadmap {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;
-    }
+    .flow-roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
     .flow-step {
       background: rgba(18, 10, 6, 0.68); border: 1px solid rgba(216, 169, 98, 0.3);
       border-radius: 12px; padding: 11px 10px; text-align: center;
@@ -205,7 +199,7 @@
     .kpi-pill .num { font-size: 27px; font-weight: 800; color: var(--brass-light); }
     .kpi-pill .lbl { font-size: 12px; color: var(--parchment-muted); margin-top: 3px; }
 
-    /* 모션그래픽 바 & 게이지 */
+    /* 모션그래픽 바 */
     .mg-label-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; font-size: 12.5px; }
     .mg-bar-track {
       height: 18px; border-radius: 99px; background: rgba(255, 245, 228, 0.07);
@@ -218,17 +212,12 @@
     .mg-bar-fill.coral { background: linear-gradient(90deg, #be123c, #fb7185); }
     .mg-bar-fill.muted { background: linear-gradient(90deg, #475569, #64748b); }
 
-    /* 양방향(Diverging) KDC 갭 차트 */
     .div-row { display: grid; grid-template-columns: 112px 1fr 68px; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12.5px; }
-    .div-track {
-      height: 18px; background: rgba(255, 245, 228, 0.05); border-radius: 6px;
-      position: relative; overflow: hidden;
-    }
+    .div-track { height: 18px; background: rgba(255, 245, 228, 0.05); border-radius: 6px; position: relative; overflow: hidden; }
     .div-zero { position: absolute; left: 36%; top: 0; bottom: 0; width: 1.5px; background: rgba(216, 169, 98, 0.55); z-index: 2; }
     .div-bar-pos { position: absolute; left: 36%; top: 2px; bottom: 2px; width: 0%; border-radius: 0 5px 5px 0; }
     .div-bar-neg { position: absolute; right: 64%; top: 2px; bottom: 2px; width: 0%; border-radius: 5px 0 0 5px; }
 
-    /* 뱃지 & 칩 */
     .tag-chip {
       display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
       border-radius: 99px; font-size: 11px; font-weight: 700;
@@ -238,49 +227,48 @@
     .tag-chip.gold { background: rgba(216, 169, 98, 0.18); color: var(--brass-light); border: 1px solid rgba(216, 169, 98, 0.45); }
     .tag-chip.sky { background: var(--sky-soft); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); }
 
-    /* 실제 도서 표지 미니 팬 갤러리 */
-    .cover-fan { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
-    .mini-cover {
-      width: 52px; height: 74px; border-radius: 6px; overflow: hidden;
-      border: 1px solid rgba(216, 169, 98, 0.45); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-      background: #2a190f; flex-shrink: 0; transition: transform 0.25s;
+    /* 북큐레이션 강조 영역 도서 표지 갤러리 */
+    .cover-gallery { display: flex; gap: 10px; margin-top: 12px; justify-content: space-between; }
+    .gallery-book {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      background: rgba(18, 10, 6, 0.55); border: 1px solid rgba(216, 169, 98, 0.25);
+      border-radius: 10px; padding: 7px 5px; text-align: center;
     }
-    .mini-cover:hover { transform: translateY(-4px) scale(1.06); }
-    .mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-book img {
+      width: 58px; height: 84px; object-fit: cover; border-radius: 5px;
+      border: 1px solid rgba(216, 169, 98, 0.4); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.5);
+    }
+    .gallery-book span { font-size: 10px; color: var(--parchment-sub); font-weight: 700; line-height: 1.25; }
 
-    /* 슬라이드 7: 시네마 라이브 3D 소개 영상 & 직접 체험 프레임 */
-    .cinema-shell {
+    /* 슬라이드 6: 바로 라이브 3D 직접 체험 프레임 (시연 영상 없음!) */
+    .live-shell {
       background: linear-gradient(160deg, rgba(44, 26, 16, 0.95), rgba(22, 13, 8, 0.98));
       border: 1.5px solid rgba(216, 169, 98, 0.58);
       border-radius: 18px; overflow: hidden;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-      display: flex; flex-direction: column; height: calc(100vh - 235px); min-height: 410px;
+      display: flex; flex-direction: column; height: calc(100vh - 230px); min-height: 420px;
     }
-    .cinema-bar {
+    .live-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 15px; background: rgba(24, 14, 8, 0.94);
+      padding: 9px 15px; background: rgba(24, 14, 8, 0.95);
       border-bottom: 1px solid rgba(216, 169, 98, 0.3); flex-wrap: wrap;
     }
-    .cinema-status { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--brass-light); }
-    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-    .rec-dot.live { background: #34d399; box-shadow: 0 0 8px #34d399; }
-    .cinema-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .live-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #a7f3d0; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
     .c-btn {
-      background: rgba(255, 245, 228, 0.08); border: 1px solid rgba(216, 169, 98, 0.36);
-      color: var(--parchment); padding: 5px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+      background: rgba(117, 74, 42, 0.45); border: 1px solid rgba(216, 169, 98, 0.45);
+      color: #fff8eb; padding: 5px 13px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
       cursor: pointer; text-decoration: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px;
     }
-    .c-btn:hover, .c-btn.active { background: #754a2a; border-color: var(--brass-light); color: #fff8eb; }
-    .cinema-frame-wrap { position: relative; flex: 1; background: #050c1a; }
-    .cinema-frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
-    .cinema-caption-bar {
+    .c-btn:hover { background: #754a2a; border-color: var(--brass-light); }
+    .live-frame-wrap { position: relative; flex: 1; background: #050c1a; }
+    .live-frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+    .live-guide-bar {
       padding: 8px 16px; background: rgba(24, 14, 8, 0.96);
       border-top: 1px solid rgba(216, 169, 98, 0.28);
-      display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--parchment-sub); flex-wrap: wrap;
     }
-    .cinema-steps { display: flex; gap: 5px; flex-shrink: 0; }
-    .c-step-dot { width: 22px; height: 5px; border-radius: 99px; background: rgba(216, 169, 98, 0.22); transition: all 0.3s; }
-    .c-step-dot.on { background: var(--brass-light); box-shadow: 0 0 8px var(--brass); }
 
     /* 하단 내비게이션 바 */
     .deck-nav {
@@ -317,13 +305,12 @@
 
     @media (max-width: 980px) {
       .chapter-pills { display: none; }
-      .grid-2, .grid-2-wide, .grid-4, .kpi-pill-row, .flow-roadmap { grid-template-columns: 1fr; }
+      .grid-2, .grid-2-wide, .grid-2-curation, .grid-4, .kpi-pill-row, .flow-roadmap { grid-template-columns: 1fr; }
       .slide { overflow-y: auto; justify-content: flex-start; padding-top: 8px; }
     }
   </style>
 </head>
 <body>
-  <!-- 고요하고 움직이지 않는 심야 밤하늘 별빛 캔버스 (1회 정적 렌더링) -->
   <canvas id="static-night-sky"></canvas>
 
   <div class="top-progress-track"><div class="top-progress-fill" id="progress-fill"></div></div>
@@ -332,14 +319,14 @@
   <div class="deck-chrome">
     <div class="brand-pill">
       <span class="brand-dot"></span>
-      <strong class="serif">온라인 새벽별당 3D</strong>
+      <strong class="serif" id="top-brand-name">부산대학교 도서관 데이터 프로젝트</strong>
     </div>
 
     <div class="chapter-pills" id="chapter-pills">
-      <button class="ch-item active" data-ch="0" onclick="goToSlide(1)">1. 데이터 분석 결과</button>
-      <button class="ch-item" data-ch="1" onclick="goToSlide(3)">2. 해결책 · A/B 검증</button>
-      <button class="ch-item" data-ch="2" onclick="goToSlide(5)">3. 온라인 새벽별당 3D</button>
-      <button class="ch-item" data-ch="3" onclick="goToSlide(7)">4. 마무리</button>
+      <button class="ch-item" data-ch="0" onclick="goToSlide(1)">1. 데이터 분석 결과</button>
+      <button class="ch-item" data-ch="1" onclick="goToSlide(3)">2. 해결책 제시</button>
+      <button class="ch-item" data-ch="2" onclick="goToSlide(4)">3. 최종 플랫폼 · 체험</button>
+      <button class="ch-item" data-ch="3" onclick="goToSlide(6)">4. 검증 · 마무리</button>
     </div>
 
     <div class="chrome-right">
@@ -350,57 +337,59 @@
   </div>
 
   <!-- ======================================================================
-       SLIDE DECK STAGE (8 SLIDES · 3분 15초 구성)
-       흐름: 표지 -> [1. 데이터 분석 결과] -> [2. 해결책 제시 + A/B 테스트] -> [3. 새벽별당 사이트 제시·소개] -> [4. 마무리]
+       SLIDE DECK STAGE (8 SLIDES · 3분 15초)
+       1. 호기심 표지 -> [PART 1: 데이터 분석 결과] -> [PART 2: 4대 해결책 & 플랫폼 필요성]
+       -> [PART 3: 최종 플랫폼 《온라인 새벽별당 3D》 큐레이션 소개 & 바로 직접 체험]
+       -> [PART 4: 효과 검증(백테스팅·A/B 테스트) & 마무리]
        ====================================================================== -->
   <div class="deck-stage">
 
-    <!-- SLIDE 1: 표지 (0:00 ~ 0:15) -->
+    <!-- SLIDE 1: 호기심 유발 표지 (새벽별당 스포일러 X!) (0:00 ~ 0:15) -->
     <section class="slide active" data-slide="0" data-chapter="-1">
       <div class="cover-wrap anim-card">
         <div class="cover-ornament">❦ ✦ ❦</div>
-        <div class="slide-kicker" style="margin:0 auto 12px;">PUSAN NATIONAL UNIVERSITY LIBRARY · DATA ANALYSIS TO 3D PLATFORM</div>
+        <div class="slide-kicker" style="margin:0 auto 12px;">PUSAN NATIONAL UNIVERSITY LIBRARY · REAL DATA INSIGHT</div>
         <h1 class="cover-h1">
-          데이터가 발견하고, 3D 서재가 연결하다<br />
-          <span class="hl-gold">《온라인 새벽별당 3D》</span>
+          “인기 책 <span class="hl-gold">99.3%</span>를 다 사뒀는데,<br />
+          왜 학생들은 빌리지 않을까?”
         </h1>
         <div class="cover-divider"></div>
         <p class="cover-sub">
-          부산대학교 도서관 실측 데이터(112만 종 · 5개 분관) × 전국 20대 인기대출 분석 기반<br />
-          <strong>초저예산 수서 최적화 · A/B 검증 설계 · 3D 맞춤형 북큐레이션 플랫폼</strong>
+          부산대학교 도서관 112만 종 장서·대출 실측 데이터가 밝혀낸 <strong>‘잠든 서가의 역설’</strong>과<br />
+          데이터에서 탄생한 새로운 온라인 북큐레이션 해답
         </p>
 
         <div class="flow-roadmap">
           <div class="flow-step anim-stagger">
-            <div class="step-no">STEP 01</div>
+            <div class="step-no">PART 01</div>
             <div class="step-lbl">📊 데이터 분석 결과</div>
           </div>
           <div class="flow-step anim-stagger">
-            <div class="step-no">STEP 02</div>
-            <div class="step-lbl">🧪 해결책 &amp; A/B 검증</div>
+            <div class="step-no">PART 02</div>
+            <div class="step-lbl">🛠️ 4대 해결책 도출</div>
           </div>
           <div class="flow-step anim-stagger">
-            <div class="step-no">STEP 03</div>
-            <div class="step-lbl">🌌 새벽별당 3D 소개</div>
+            <div class="step-no">PART 03</div>
+            <div class="step-lbl">✨ 최종 플랫폼 공개·체험</div>
           </div>
           <div class="flow-step anim-stagger">
-            <div class="step-no">STEP 04</div>
-            <div class="step-lbl">✨ 기대 효과 · 마무리</div>
+            <div class="step-no">PART 04</div>
+            <div class="step-lbl">🧪 효과 검증 &amp; 마무리</div>
           </div>
         </div>
 
         <div class="kpi-pill-row">
           <div class="kpi-pill anim-stagger">
             <div class="num mono"><span class="count-up" data-target="99.3" data-dec="1" data-suffix="%">0%</span></div>
-            <div class="lbl">전국 20대 TOP 300 구비율<br /><strong style="color:var(--emerald);">그러나 47%(141권) 서가 대기</strong></div>
+            <div class="lbl">전국 20대 TOP 300 부산대 구비율<br /><strong style="color:var(--emerald);">그러나 47%(141권) 서가 대기</strong></div>
           </div>
           <div class="kpi-pill anim-stagger">
-            <div class="num mono" style="color:var(--emerald);">+<span class="count-up" data-target="236.3" data-dec="1" data-suffix="%">0%</span></div>
-            <div class="lbl">동일 예산 AI 수서 백테스팅<br /><strong style="color:var(--parchment);">186,808건 실제 대출 획득</strong></div>
+            <div class="num mono" style="color:var(--coral);"><span class="count-up" data-target="42" data-dec="0" data-suffix="%">0%</span></div>
+            <div class="lbl">연간 도서 대출 0권 학생 비율<br /><strong style="color:var(--parchment);">기존 홈페이지 큐레이션 관심 저조</strong></div>
           </div>
           <div class="kpi-pill anim-stagger">
             <div class="num mono" style="color:var(--amber);"><span class="count-up" data-target="27.2" data-dec="1" data-suffix="만 원">0만 원</span></div>
-            <div class="lbl">엄격기준 자동 추가구매(8종)<br /><strong style="color:var(--parchment);">최악의 예약 병목 50명 해소</strong></div>
+            <div class="lbl">엄격기준 자동 추가구매(8종 16권)<br /><strong style="color:var(--parchment);">최악의 예약 병목 50명 해소</strong></div>
           </div>
         </div>
       </div>
@@ -414,7 +403,7 @@
     <section class="slide" data-slide="1" data-chapter="0">
       <div class="slide-kicker">PART 1 · 데이터 분석 결과 ① — 가설을 뒤집은 실측 발견</div>
       <h2 class="slide-title">
-        “책이 없는 게 아니었습니다” — <span class="hl-gold">99.3% 구비율</span> 속 <span class="hl-green">141권 방치</span>와 판본 편중
+        책이 없는 게 아니었습니다 — <span class="hl-gold">99.3% 구비율</span> 속 <span class="hl-green">141권 방치</span>와 판본 편중
       </h2>
 
       <div class="grid-2-wide">
@@ -610,104 +599,239 @@
           </svg>
 
           <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(52,211,153,0.36); border-radius:10px; padding:10px 13px; font-size:12px; line-height:1.5;">
-            🎯 <strong>분석 시사점:</strong> 고정 전시 대신 <strong>1~4분기별 자동 전환 전시</strong>로 여름엔 문학, 겨울엔 경제·심리, 학기 중엔 전공 수요에 정밀 대응해야 합니다.
+            🎯 <strong>분석 시사점:</strong> 고정 전시 대신 <strong>1~4분기별 자동 전환 큐레이션</strong>으로 여름엔 문학, 겨울엔 경제·심리, 학기 중엔 전공 수요에 정밀 대응해야 합니다.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         PART 2. 해결책 제시 + 오프라인 백테스팅 & A/B 테스트 검증 (SLIDE 4 ~ SLIDE 5)
+         PART 2. 해결책 제시 -> 왜 하나의 온라인 큐레이션 플랫폼이 필요한가? (SLIDE 4)
          =================================================================== -->
 
-    <!-- SLIDE 4: 해결책 제시 — 4대 데이터 솔루션 & 27.2만 원 수서 최적화 (1:05 ~ 1:30) -->
+    <!-- SLIDE 4: 4대 해결책 & 기존 도서관/홈페이지 한계 돌파 -> 통합 플랫폼 도출 (1:05 ~ 1:35) -->
     <section class="slide" data-slide="3" data-chapter="1">
-      <div class="slide-kicker">PART 2 · 해결책 제시 — 데이터 기반 4대 솔루션 &amp; 초저예산 수서</div>
+      <div class="slide-kicker">PART 2 · 해결책 제시 — 4대 데이터 솔루션 &amp; 온라인 플랫폼의 필요성</div>
       <h2 class="slide-title">
-        예산 <span class="hl-gold">0원 ~ 27.2만 원</span>으로 병목과 방치를 동시에 푸는 <span class="hl-green">4대 해결책</span>
+        데이터 기반 <span class="hl-green">4대 해결책</span> — 그런데 왜 <span class="hl-gold">‘새로운 온라인 플랫폼’</span>이 필요할까?
       </h2>
 
       <div class="grid-2">
-        <!-- 좌측: 4대 해결책 모션 카드 -->
-        <div class="wood-card anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-          <strong class="serif" style="font-size:16px; color:var(--brass-light); margin-bottom:11px;">🛠️ 데이터 분석에서 도출한 4대 핵심 해결책</strong>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <div class="anim-stagger" style="display:flex; gap:12px; align-items:center; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.38); border-radius:12px; padding:10px 13px;">
-              <span style="font-size:20px;">🔵</span>
+        <!-- 좌측: 4대 핵심 해결책 -->
+        <div class="wood-card accent-green anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <strong class="serif" style="font-size:16px; color:var(--brass-light); margin-bottom:10px;">🛠️ 분석 결과로 도출한 4대 핵심 해결책</strong>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            <div class="anim-stagger" style="display:flex; gap:11px; align-items:center; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.36); border-radius:11px; padding:9px 12px;">
+              <span style="font-size:19px;">🔵</span>
               <div>
-                <strong style="color:#bae6fd; font-size:13.5px;">[행사 1] 분기·단과대 맞춤 온라인 전시</strong>
-                <div style="font-size:11.5px; color:var(--parchment-sub);">1~4분기 계절 피크(7월 문학·1월 경제심리) × 5개 단과대 전공 자동 전환</div>
+                <strong style="color:#bae6fd; font-size:13px;">[행사 1] 분기·단과대 맞춤 온라인 전시</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub);">1~4분기 계절 피크(여름 문학·겨울 경제심리) × 5개 단과대 자동 전환</div>
               </div>
             </div>
-            <div class="anim-stagger" style="display:flex; gap:12px; align-items:center; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.38); border-radius:12px; padding:10px 13px;">
-              <span style="font-size:20px;">🟢</span>
+            <div class="anim-stagger" style="display:flex; gap:11px; align-items:center; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.36); border-radius:11px; padding:9px 12px;">
+              <span style="font-size:19px;">🟢</span>
               <div>
-                <strong style="color:#a7f3d0; font-size:13.5px;">[행사 2] 기다리지 않고 바로 빌리는 ‘숨은 서가’</strong>
-                <div style="font-size:11.5px; color:var(--parchment-sub);">서가 전량 대기 141권을 표지·소개와 함께 온라인 상시 전시 (<strong>추가예산 0원</strong>)</div>
+                <strong style="color:#a7f3d0; font-size:13px;">[행사 2] 기다리지 않고 바로 빌리는 ‘숨은 서가’</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub);">서가 전량 대기 <strong>141권</strong>을 표지·상세소개와 함께 상시 전시 (<strong>추가예산 0원</strong>)</div>
               </div>
             </div>
-            <div class="anim-stagger" style="display:flex; gap:12px; align-items:center; background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.42); border-radius:12px; padding:10px 13px;">
-              <span style="font-size:20px;">🟡</span>
+            <div class="anim-stagger" style="display:flex; gap:11px; align-items:center; background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.4); border-radius:11px; padding:9px 12px;">
+              <span style="font-size:19px;">🟡</span>
               <div>
-                <strong style="color:#fde68a; font-size:13.5px;">[서비스 1] 타 판본 0원 안내 &amp; 엄격기준 자동 추가구매</strong>
-                <div style="font-size:11.5px; color:var(--parchment-sub);">1단계 타 판본(『모순』) 바로대출 안내 → 2단계 3중 게이트 자동 상정</div>
+                <strong style="color:#fde68a; font-size:13px;">[서비스 1] 타 판본 0원 안내 &amp; 27.2만 원 자동 추가구매</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub);">『모순』 신판 바로대출 안내 + 엄격기준 <strong>8종 16권(272,000원)</strong>으로 병목 50명 해소</div>
               </div>
             </div>
-            <div class="anim-stagger" style="display:flex; gap:12px; align-items:center; background:rgba(216,169,98,0.14); border:1px solid rgba(216,169,98,0.46); border-radius:12px; padding:10px 13px;">
-              <span style="font-size:20px;">🎯</span>
+            <div class="anim-stagger" style="display:flex; gap:11px; align-items:center; background:rgba(216,169,98,0.14); border:1px solid rgba(216,169,98,0.44); border-radius:11px; padding:9px 12px;">
+              <span style="font-size:19px;">🎯</span>
               <div>
-                <strong style="color:var(--brass-light); font-size:13.5px;">[서비스 2] SSO 연동 ‘내 학과·계절 맞춤 추천’</strong>
-                <div style="font-size:11.5px; color:var(--parchment-sub);">소속 단과대 + ‘지금 바로 대출 가능’ 도서 우선 정렬 개인화 추천</div>
+                <strong style="color:var(--brass-light); font-size:13px;">[서비스 2] SSO 연동 ‘내 학과·계절 맞춤 추천’</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub);">소속 단과대 전용 도서 + ‘지금 바로 대출 가능’ 도서 우선 추천</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 우측: 2단계 초저예산 27.2만 원 자동 추가구매 모션 퍼널 -->
-        <div class="wood-card accent-gold anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <!-- 우측: 기존 도서관 홈페이지 & 오프라인 전시의 한계 -> 온라인 새벽별당 탄생 배경! -->
+        <div class="wood-card accent-coral anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;">
-              <strong class="serif" style="font-size:16px; color:var(--brass-light);">💰 예산 친화적 2단계 병목 해소 모델</strong>
-              <span class="tag-chip gold">과부하 예측 AUC 0.7608</span>
-            </div>
+            <span class="tag-chip coral" style="margin-bottom:10px;">WHY ONLINE PLATFORM?</span>
+            <h3 class="serif" style="font-size:17.5px; color:#fff8eb; margin-bottom:12px;">기존 도서관·홈페이지의 3가지 한계</h3>
 
-            <div style="display:flex; flex-direction:column; gap:11px;">
-              <div class="anim-stagger" style="background:rgba(52,211,153,0.1); border-left:4px solid var(--emerald); border-radius:10px; padding:11px 14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong style="color:var(--emerald); font-size:13.5px;">1단계 · 타 판본 · 타 분관 · e-Book 우선 연결</strong>
-                  <span class="mono" style="font-weight:800; color:var(--emerald); font-size:15px;">예산 0원</span>
-                </div>
-                <div style="font-size:12px; color:var(--parchment-sub); margin-top:3px;">불필요한 중복 구매 선제 차단 (『모순』 신판 5권 · 『물고기는 존재하지 않는다』 중앙 즉시 대출)</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="anim-stagger" style="background:rgba(251,113,133,0.1); border-left:4px solid var(--coral); border-radius:10px; padding:10px 13px;">
+                <strong style="color:#fecdd3; font-size:13px;">① 부산대 도서관 사이트 내 북큐레이션의 관심 저조</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px;">검색창 중심 행정 포털 구조 + 메뉴 깊숙한 단순 텍스트 나열로 탐색 유인 부족 (연간 무대출 학생 약 <strong>42%</strong>)</div>
               </div>
 
-              <div class="anim-stagger" style="background:rgba(216,169,98,0.14); border-left:4px solid var(--amber); border-radius:10px; padding:11px 14px;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong style="color:var(--amber); font-size:13.5px;">2단계 · 3중 엄격기준 자동 추가구매</strong>
-                  <span class="mono" style="font-weight:800; color:var(--amber); font-size:15px;">종당 최대 +2권</span>
-                </div>
-                <div style="font-size:12px; color:var(--parchment-sub); margin-top:3px;">조건: <code style="color:var(--brass-light);">대출가능 0권 ∧ 예약 ≥ 5명 ∧ 권당 대기 ≥ 1.0명</code></div>
+              <div class="anim-stagger" style="background:rgba(251,191,36,0.1); border-left:4px solid var(--amber); border-radius:10px; padding:10px 13px;">
+                <strong style="color:#fde68a; font-size:13px;">② 도서관까지 물리적 거리 &amp; 오프라인 전시의 시공간 제약</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px;">중앙·새벽벌 로비까지 직접 발걸음을 해야만 볼 수 있고, 전시가 끝나면 단발성으로 소멸</div>
+              </div>
+
+              <div class="anim-stagger" style="background:rgba(56,189,248,0.1); border-left:4px solid var(--sky); border-radius:10px; padding:10px 13px;">
+                <strong style="color:#bae6fd; font-size:13px;">③ 흩어진 4대 해결책의 통합 접점 부재</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px;">수서·전시·바로대출·학과추천을 따로 두지 않고 <strong>하나의 온라인 북큐레이션 공간</strong>으로 묶어야 효과 극대화</div>
               </div>
             </div>
           </div>
 
-          <div style="margin-top:14px; background:rgba(18,10,6,0.78); border:1.5px solid rgba(242,211,153,0.52); border-radius:14px; padding:15px 18px; text-align:center;">
-            <div style="font-size:12px; color:var(--parchment-muted);">실제 부산대 946권 전수 시뮬레이션 결과</div>
-            <div class="mono" style="font-size:34px; font-weight:800; color:var(--brass-light); margin:4px 0;">
-              8종 16권 · <span class="count-up" data-target="272000" data-dec="0" data-comma="1" data-suffix="원">0원</span>
-            </div>
-            <div style="font-size:12px; color:var(--parchment-sub);">
-              『싯다르타』·『프로젝트 헤일메리』·『수족관』 등 <strong class="hl-green">최상위 예약 병목 50명 즉시 해소!</strong>
+          <div style="margin-top:12px; background:linear-gradient(135deg,rgba(117,74,42,0.45),rgba(44,26,16,0.9)); border:1.5px solid var(--brass-light); border-radius:12px; padding:11px 14px; text-align:center;">
+            <div style="font-size:11.5px; color:var(--brass-light); font-weight:700;">4대 해결책을 하나로 종합한 최종 해답</div>
+            <div class="serif" style="font-size:17px; font-weight:900; color:#fff8eb; margin-top:2px;">
+              ➔ 바로 <span class="hl-gold">《온라인 새벽별당 3D》</span>입니다!
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 5: 해결책 검증 — 오프라인 백테스팅 & 정밀 A/B 테스트 · DiD (1:30 ~ 1:55) -->
-    <section class="slide" data-slide="4" data-chapter="1">
-      <div class="slide-kicker">PART 2 · 해결책 검증 — 오프라인 백테스팅 &amp; 정밀 A/B 테스트</div>
+    <!-- ===================================================================
+         PART 3. 최종 플랫폼 제시: 《온라인 새벽별당 3D》 소개 & 바로 체험 (SLIDE 5 ~ SLIDE 6)
+         =================================================================== -->
+
+    <!-- SLIDE 5: 《온라인 새벽별당 3D》 공개 — 북큐레이션 중심 설계 대폭 강조 (1:35 ~ 2:10) -->
+    <section class="slide" data-slide="4" data-chapter="2">
+      <div class="slide-kicker">PART 3 · 최종 플랫폼 공개 — 《온라인 새벽별당 3D》</div>
       <h2 class="slide-title">
-        백테스팅 <span class="hl-green">+236.3% 실증</span> + <span class="hl-sky">16,300명 정밀 A/B 테스트·DiD</span>로 효과 검증
+        4대 해결책을 하나로 묶은 <span class="hl-gold">《온라인 새벽별당 3D》</span> — 맞춤형 북큐레이션 중심 설계
+      </h2>
+
+      <div class="grid-2-curation">
+        <!-- 좌측(메인 65%): 북큐레이션 핵심 설계 대폭 강조! -->
+        <div class="wood-card accent-gold anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:11px;">
+              <strong class="serif" style="font-size:17px; color:var(--brass-light);">📚 핵심 기능: 데이터 기반 맞춤형 3D 북큐레이션 시스템</strong>
+              <span class="tag-chip gold">실측 62권 · 5개 단과대×4분기</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="anim-stagger" style="background:rgba(56,189,248,0.09); border:1px solid rgba(56,189,248,0.35); border-radius:11px; padding:10px 12px;">
+                <strong style="color:#bae6fd; font-size:12.5px;">① 단과대 × 분기 정밀 매칭 (타 전공 0건)</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px; line-height:1.45;">
+                  SSO 로그인 시 소속 단과대 전용 서가 구성. <strong>여름 문학 피크·겨울 경제/심리·학기중 전공</strong> 데이터에 맞춰 최상단 도서가 자동 전환.
+                </div>
+              </div>
+
+              <div class="anim-stagger" style="background:rgba(216,169,98,0.11); border:1px solid rgba(216,169,98,0.4); border-radius:11px; padding:10px 12px;">
+                <strong style="color:var(--brass-light); font-size:12.5px;">② 서가별 전용 전시 + 62권 통합검색</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px; line-height:1.45;">
+                  3D 공간의 <strong>🟢숨은서가·🔵분기전시·🟡자동추가구매·🎯맞춤보드</strong> 클릭 시 해당 큐레이션만 집중 노출 + 즉시 대출 필터 검색.
+                </div>
+              </div>
+
+              <div class="anim-stagger" style="background:rgba(52,211,153,0.09); border:1px solid rgba(52,211,153,0.36); border-radius:11px; padding:10px 12px;">
+                <strong style="color:#a7f3d0; font-size:12.5px;">③ 책의 매력을 살리는 몰입형 책 뷰어</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px; line-height:1.45;">
+                  실제 <strong>ISBN13 고화질 도서 표지</strong>, 상세 줄거리, 데이터 선정 이유, <strong>합법 10% 앞부분 미리보기(책장 ASMR)</strong>, 학내 한줄 리뷰 제공.
+                </div>
+              </div>
+
+              <div class="anim-stagger" style="background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.38); border-radius:11px; padding:10px 12px;">
+                <strong style="color:#fde68a; font-size:12.5px;">④ 타 판본 0원 안내 + 7일 실물대출 연동</strong>
+                <div style="font-size:11.5px; color:var(--parchment-sub); margin-top:3px; line-height:1.45;">
+                  『모순』 신판 바로대출 배너로 대기 0초 안내. 예약 후 <strong>7일 내 도서관 실물 대출 완료 시 +30P</strong> 확정 지급으로 허수 예약 차단!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 실제 수집 도서 표지 5권 큐레이션 쇼케이스 -->
+          <div class="cover-gallery">
+            <div class="gallery-book anim-stagger">
+              <img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788936434120.jpg" alt="소년이 온다" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788936434120.jpg'" />
+              <span>🟢 숨은서가 1위<br />소년이 온다</span>
+            </div>
+            <div class="gallery-book anim-stagger">
+              <img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788998441012.jpg" alt="모순" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788998441012.jpg'" />
+              <span>✨ 타판본 0원<br />모순 (신판)</span>
+            </div>
+            <div class="gallery-book anim-stagger">
+              <img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788925588735.jpg" alt="프로젝트 헤일메리" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788925588735.jpg'" />
+              <span>☀️ 여름 문학<br />헤일메리</span>
+            </div>
+            <div class="gallery-book anim-stagger">
+              <img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788968143038.jpg" alt="CPX" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788968143038.jpg'" />
+              <span>🩺 의생명 1분기<br />끝내는 CPX</span>
+            </div>
+            <div class="gallery-book anim-stagger">
+              <img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9791191056372.jpg" alt="돈의 심리학" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9791191056372.jpg'" />
+              <span>❄️ 겨울 교양<br />돈의 심리학</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 우측(보조 35%): 재방문 리텐션(열품타·명예의 전당·리워드) + 간결한 새벽별당 선정 근거 -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="wood-card accent-sky anim-stagger" style="padding:15px 17px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="tag-chip sky" style="margin-bottom:7px;">지속적 재방문(Retention) 장치</span>
+              <h3 class="serif" style="font-size:15.5px; color:#fff8eb; margin-bottom:6px;">🔥 상시 열품타 타이머 &amp; 명예의 전당</h3>
+              <p style="font-size:12px; color:var(--parchment-sub); line-height:1.52;">
+                시험기간이 아니어도 빈 의자에 앉아 스톱워치·뽀모도로로 공부시간을 기록하고 <strong>닉네임별 실시간 랭킹</strong>에 참여합니다.
+              </p>
+            </div>
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:5px; font-size:11.5px;">
+              <div style="background:rgba(255,245,228,0.06); border-radius:7px; padding:6px 10px;">🛡️ 연체 1일 감면 쿠폰 <strong class="mono" style="float:right; color:var(--brass-light);">100P</strong></div>
+              <div style="background:rgba(255,245,228,0.06); border-radius:7px; padding:6px 10px;">📚 대출 권수 +2권 추가 <strong class="mono" style="float:right; color:var(--brass-light);">150P</strong></div>
+              <div style="background:rgba(255,245,228,0.06); border-radius:7px; padding:6px 10px;">🗳️ 희망도서 투표 2배권 <strong class="mono" style="float:right; color:var(--brass-light);">80P</strong></div>
+            </div>
+          </div>
+
+          <div class="wood-card anim-stagger" style="padding:13px 17px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:12.5px; color:var(--brass-light);">🏛️ 공간 브랜드: 왜 ‘새벽별당’인가?</strong>
+              <strong class="mono" style="font-size:13px; color:var(--brass-light);">67.0% (1위)</strong>
+            </div>
+            <div class="mg-bar-track" style="height:12px; margin-bottom:6px;"><div class="mg-bar-fill gold anim-bar" data-w="67%"></div></div>
+            <div style="font-size:11px; color:var(--parchment-muted); line-height:1.45;">
+              일반 열람실(6~15%) 대비 압도적 점유율 1위 애착 공간을 온라인으로 확장해 친숙한 재방문 유도.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: 🕹️ 시연 영상 없이 바로 라이브 직접 체험하기! (2:10 ~ 2:45) -->
+    <section class="slide" data-slide="5" data-chapter="2">
+      <div class="slide-kicker">PART 3 · LIVE EXPERIENCE — 지금 바로 직접 체험</div>
+      <h2 class="slide-title" style="margin-bottom:12px;">
+        <span class="hl-gold">《온라인 새벽별당 3D》</span> — 지금 화면에서 바로 직접 체험해 보세요
+      </h2>
+
+      <div class="live-shell anim-card">
+        <div class="live-bar">
+          <div class="live-status">
+            <span class="live-dot"></span>
+            <span>🕹️ LIVE 3D 사이트 실시간 구동 중 — 마우스 드래그·클릭으로 바로 조작 가능</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="c-btn" onclick="reloadLiveSite()">↻ 처음부터 다시 열기</button>
+            <a class="c-btn" href="saebyeok-byeoldang-v3.html" target="_blank" rel="noopener">↗ 새 탭 전체화면으로 체험</a>
+          </div>
+        </div>
+
+        <div class="live-frame-wrap">
+          <iframe id="saebyeok-iframe" title="온라인 새벽별당 3D 직접 체험"></iframe>
+        </div>
+
+        <div class="live-guide-bar">
+          <span><strong>체험 순서:</strong> ① [체험 계정 자동 입력] 후 입장 → ② 왼쪽 3D 서가 클릭(숨은서가·분기전시·자동추가구매) → ③ 상단 단과대·분기 전환 → ④ 빈 의자 클릭 &amp; 열품타 타이머</span>
+          <span class="mono" style="color:var(--brass-light);">62권 실측 데이터 연동</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PART 4. 효과 검증(백테스팅·A/B 테스트) & 마무리 (SLIDE 7 ~ SLIDE 8)
+         =================================================================== -->
+
+    <!-- SLIDE 7: 효과 검증 — 오프라인 백테스팅 & 정밀 A/B 테스트·DiD (2:45 ~ 3:10) -->
+    <section class="slide" data-slide="6" data-chapter="3">
+      <div class="slide-kicker">PART 4 · 효과 검증 — AI 백테스팅 &amp; 정밀 A/B 테스트 · DiD</div>
+      <h2 class="slide-title">
+        백테스팅 <span class="hl-green">+236.3% 실증</span> + <span class="hl-sky">16,300명 정밀 A/B 테스트</span>로 도입 효과 검증
       </h2>
 
       <div class="grid-2">
@@ -760,38 +884,36 @@
           </div>
         </div>
 
-        <!-- 우측: 정밀 A/B 테스트 & DiD 설계 모션 그래픽 -->
+        <!-- 우측: 새벽별당 도입 효과 정밀 A/B 테스트 & DiD -->
         <div class="wood-card accent-sky anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <strong class="serif" style="font-size:16px; color:var(--brass-light);">🧪 ② 정밀 A/B 테스트 &amp; DiD 실험 설계</strong>
+              <strong class="serif" style="font-size:16px; color:var(--brass-light);">🧪 ② 《온라인 새벽별당 3D》 A/B 테스트 &amp; DiD</strong>
               <span class="tag-chip sky">4주 · 16,300명 · Power 80%</span>
             </div>
 
-            <!-- A군 vs B군 분할 모션 비교 -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
               <div class="anim-stagger" style="background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.35); border-radius:12px; padding:11px 12px;">
-                <div style="font-size:11px; font-weight:800; color:var(--parchment-muted);">CONTROL · A군 (50% · 8,150명)</div>
+                <div style="font-size:11px; font-weight:800; color:var(--parchment-muted);">CONTROL · A군 (8,150명)</div>
                 <div style="font-size:13px; font-weight:700; color:#fff8eb; margin:4px 0;">기존 도서관 홈페이지 메인</div>
                 <div class="mg-bar-track" style="height:10px; margin:6px 0;"><div class="mg-bar-fill muted anim-bar" data-w="62%"></div></div>
                 <div style="font-size:11.5px; color:var(--parchment-muted);">기준 전환율 <strong class="mono">p = 5.0%</strong></div>
               </div>
 
               <div class="anim-stagger" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.5); border-radius:12px; padding:11px 12px;">
-                <div style="font-size:11px; font-weight:800; color:var(--sky);">TREATMENT · B군 (50% · 8,150명)</div>
-                <div style="font-size:13px; font-weight:700; color:#fff8eb; margin:4px 0;">새벽별당 3D + 4대 해결책</div>
+                <div style="font-size:11px; font-weight:800; color:var(--sky);">TREATMENT · B군 (8,150명)</div>
+                <div style="font-size:13px; font-weight:700; color:#fff8eb; margin:4px 0;">《온라인 새벽별당 3D》 적용</div>
                 <div class="mg-bar-track" style="height:10px; margin:6px 0;"><div class="mg-bar-fill sky anim-bar" data-w="100%"></div></div>
-                <div style="font-size:11.5px; color:#bae6fd;">목표 전환율 <strong class="mono">p ≥ 6.0% (MDE +1.0%p)</strong></div>
+                <div style="font-size:11.5px; color:#bae6fd;">목표 전환율 <strong class="mono">p ≥ 6.0% (+1.0%p)</strong></div>
               </div>
             </div>
 
-            <!-- 3대 통계적 정밀 장치 -->
             <div style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
               <div class="anim-stagger" style="background:rgba(255,245,228,0.05); border:1px solid rgba(216,169,98,0.25); border-radius:9px; padding:8px 11px;">
-                <strong style="color:var(--brass-light);">🛡️ SUTVA(재고 간섭) 통제:</strong> 종이책 품절 간섭 방지를 위해 1차 지표(OEC)를 <strong>대출+예약+e-Book 클릭(Borrow Intent)</strong>으로 정의
+                <strong style="color:var(--brass-light);">🛡️ SUTVA(재고 간섭) 통제:</strong> 종이책 품절 간섭을 막기 위해 1차 지표(OEC)를 <strong>대출+예약+e-Book 클릭(Borrow Intent)</strong>으로 정의
               </div>
               <div class="anim-stagger" style="background:rgba(255,245,228,0.05); border:1px solid rgba(216,169,98,0.25); border-radius:9px; padding:8px 11px;">
-                <strong style="color:var(--emerald);">📉 CUPED 분산 축소 &amp; 7일 대출 검증:</strong> 직전 3개월 대출 이력 보정 + <strong>7일 이내 실물 대출 완료율</strong> 동시 추적
+                <strong style="color:var(--emerald);">📉 CUPED 분산 축소 &amp; 7일 대출 검증:</strong> 직전 3개월 대출 이력 보정 + <strong>예약 후 7일 이내 실물 대출 완료율</strong> 동시 추적
               </div>
               <div class="anim-stagger" style="background:rgba(255,245,228,0.05); border:1px solid rgba(216,169,98,0.25); border-radius:9px; padding:8px 11px;">
                 <strong style="color:var(--sky);">📐 수서 정책 준실험(DiD):</strong> 유사 KDC 중분류 쌍 매칭으로 추가구매 도입 전·후 대기일수 감소 효과 입증
@@ -802,156 +924,11 @@
       </div>
     </section>
 
-    <!-- ===================================================================
-         PART 3. 최종 솔루션: 《온라인 새벽별당 3D》 사이트 제시 및 소개 (SLIDE 6 ~ SLIDE 7)
-         =================================================================== -->
-
-    <!-- SLIDE 6: 최종 사이트 제시 — 왜 새벽별당 3D인가 & 핵심 기능 (1:55 ~ 2:25) -->
-    <section class="slide" data-slide="5" data-chapter="2">
-      <div class="slide-kicker">PART 3 · 최종 플랫폼 제시 — 《온라인 새벽별당 3D》 소개</div>
-      <h2 class="slide-title">
-        점유율 1위 <span class="hl-gold">‘새벽별당(67.0%)’</span>을 <span class="hl-green">3D 원목 북큐레이션 사이트</span>로 완성하다
-      </h2>
-
-      <div class="grid-2-wide">
-        <!-- 좌측: 4대 핵심 기능 카드 (2x2) + 실제 표지 4권 -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-          <div class="wood-card accent-gold anim-stagger" style="padding:15px 16px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <span class="tag-chip gold" style="margin-bottom:6px;">01 · 실측 62권 큐레이션</span>
-              <h3 class="serif" style="font-size:15px; color:#fff8eb; margin-bottom:5px;">실제 표지 · 5단과대×4분기</h3>
-              <p style="font-size:11.5px; color:var(--parchment-sub); line-height:1.5;">
-                타 전공 혼입 0건! ISBN13 고화질 표지, 줄거리, 책장 ASMR 미리보기, 학내 리뷰 제공.
-              </p>
-            </div>
-            <div class="cover-fan">
-              <div class="mini-cover"><img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788936434120.jpg" alt="소년이 온다" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788936434120.jpg'" /></div>
-              <div class="mini-cover"><img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788998441012.jpg" alt="모순" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788998441012.jpg'" /></div>
-              <div class="mini-cover"><img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788925588735.jpg" alt="프로젝트 헤일메리" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788925588735.jpg'" /></div>
-              <div class="mini-cover"><img src="https://contents.kyobobook.co.kr/sih/fit-in/300x0/pdt/9788968143038.jpg" alt="CPX" onerror="this.src='https://img.libbook.co.kr/V2/BookImgK19/9788968143038.jpg'" /></div>
-            </div>
-          </div>
-
-          <div class="wood-card accent-sky anim-stagger" style="padding:15px 16px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <span class="tag-chip sky" style="margin-bottom:6px;">02 · 열품타 스터디</span>
-              <h3 class="serif" style="font-size:15px; color:#fff8eb; margin-bottom:5px;">상시 착석 &amp; 공부시간 랭킹</h3>
-              <p style="font-size:11.5px; color:var(--parchment-sub); line-height:1.5;">
-                시험기간이 아니어도 원목 의자에 착석! 스톱워치·뽀모도로 기록이 <strong>명예의 전당</strong>에 실시간 반영.
-              </p>
-            </div>
-            <div style="margin-top:8px; background:rgba(18,10,6,0.75); border:1px solid rgba(216,169,98,0.35); border-radius:9px; padding:8px; text-align:center;">
-              <div class="mono" style="font-size:20px; font-weight:800; color:var(--brass-light);">04:25:18</div>
-              <div style="font-size:10.5px; color:var(--emerald);">🔥 닉네임 · 과목별 실시간 랭킹</div>
-            </div>
-          </div>
-
-          <div class="wood-card accent-green anim-stagger" style="padding:15px 16px;">
-            <span class="tag-chip green" style="margin-bottom:6px;">03 · 어뷰징 원천 차단</span>
-            <h3 class="serif" style="font-size:15px; color:#fff8eb; margin-bottom:5px;">7일 내 실물대출 연동 (+30P)</h3>
-            <p style="font-size:11.5px; color:var(--parchment-sub); line-height:1.5;">
-              예약 시 <strong style="color:var(--amber);">⏳ 적립 대기</strong> ➔ 1주일 내 도서관 실물 대출 완료 시에만 포인트 확정 지급으로 진짜 독서 견인.
-            </p>
-          </div>
-
-          <div class="wood-card anim-stagger" style="padding:15px 16px;">
-            <span class="tag-chip gold" style="margin-bottom:6px;">04 · 공정 리워드 &amp; 감성</span>
-            <h3 class="serif" style="font-size:15px; color:#fff8eb; margin-bottom:5px;">고요한 원목 서재 &amp; 혜택</h3>
-            <p style="font-size:11.5px; color:var(--parchment-sub); line-height:1.5;">
-              백색소음·겨울 트리 힐링 공간 + 연체 1일 감면(100P) · 대출 +2권(150P) · 희망도서 투표 2배(80P).
-            </p>
-          </div>
-        </div>
-
-        <!-- 우측: 왜 '새벽별당'인가? 실시간 좌석 점유율 모션 바 -->
-        <div class="wood-card accent-gold anim-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;">
-              <strong class="serif" style="font-size:15.5px; color:var(--brass-light);">🏛️ 왜 ‘새벽별당’ 브랜드인가?</strong>
-              <span class="tag-chip gold">실측 점유율 1위</span>
-            </div>
-
-            <div style="display:flex; flex-direction:column; gap:12px;">
-              <div>
-                <div class="mg-label-row">
-                  <strong style="color:var(--brass-light);">⭐ 새벽별당 [24h] - A</strong>
-                  <strong class="mono" style="color:var(--brass-light);"><span class="count-up" data-target="67.0" data-dec="1" data-suffix="%">0%</span></strong>
-                </div>
-                <div class="mg-bar-track" style="height:20px;"><div class="mg-bar-fill gold anim-bar" data-w="67%"></div></div>
-              </div>
-              <div>
-                <div class="mg-label-row">
-                  <strong style="color:var(--emerald);">⭐ 새벽별당 [24h] - B</strong>
-                  <strong class="mono" style="color:var(--emerald);"><span class="count-up" data-target="53.1" data-dec="1" data-suffix="%">0%</span></strong>
-                </div>
-                <div class="mg-bar-track"><div class="mg-bar-fill green anim-bar" data-w="53.1%"></div></div>
-              </div>
-              <div>
-                <div class="mg-label-row">
-                  <span style="color:var(--parchment-muted);">일반 열람실 평균</span>
-                  <span class="mono" style="color:var(--parchment-muted);">6 ~ 15%</span>
-                </div>
-                <div class="mg-bar-track"><div class="mg-bar-fill muted anim-bar" data-w="14%"></div></div>
-              </div>
-            </div>
-          </div>
-
-          <div style="margin-top:14px; background:rgba(216,169,98,0.12); border:1px solid rgba(216,169,98,0.34); border-radius:12px; padding:12px 14px; font-size:12px; line-height:1.58;">
-            기존 홈페이지(검색 중심 · <strong>무대출 42%</strong> · 큐레이션 이용 저조)의 한계를 넘어, <strong>4대 해결책을 3D 원목 서재 4개 존</strong>으로 통합해 매일 머물고 싶은 도서관 사이트를 구현했습니다.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 7: 🎬 《온라인 새벽별당 3D》 자동 시연 소개 영상 & 라이브 직접 체험 (2:25 ~ 3:00) -->
-    <section class="slide" data-slide="6" data-chapter="2">
-      <div class="slide-kicker">PART 3 · LIVE DEMO — 자동 시연 소개 영상 &amp; 실시간 직접 체험</div>
-      <h2 class="slide-title" style="margin-bottom:12px;">
-        직접 체험하는 <span class="hl-gold">《온라인 새벽별당 3D》</span> — 시연 영상 &amp; 라이브 조작
-      </h2>
-
-      <div class="cinema-shell anim-card">
-        <div class="cinema-bar">
-          <div class="cinema-status">
-            <span class="rec-dot" id="demo-rec-dot"></span>
-            <span id="demo-mode-label">🎬 자동 시연 소개 영상 재생 중 (실제 WebGL 3D 실시간 구동)</span>
-          </div>
-          <div class="cinema-btns">
-            <button class="c-btn active" id="btn-demo-auto" onclick="setCinemaMode('auto')">🎬 자동 소개 영상</button>
-            <button class="c-btn" id="btn-demo-live" onclick="setCinemaMode('live')">🕹️ 지금 바로 직접 체험하기</button>
-            <a class="c-btn" href="saebyeok-byeoldang-v3.html" target="_blank" rel="noopener">↗ 새 탭 전체화면</a>
-          </div>
-        </div>
-
-        <div class="cinema-frame-wrap">
-          <iframe id="saebyeok-iframe" title="온라인 새벽별당 3D 라이브 시연"></iframe>
-        </div>
-
-        <div class="cinema-caption-bar">
-          <span id="demo-caption-text" style="color:var(--parchment); font-weight:600;">
-            🌌 슬라이드 7 진입 시 실제 3D 원목 새벽별당 자동 투어가 시작됩니다...
-          </span>
-          <div class="cinema-steps" id="demo-step-dots">
-            <span class="c-step-dot on"></span>
-            <span class="c-step-dot"></span>
-            <span class="c-step-dot"></span>
-            <span class="c-step-dot"></span>
-            <span class="c-step-dot"></span>
-            <span class="c-step-dot"></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         PART 4. 마무리 (SLIDE 8)
-         =================================================================== -->
-
-    <!-- SLIDE 8: 마무리 — 기대 효과 & 비전 (3:00 ~ 3:25) -->
+    <!-- SLIDE 8: 최종 마무리 — 기대 효과 & 비전 (3:10 ~ 3:30) -->
     <section class="slide" data-slide="7" data-chapter="3">
       <div class="slide-kicker">PART 4 · 마무리 — 기대 효과 및 스마트 대학도서관 비전</div>
       <h2 class="slide-title">
-        데이터가 수요를 읽고, <span class="hl-gold">온라인 새벽별당 3D</span>가 학생과 책을 잇습니다
+        데이터가 수요를 읽고, <span class="hl-gold">《온라인 새벽별당 3D》</span>가 학생과 책을 잇습니다
       </h2>
 
       <div class="grid-4" style="margin-bottom:18px;">
@@ -983,10 +960,10 @@
       <div class="wood-card accent-gold anim-card" style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:22px 26px;">
         <div style="flex:1; min-width:280px;">
           <div class="serif" style="font-size:20px; font-weight:800; color:#fff8eb; margin-bottom:6px;">
-            “책이 잠들지 않는 도서관, 매일 들르고 싶은 <span class="hl-gold">온라인 새벽별당 3D</span>”
+            “99.3%의 책이 잠들지 않는 도서관 — <span class="hl-gold">《온라인 새벽별당 3D》</span>”
           </div>
           <div style="font-size:13px; color:var(--parchment-sub); line-height:1.58;">
-            실측 데이터 진단 ➔ AI 백테스팅 &amp; A/B 검증 ➔ 감성 3D 북큐레이션 플랫폼으로 완성한 부산대학교 도서관의 내일입니다. 경청해 주셔서 감사합니다.
+            실측 데이터 진단 ➔ 4대 해결책 통합 ➔ 온라인 북큐레이션 플랫폼 ➔ 정밀 검증까지 완결한 부산대학교 도서관의 새로운 표준입니다. 감사합니다.
           </div>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -1019,7 +996,7 @@
 
   <script>
     // =========================================================================
-    // 1. 고요한 정적 밤하늘 별빛 렌더링 (움직임 없음 · 1회만 깔끔하게 그림)
+    // 1. 고요한 정적 밤하늘 별빛 렌더링 (움직임 없음 · 1회 정적 드로우)
     // =========================================================================
     function renderStaticNightSky() {
       const canvas = document.getElementById('static-night-sky');
@@ -1028,7 +1005,6 @@
       const H = canvas.height = window.innerHeight;
       ctx.clearRect(0, 0, W, H);
 
-      // 결정적(Seeded) 정적 별빛 170개 (리사이즈 시에도 고요하고 일관된 밤하늘)
       let seed = 20261217;
       const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 
@@ -1049,40 +1025,40 @@
     renderStaticNightSky();
 
     // =========================================================================
-    // 2. 3분 15초 발표 대본 (데이터 분석 결과 -> 해결책·A/B -> 새벽별당 소개 -> 마무리)
+    // 2. 3분 15초 맞춤 발표 대본 (호기심 -> 결과 -> 해결책&한계 -> 새벽별당 공개&체험 -> 검증&마무리)
     // =========================================================================
     const SPEAKER_NOTES = [
       {
         time: '0:00 ~ 0:15 (표지)',
-        text: '안녕하세요. 부산대학교 도서관 실측 112만 종 장서와 대출 데이터를 분석해 해결책을 검증하고, 최종적으로 3D 맞춤형 북큐레이션 플랫폼 《온라인 새벽별당 3D》를 제안하겠습니다.'
+        text: '“인기 책 99.3%를 다 사뒀는데, 왜 학생들은 빌리지 않을까요?” 오늘은 부산대학교 도서관 112만 종 실측 데이터가 밝혀낸 의외의 문제와, 이를 해결할 새로운 온라인 북큐레이션 플랫폼을 소개하겠습니다.'
       },
       {
-        time: '0:15 ~ 0:40 (1. 데이터 분석 결과 ①)',
+        time: '0:15 ~ 0:40 (PART 1 · 분석 결과 ①)',
         text: '먼저 데이터 분석 결과입니다. 전국 20대 인기대출 TOP 300 중 부산대는 이미 99.3%를 소장하고 있었습니다. 진짜 문제는 책이 없는 게 아니라, 141권(47%)이 서가에 잠들어 있고 『모순』처럼 구판엔 예약 12명이 몰린 사이 바로 옆 신판 5권이 비어있는 ‘발견성과 안내의 단절’이었습니다.'
       },
       {
-        time: '0:40 ~ 1:05 (1. 데이터 분석 결과 ②)',
-        text: '분야별로는 사회과학(+10.6%p)과 문학(+10.4%p)의 수요가 공급을 크게 앞질렀고, 12개월 시계열에서는 1월 사회·심리, 7월 문학 30,816건으로 최대 +50.4% 급증하는 쌍봉 계절성이 나타났습니다. 고정 전시가 아닌 분기·단과대별 자동 전환이 필요한 근거입니다.'
+        time: '0:40 ~ 1:05 (PART 1 · 분석 결과 ②)',
+        text: '분야별로는 사회과학(+10.6%p)과 문학(+10.4%p) 수요가 공급을 크게 앞질렀고, 12개월 시계열에서는 1월 사회·심리, 7월 문학 30,816건으로 최대 +50.4% 급증하는 쌍봉 계절성이 확인됐습니다. 고정 전시가 아니라 분기·단과대별 맞춤 전환이 필요한 근거입니다.'
       },
       {
-        time: '1:05 ~ 1:30 (2. 해결책 제시)',
-        text: '이 진단을 바탕으로 4대 해결책을 도출했습니다. 분기·단과대 맞춤 전시, 0원 숨은 서가 141권 상시전, SSO 내 학과 추천, 그리고 타 판본 0원 안내 후 3중 엄격기준으로만 자동 추가구매하는 모델입니다. 부산대 946권에 적용해 보니 단 27만 2천 원(8종 16권)만으로 최악의 병목 50명을 해소할 수 있었습니다.'
+        time: '1:05 ~ 1:35 (PART 2 · 4대 해결책 & 플랫폼 필요성)',
+        text: '그래서 4대 해결책을 세웠습니다. 분기·단과대 전시, 0원 숨은 서가 141권, 타 판본 0원 안내와 단 27.2만 원 자동 추가구매, 그리고 내 학과 맞춤 추천입니다. 그런데 기존 부산대 도서관 사이트는 북큐레이션에 대한 관심이 적고, 오프라인 전시 역시 도서관까지 물리적 거리 제약이 큽니다. 그래서 이 4가지를 하나로 종합한 온라인 큐레이션 플랫폼—《온라인 새벽별당 3D》를 만들었습니다.'
       },
       {
-        time: '1:30 ~ 1:55 (2. 해결책 검증 · 백테스팅 & A/B 테스트)',
-        text: '해결책의 효과는 두 트랙으로 검증했습니다. 첫째, 100권 오프라인 백테스팅에서 제안 AI 모델은 관행 대비 +236.3%인 18만 6천여 건의 실제 대출을 이끌어냈고, 둘째, 현업 도입을 위한 4주·16,300명 정밀 A/B 테스트를 설계했습니다. 종이책 품절 간섭(SUTVA)을 막는 Borrow Intent OEC와 CUPED, 이중차분법(DiD)까지 완비했습니다.'
+        time: '1:35 ~ 2:10 (PART 3 · 《온라인 새벽별당 3D》 북큐레이션 소개)',
+        text: '《온라인 새벽별당 3D》의 핵심은 맞춤형 북큐레이션입니다. 5개 단과대×4분기 실측 62권을 타 전공 혼입 0건으로 정밀 매칭하고, 실제 도서 표지·줄거리·합법 미리보기 ASMR·학내 리뷰로 책의 매력을 살렸습니다. 또 예약 후 7일 내 실물 대출 시에만 포인트를 주고, 상시 열품타 공부 타이머와 공정 리워드로 매일 들르게 만들었습니다.'
       },
       {
-        time: '1:55 ~ 2:25 (3. 온라인 새벽별당 3D 사이트 제시)',
-        text: '그렇다면 이 4대 해결책을 어디에 담아야 할까요? 기존 검색 중심 홈페이지엔 무대출 학생이 42%에 달합니다. 저희는 실시간 좌석 점유율 67%로 부산대생이 가장 사랑하는 공간 ‘새벽별당’을 3D 원목 온라인 사이트로 구현했습니다. 5개 단과대×4분기 실측 62권, 열품타 공부 타이머, 그리고 7일 내 실물 대출 시에만 포인트를 주는 공정한 리워드까지 하나로 통합했습니다.'
+        time: '2:10 ~ 2:45 (PART 3 · 라이브 직접 체험)',
+        text: '지금 화면에서 《온라인 새벽별당 3D》를 바로 직접 체험해 보겠습니다. 체험 계정으로 입장해 왼쪽 3D 서가에서 숨은 서가와 분기별 전시를 눌러보고, 상단에서 단과대와 분기를 바꾸면 책이 실시간으로 바뀌는 모습과 열품타 타이머까지 바로 확인하실 수 있습니다.'
       },
       {
-        time: '2:25 ~ 3:00 (3. 새벽별당 3D 시연 영상 & 직접 체험)',
-        text: '지금 화면에서 실제 구동되는 《온라인 새벽별당 3D》 자동 시연 영상을 보실 수 있습니다. 우드톤 로그인으로 입장해 원목 서재와 겨울 트리를 둘러보고, 열람석에 앉아 열품타 타이머를 켜고, 『모순』 바로대출 안내와 단과대별 전시, 명예의 전당까지 원스톱으로 체험할 수 있습니다.'
+        time: '2:45 ~ 3:10 (PART 4 · 백테스팅 & A/B 테스트 검증)',
+        text: '이 솔루션의 효과는 두 단계로 검증했습니다. 먼저 100권 오프라인 백테스팅에서 제안 AI 모델은 관행 대비 +236.3%인 18만 6천여 건의 실제 대출을 입증했고, 현업 도입 시 《온라인 새벽별당 3D》의 전환율 상승을 검증할 4주·16,300명 정밀 A/B 테스트(SUTVA·CUPED)와 이중차분법(DiD) 설계까지 완비했습니다.'
       },
       {
-        time: '3:00 ~ 3:25 (4. 마무리)',
-        text: '정리하면 AI 백테스팅 +236.3%, 단 27.2만 원의 병목 해소, 추가 예산 0원의 숨은 서가 141권 활성화, 그리고 16,300명 정밀 A/B 검증 체계까지 《온라인 새벽별당 3D》에 모두 담았습니다. 책이 잠들지 않는 도서관, 매일 들르고 싶은 온라인 새벽별당이었습니다. 감사합니다.'
+        time: '3:10 ~ 3:30 (PART 4 · 마무리)',
+        text: '정리하면 AI 수서 효율 +236.3%, 단 27.2만 원의 병목 해소, 0원의 숨은 서가 141권 활성화, 그리고 정밀 A/B 검증 체계까지 《온라인 새벽별당 3D》에 모두 담았습니다. 99.3%의 책이 잠들지 않는 도서관, 《온라인 새벽별당 3D》였습니다. 감사합니다.'
       }
     ];
 
@@ -1092,7 +1068,6 @@
     const slides = Array.from(document.querySelectorAll('.slide'));
     let currentIdx = 0;
     let iframeLoaded = false;
-    let cinemaMode = 'auto';
 
     const dotsWrap = document.getElementById('nav-dots');
     slides.forEach((_, i) => {
@@ -1112,7 +1087,7 @@
       }
       if (staggers.length) {
         anime.remove(staggers);
-        anime({ targets: staggers, opacity: [0, 1], translateY: [16, 0], scale: [0.96, 1], duration: 560, delay: anime.stagger(90, { start: 160 }), easing: 'easeOutBack' });
+        anime({ targets: staggers, opacity: [0, 1], translateY: [16, 0], scale: [0.96, 1], duration: 560, delay: anime.stagger(85, { start: 150 }), easing: 'easeOutBack' });
       }
 
       slideEl.querySelectorAll('.count-up').forEach(el => {
@@ -1122,7 +1097,7 @@
         const useComma = el.dataset.comma === '1';
         const obj = { val: 0 };
         anime({
-          targets: obj, val: target, duration: 1120, easing: 'easeOutExpo',
+          targets: obj, val: target, duration: 1100, easing: 'easeOutExpo',
           update: () => {
             const fixed = obj.val.toFixed(dec);
             el.textContent = (useComma ? Number(fixed).toLocaleString() : fixed) + suffix;
@@ -1133,7 +1108,7 @@
       slideEl.querySelectorAll('.anim-bar').forEach((bar, i) => {
         anime.remove(bar);
         bar.style.width = '0%';
-        anime({ targets: bar, width: bar.dataset.w, duration: 920, delay: 190 + i * 125, easing: 'easeOutElastic(1, 0.78)' });
+        anime({ targets: bar, width: bar.dataset.w, duration: 920, delay: 190 + i * 120, easing: 'easeOutElastic(1, 0.78)' });
       });
 
       if (idx === 1) {
@@ -1142,7 +1117,7 @@
           const circum = 452.4;
           anime.remove(ring);
           ring.setAttribute('stroke-dashoffset', circum);
-          anime({ targets: ring, strokeDashoffset: [circum, circum * (1 - 0.993)], duration: 1320, delay: 160, easing: 'easeOutQuart' });
+          anime({ targets: ring, strokeDashoffset: [circum, circum * (1 - 0.993)], duration: 1300, delay: 160, easing: 'easeOutQuart' });
         }
       }
 
@@ -1160,30 +1135,29 @@
           line.style.strokeDasharray = len;
           line.style.strokeDashoffset = len;
           anime.remove(line);
-          anime({ targets: line, strokeDashoffset: [len, 0], duration: 1420, delay: 200, easing: 'easeInOutSine' });
+          anime({ targets: line, strokeDashoffset: [len, 0], duration: 1400, delay: 200, easing: 'easeInOutSine' });
         }
         if (area) {
           anime.remove(area);
-          anime({ targets: area, opacity: [0, 1], duration: 880, delay: 620, easing: 'easeOutQuad' });
+          anime({ targets: area, opacity: [0, 1], duration: 860, delay: 620, easing: 'easeOutQuad' });
         }
         if (peaks.length) {
           anime.remove(peaks);
-          anime({ targets: peaks, opacity: [0, 1], scale: [0.8, 1], duration: 580, delay: anime.stagger(250, { start: 1000 }), easing: 'easeOutBack' });
+          anime({ targets: peaks, opacity: [0, 1], scale: [0.8, 1], duration: 580, delay: anime.stagger(240, { start: 980 }), easing: 'easeOutBack' });
         }
       }
 
-      const iframe = document.getElementById('saebyeok-iframe');
-      if (idx === 6) {
-        if (!iframeLoaded) {
-          iframe.src = 'saebyeok-byeoldang-v3.html?demo=1';
-          iframeLoaded = true;
-          cinemaMode = 'auto';
-        } else if (cinemaMode === 'auto' && iframe.contentWindow) {
-          iframe.contentWindow.postMessage({ type: 'startDemo' }, '*');
-        }
-      } else if (iframeLoaded && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'stopDemo' }, '*');
+      // Slide 6 (index 5): 시연 영상 없이 바로 《온라인 새벽별당 3D》 라이브 직접 체험 로드!
+      if (idx === 5 && !iframeLoaded) {
+        document.getElementById('saebyeok-iframe').src = 'saebyeok-byeoldang-v3.html';
+        iframeLoaded = true;
       }
+    }
+
+    function reloadLiveSite() {
+      const iframe = document.getElementById('saebyeok-iframe');
+      iframe.src = 'saebyeok-byeoldang-v3.html?t=' + Date.now();
+      iframeLoaded = true;
     }
 
     function goToSlide(idx) {
@@ -1191,6 +1165,12 @@
       slides[currentIdx].classList.remove('active');
       currentIdx = idx;
       slides[currentIdx].classList.add('active');
+
+      // 새벽별당 공개(Slide 5, index 4) 전까지는 상단 배지 스포일러 방지!
+      const brandEl = document.getElementById('top-brand-name');
+      if (brandEl) {
+        brandEl.textContent = currentIdx >= 4 ? '온라인 새벽별당 3D' : '부산대학교 도서관 데이터 프로젝트';
+      }
 
       const activeChapter = slides[currentIdx].dataset.chapter;
       document.querySelectorAll('.ch-item').forEach(btn => {
@@ -1206,39 +1186,6 @@
 
     function nextSlide() { if (currentIdx < slides.length - 1) goToSlide(currentIdx + 1); }
     function prevSlide() { if (currentIdx > 0) goToSlide(currentIdx - 1); }
-
-    function setCinemaMode(mode) {
-      cinemaMode = mode;
-      const iframe = document.getElementById('saebyeok-iframe');
-      const dot = document.getElementById('demo-rec-dot');
-      const lbl = document.getElementById('demo-mode-label');
-      document.getElementById('btn-demo-auto').classList.toggle('active', mode === 'auto');
-      document.getElementById('btn-demo-live').classList.toggle('active', mode === 'live');
-
-      if (!iframeLoaded) {
-        iframe.src = mode === 'auto' ? 'saebyeok-byeoldang-v3.html?demo=1' : 'saebyeok-byeoldang-v3.html';
-        iframeLoaded = true;
-      } else if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: mode === 'auto' ? 'startDemo' : 'stopDemo' }, '*');
-      }
-
-      if (mode === 'auto') {
-        dot.classList.remove('live');
-        lbl.textContent = '🎬 자동 시연 소개 영상 재생 중 (실제 WebGL 3D 실시간 구동)';
-      } else {
-        dot.classList.add('live');
-        lbl.textContent = '🕹️ 실시간 직접 체험 모드 — 마우스 드래그·클릭으로 자유롭게 조작해 보세요!';
-      }
-    }
-
-    window.addEventListener('message', (ev) => {
-      if (!ev.data || ev.data.type !== 'saebyeokDemoProgress') return;
-      document.getElementById('demo-caption-text').textContent = ev.data.caption || '';
-      const step = ev.data.step || 0;
-      document.querySelectorAll('#demo-step-dots .c-step-dot').forEach((el, i) => {
-        el.classList.toggle('on', step > 0 && i < step);
-      });
-    });
 
     // =========================================================================
     // 4. 발표자 3:15 카운트다운 타이머 & 발표 대본 토글
