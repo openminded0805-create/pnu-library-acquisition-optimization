@@ -2086,7 +2086,163 @@
       renderHallOfFame('points');
     }
 
-    window.addEventListener('DOMContentLoaded', init3DScene);
+    // =========================================================================
+    // 9. 발표 슬라이드 임베드용 시네마틱 자동 시연 모드 (?demo=1)
+    // =========================================================================
+    const DEMO_PARAMS = new URLSearchParams(window.location.search);
+    const IS_DEMO_URL = DEMO_PARAMS.get('demo') === '1';
+    let demoActive = false, demoTimers = [], demoCamRaf = null;
+
+    function notifyParentDemo(step, total, caption) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'saebyeokDemoProgress', step, total, caption }, '*');
+        }
+      } catch (e) {}
+    }
+
+    function stopAutoDemo(silent) {
+      demoActive = false;
+      demoTimers.forEach(t => clearTimeout(t));
+      demoTimers = [];
+      if (demoCamRaf) { cancelAnimationFrame(demoCamRaf); demoCamRaf = null; }
+      if (!silent) notifyParentDemo(0, 6, '🕹️ 직접 체험 모드 — 마우스 드래그·클릭으로 자유롭게 둘러보세요!');
+    }
+
+    function scheduleDemo(ms, fn) {
+      const id = setTimeout(() => { if (demoActive) fn(); }, ms);
+      demoTimers.push(id);
+    }
+
+    function runCinematicDemoCycle(isFirstRun) {
+      if (!demoActive) return;
+      demoTimers.forEach(t => clearTimeout(t));
+      demoTimers = [];
+
+      const total = 6;
+      const runTour = () => {
+        if (!demoActive) return;
+        // Scene 2: 3D 원목 서재 & 겨울 크리스마스 트리 시네마틱 팬
+        closeModal('curation-modal'); closeModal('search-modal'); closeModal('hof-modal');
+        toggleStudyTimerWidget(false);
+        if (state.isSitting) standUp();
+        camYaw = -0.35; camPitch = 0.42; camDist = 17.8;
+        notifyParentDemo(2, total, '🌌 심야 별빛 클래식 원목 서재 & 겨울 크리스마스 트리 3D 공간 투어');
+
+        let panStart = performance.now();
+        const panLoop = (now) => {
+          if (!demoActive) return;
+          const el = (now - panStart) / 1000;
+          if (el < 4.5) {
+            camYaw = -0.35 + el * 0.22;
+            camDist = 17.8 - el * 0.65;
+            demoCamRaf = requestAnimationFrame(panLoop);
+          }
+        };
+        demoCamRaf = requestAnimationFrame(panLoop);
+
+        // Scene 3: 빈 원목 열람석 착석 + 열품타 공부 타이머 가동
+        scheduleDemo(4800, () => {
+          notifyParentDemo(3, total, '🪑 빈 원목 열람석 상시 착석 ➔ 🔥 열품타 공부 타이머 실시간 기록');
+          const free = studyDesks.find(d => !d.occupied);
+          if (free) {
+            state.isSitting = true; state.seatedDeskIndex = free.index; playerTarget = null;
+            player.position.set(free.pos.x, 0.16, free.pos.z); player.rotation.y = Math.PI;
+            free.lampRef.light.intensity = 1.45; free.lampRef.head.material.emissiveIntensity = 1.45;
+            document.getElementById('btn-sit-toggle').textContent = '🚶 자리에서 일어나기';
+            camYaw = 0.22; camDist = 9.0; camPitch = 0.34;
+          }
+          toggleStudyTimerWidget(true);
+          if (!state.timerRunning) startOrPauseTimer();
+        });
+
+        // Scene 4: 숨은 서가(141권) & 『모순』 타 판본 바로대출 안내
+        scheduleDemo(9600, () => {
+          notifyParentDemo(4, total, '🟢 [행사 2] 대기 0명 ‘인기책 숨은 서가’ ➔ 실제 도서 표지 & 상세 소개');
+          openShelfModal('hidden');
+        });
+        scheduleDemo(13400, () => {
+          notifyParentDemo(4, total, '✨ 『모순』 타 판본 바로대출(0원) 배너 & 합법 앞부분 미리보기');
+          openBookReader('bk_10');
+        });
+
+        // Scene 5: 분기·단과대 맞춤 전시 (여름 문학 최상단 시연)
+        scheduleDemo(17600, () => {
+          notifyParentDemo(5, total, '📅 [행사 1] 단과대×분기 맞춤 큐레이션 — 여름(2분기) 문학 추천 최상단');
+          state.season = 'summer';
+          document.getElementById('season-select').value = 'summer';
+          applySeasonVisuals();
+          openShelfModal('seasonal');
+        });
+
+        // Scene 6: 명예의 전당 열품타 공부시간 랭킹 & 공정한 리워드
+        scheduleDemo(22000, () => {
+          closeModal('curation-modal');
+          notifyParentDemo(6, total, '🏆 명예의 전당 — 열품타 공부시간 랭킹 & 공정한 도서관 리워드 교환소');
+          openHallOfFameModal('study');
+        });
+
+        // 다음 루프를 위해 겨울(크리스마스 트리)로 복귀
+        scheduleDemo(26500, () => {
+          state.season = 'winter';
+          document.getElementById('season-select').value = 'winter';
+          applySeasonVisuals();
+          runCinematicDemoCycle(false);
+        });
+      };
+
+      if (isFirstRun && !state.loggedIn) {
+        notifyParentDemo(1, total, '🔐 고풍스러운 우드톤 부산대 SSO 로그인 & 닉네임·단과대 설정');
+        scheduleDemo(1100, () => {
+          fillDemoLogin();
+        });
+        scheduleDemo(2400, () => {
+          state.studentId = '202312345';
+          state.nickname = '별빛읽는 효원인';
+          state.dept = '공과대학';
+          state.viewDept = '공과대학';
+          state.season = 'winter';
+          state.loggedIn = true;
+          document.getElementById('dept-select').value = state.dept;
+          document.getElementById('season-select').value = state.season;
+          document.getElementById('user-badge').textContent = `👤 ${state.nickname} (${state.dept})`;
+          document.getElementById('hud-study-time').textContent = fmtHMS(state.todayStudySeconds);
+          document.getElementById('today-study-total').textContent = fmtHMS(state.todayStudySeconds);
+          updatePlayerTag();
+          document.getElementById('login-overlay').classList.add('hidden');
+          document.getElementById('hud-layer').classList.add('visible');
+          document.getElementById('personal-mini-card').classList.add('show');
+          applySeasonVisuals();
+          runTour();
+        });
+      } else {
+        runTour();
+      }
+    }
+
+    function startAutoDemo() {
+      stopAutoDemo(true);
+      demoActive = true;
+      runCinematicDemoCycle(true);
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (!ev.data || typeof ev.data !== 'object') return;
+      if (ev.data.type === 'startDemo') startAutoDemo();
+      if (ev.data.type === 'stopDemo') {
+        stopAutoDemo(false);
+        if (!state.loggedIn) {
+          fillDemoLogin();
+          document.getElementById('pnu-login-form').dispatchEvent(new Event('submit'));
+        }
+        closeModal('curation-modal'); closeModal('search-modal'); closeModal('hof-modal');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      init3DScene();
+      if (IS_DEMO_URL) setTimeout(() => startAutoDemo(), 400);
+    });
   </script>
 </body>
 </html>
